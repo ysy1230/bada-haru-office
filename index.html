@@ -564,7 +564,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 
       <div class="map-card">
         <div class="map-wrap" id="mapWrap">
-          <img class="map-img" src="assets/office-map.jpg?v=20261129" srcset="assets/office-map-small.jpg?v=20261129 900w, assets/office-map.jpg?v=20261129 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
+          <img class="map-img" src="assets/office-map.jpg?v=20261129b" srcset="assets/office-map-small.jpg?v=20261129b 900w, assets/office-map.jpg?v=20261129b 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
           <button class="pin" data-room="jihwi"  style="left:41%;top:19%">🎯 지휘실</button>
           <button class="pin" data-room="meeting" style="left:38%;top:33%">🪑 대회의실</button>
           <button class="pin" data-room="work"   style="left:77%;top:30%">🖥️ 작업실</button>
@@ -814,8 +814,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var ROOMS = {
     // 좌표는 assets/office-map.jpg(1402×1122)의 실제 가구 위치 기준 (%)
     jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:53, y:26.5},{x:44.5, y:40},{x:57.5, y:40}]},   // 크림 패브릭 의자 · 책상 앞 좌/우
-    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:26.4, y:43.7},{x:17.5, y:50.5},{x:35.3, y:51.5}]}, // 원형 테이블 의자 3개
-    work:   {name:"작업실", emoji:"🖥️", spots:[{x:64.6, y:49.5},{x:77.7, y:57},{x:88, y:59}]},   // 모니터 책상 의자 2개 + 옆 보조 자리
+    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:25.1, y:42.8},{x:17.3, y:51.2},{x:32.1, y:50.4}]}, // 원형 테이블 의자 3개
+    work:   {name:"작업실", emoji:"🖥️", spots:[{x:64.8, y:51.5},{x:74.4, y:60},{x:87, y:60}]},   // 모니터 책상 의자 2개 + 옆 보조 자리
     lounge: {name:"라운지", emoji:"☕", spots:[{x:48.8, y:77.2},{x:60.5, y:86.5},{x:71, y:85}]}      // 소파 · 티테이블 · 트리 (움직임 OFF 기본 자리)
   };
   var PEOPLE = {
