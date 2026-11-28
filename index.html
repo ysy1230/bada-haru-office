@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF6EC">
-<meta name="description" content="바다·하루 비서실 — 대장님과 AI 비서 2명이 함께 일하는 미니 오피스">
-<title>🐯 대장님 · 바다·하루 비서실</title>
+<meta name="description" content="바다·하루 비서실 — 예지님과 AI 비서 2명이 함께 일하는 미니 오피스">
+<title>🐯 예지님 · 바다·하루 비서실</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="🐯 대장님 · 바다·하루 비서실">
-<meta property="og:description" content="대장님과 AI 비서 바다·하루가 함께 일하는 3D 클레이 미니 오피스">
+<meta property="og:title" content="🐯 예지님 · 바다·하루 비서실">
+<meta property="og:description" content="예지님과 AI 비서 바다·하루가 함께 일하는 3D 클레이 미니 오피스">
 <meta property="og:image" content="assets/office-map.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B3%3C/text%3E%3C/svg%3E">
@@ -504,7 +504,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     <!-- ============ 오피스 맵 ============ -->
     <section class="panel active" id="panel-office" role="tabpanel">
       <div class="banner">
-        <span class="kicker">🐯 대장님 · 🐳 바다·하루 비서실</span>
+        <span class="kicker">🐯 예지님 · 🐳 바다·하루 비서실</span>
         <h2 id="bannerTitle">비서 2명이 대기 중이에요</h2>
         <p id="bannerDesc">방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
       </div>
@@ -529,11 +529,11 @@ body:not(.clay) .actor-sheet{border-radius:14px}
           <button class="pin" data-room="work"   style="left:75%;top:32%">🖥️ 작업실</button>
           <button class="pin" data-room="lounge" style="left:38%;top:76%">☕ 라운지</button>
 
-          <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="대장님">
+          <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
             <span class="actor-inner">
-              <img src="assets/boss.png" alt="대장님">
+              <img src="assets/boss.png" alt="예지님">
               <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
-              <span class="who">대장님</span>
+              <span class="who">예지님</span>
             </span>
           </button>
 
@@ -595,15 +595,15 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       <div class="meeting-head"><h3>📊 비서현황</h3><span class="live" id="statusUpdated">방금 확인</span></div>
       <div class="who-card leader">
         <div class="top">
-          <img src="assets/boss.png" alt="대장님">
+          <img src="assets/boss.png" alt="예지님">
           <div>
-            <h4>대장님 🐯 <span class="crown">총괄</span> <span class="pill" id="pillBoss">대기 중</span></h4>
+            <h4>예지님 🐯 <span class="crown">총괄</span> <span class="pill" id="pillBoss">대기 중</span></h4>
             <div class="role">지휘·최종 결정 담당</div>
           </div>
         </div>
         <div class="line">📍 위치 <b id="locBoss">지휘실</b></div>
         <div class="line">🗂️ 하는 일 <b id="noteBoss">전체를 살피는 중</b></div>
-        <select data-status-who="boss" aria-label="대장님 상태">
+        <select data-status-who="boss" aria-label="예지님 상태">
           <option value="대기 중">대기 중</option>
           <option value="작업 중">작업 중</option>
           <option value="회의 중">회의 중</option>
@@ -649,7 +649,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       <div class="card" style="margin-top:12px">
         <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 셋이 나눠 맡는 일</div>
         <div style="font-size:12px;color:#7A5B41;line-height:1.8">
-          · <b>대장님</b> — 방향 지시, 최종 결정, 큰일 날 때 부르기<br>
+          · <b>예지님</b> — 방향 지시, 최종 결정, 큰일 날 때 부르기<br>
           · <b>바다</b> — 일정 정리, 자료 조사, 예약·주문 실행<br>
           · <b>하루</b> — 글 초안, 요약·정리, 아이디어 브레인스토밍<br>
           · <b>함께</b> — 회의실에서 같은 안건을 여러 각도로 검토
@@ -774,7 +774,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     lounge: {name:"라운지", emoji:"☕", spots:[{x:43, y:84},{x:56, y:88},{x:64, y:79}]}
   };
   var PEOPLE = {
-    boss:{name:"대장님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
+    boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
     bada:{name:"바다", emoji:"🐳", img:"assets/bada.png", role:"일정·조사·실행 담당"},
     haru:{name:"하루", emoji:"🐿️", img:"assets/haru.png", role:"글쓰기·요약·아이디어 담당"}
   };
