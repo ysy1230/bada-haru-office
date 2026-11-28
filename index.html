@@ -215,6 +215,45 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .actor.sel .who{background:#FFF0DC;color:#8F4F1F;box-shadow:0 0 0 2px #E8A75E,0 2px 5px rgba(80,45,15,.2)}
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
 
+/* ---------- 라운지 산책 · 상태 배지 ---------- */
+.actor.roam{transition:left 1.4s ease, top 1.4s ease}
+.actor .mood{
+  position:absolute;right:-4px;top:-5px;
+  font-size:12px;line-height:1;padding:2px 3px;border-radius:999px;
+  background:rgba(255,255,255,.94);border:1px solid #F0DCC2;
+  box-shadow:0 2px 6px rgba(80,45,15,.2);
+  opacity:0;transform:translateY(4px) scale(.7);
+  transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.5,.6,1);
+  pointer-events:none;user-select:none;
+}
+.actor.show-mood .mood{opacity:1;transform:none}
+@keyframes typing{
+  0%,100%{transform:translateY(0) rotate(-1.2deg)}
+  22%{transform:translateY(-4%) rotate(-2.2deg)}
+  42%{transform:translateY(-1%) rotate(.4deg)}
+  62%{transform:translateY(-4.5%) rotate(1.8deg)}
+  82%{transform:translateY(-1.5%) rotate(.2deg)}
+}
+@keyframes nod{
+  0%,100%{transform:rotate(0)}
+  32%{transform:rotate(-3.2deg)}
+  46%{transform:rotate(1deg)}
+  60%{transform:rotate(-1.6deg)}
+}
+@keyframes sway{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-4%) rotate(1.4deg)}
+}
+.motion-on .actor[data-room="work"] .actor-inner{animation:typing 1.15s ease-in-out infinite}
+.motion-on .actor[data-room="work"][data-who="bada"] .actor-inner{animation-delay:-.35s}
+.motion-on .actor[data-room="work"][data-who="haru"] .actor-inner{animation-duration:1.3s;animation-delay:-.7s}
+.motion-on .actor[data-room="meeting"] .actor-inner{animation:nod 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.motion-on .actor[data-room="meeting"][data-who="bada"] .actor-inner{animation-delay:-.9s;animation-duration:3.2s}
+.motion-on .actor[data-room="meeting"][data-who="haru"] .actor-inner{animation-delay:-1.7s;animation-duration:2.6s}
+.motion-on .actor[data-room="lounge"] .actor-inner{animation:sway 3.8s ease-in-out infinite}
+.motion-on .actor[data-room="lounge"][data-who="haru"] .actor-inner{animation-duration:4.4s;animation-delay:-1.1s}
+.motion-on .actor[data-room="lounge"][data-who="boss"] .actor-inner{animation-duration:4.8s;animation-delay:-2.2s}
+
 .actor-sheet{
   position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(14px);
   width:min(92vw,360px);opacity:0;visibility:hidden;pointer-events:none;transition:.22s;transform:translateX(-50%) translateY(8px);
@@ -465,6 +504,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   .actor{width:14%;min-width:38px}
   .actor .who{font-size:7.5px;padding:1px 6px;bottom:-3px}
   .actor .state{width:8px;height:8px;border-width:1.5px}
+  .actor .mood{font-size:10px;padding:1px 2px;right:-2px;top:-3px}
   .map-card{padding:8px;border-radius:20px}
   .pin[data-room="work"]{left:77% !important;top:31% !important}
   .pin[data-room="jihwi"]{left:40% !important;top:15% !important}
@@ -524,7 +564,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 
       <div class="map-card">
         <div class="map-wrap" id="mapWrap">
-          <img class="map-img" src="assets/office-map.jpg?v=20261128" srcset="assets/office-map-small.jpg?v=20261128 900w, assets/office-map.jpg?v=20261128 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
+          <img class="map-img" src="assets/office-map.jpg?v=20261129" srcset="assets/office-map-small.jpg?v=20261129 900w, assets/office-map.jpg?v=20261129 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
           <button class="pin" data-room="jihwi"  style="left:41%;top:19%">🎯 지휘실</button>
           <button class="pin" data-room="meeting" style="left:38%;top:33%">🪑 대회의실</button>
           <button class="pin" data-room="work"   style="left:77%;top:30%">🖥️ 작업실</button>
@@ -535,6 +575,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
               <img src="assets/boss.png" alt="예지님">
               <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
               <span class="who">예지님</span>
+              <span class="mood" data-role="mood" aria-hidden="true"></span>
             </span>
           </button>
 
@@ -543,6 +584,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
               <img src="assets/bada.png" alt="바다">
               <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
               <span class="who">바다</span>
+              <span class="mood" data-role="mood" aria-hidden="true"></span>
             </span>
           </button>
           <button class="actor" id="actorHaru" data-who="haru" style="left:83%;top:58%" aria-label="하루">
@@ -550,6 +592,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
               <img src="assets/haru.png" alt="하루">
               <span class="state" data-role="state" title="작업 중" aria-label="작업 중"></span>
               <span class="who">하루</span>
+              <span class="mood" data-role="mood" aria-hidden="true"></span>
             </span>
           </button>
 
@@ -769,10 +812,11 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var LS_KEY = "bada-haru-office:v1";
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
-    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:45, y:37},{x:51, y:39},{x:57, y:37}]},
-    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:15, y:52},{x:26, y:58},{x:37, y:50}]},
-    work:   {name:"작업실", emoji:"🖥️", spots:[{x:65, y:52},{x:83, y:55},{x:72, y:48}]},
-    lounge: {name:"라운지", emoji:"☕", spots:[{x:44, y:84},{x:57, y:88},{x:64, y:87}]}
+    // 좌표는 assets/office-map.jpg(1402×1122)의 실제 가구 위치 기준 (%)
+    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:53, y:26.5},{x:44.5, y:40},{x:57.5, y:40}]},   // 크림 패브릭 의자 · 책상 앞 좌/우
+    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:26.4, y:43.7},{x:17.5, y:50.5},{x:35.3, y:51.5}]}, // 원형 테이블 의자 3개
+    work:   {name:"작업실", emoji:"🖥️", spots:[{x:64.6, y:49.5},{x:77.7, y:57},{x:88, y:59}]},   // 모니터 책상 의자 2개 + 옆 보조 자리
+    lounge: {name:"라운지", emoji:"☕", spots:[{x:48.8, y:77.2},{x:60.5, y:86.5},{x:71, y:85}]}      // 소파 · 티테이블 · 트리 (움직임 OFF 기본 자리)
   };
   var PEOPLE = {
     boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
@@ -1033,6 +1077,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   /* ================= 렌더 ================= */
   function renderAll(){
     renderMap();
+    syncRoam();
     renderStatusCards();
     renderChat();
     renderTasks();
@@ -1062,15 +1107,149 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     return spots[Math.min(i, spots.length - 1)];
   }
 
+  /* ================= 라운지 산책 (서버 없이 화면에서만 하는 연출) ================= */
+  var LOUNGE_POINTS = [
+    {x:48.8, y:77.2, opts:[{e:"🛋️", t:"쉬는 중"}]},
+    {x:60.5, y:86.5, opts:[{e:"☕", t:"티타임"}]},
+    {x:23.0, y:82.0, opts:[{e:"☕", t:"커피 내리는 중"}, {e:"🍪", t:"간식 고르는 중"}]},
+    {x:71.0, y:85.0, opts:[{e:"🎄", t:"트리 구경"}]}
+  ];
+  var PANTRY_IDX = 2;                     // 탕비실(커피머신·간식 바구니) 앞
+  var LOUNGE_LANE = {x:34, y:88};         // 탕비실 ↔ 라운지 사이 계단/벽을 피해 도는 바닥 길
+  var roam = {};                          // who -> {idx, pos, mood, timer, leg}
+
+  function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function roamReset(w){
+    var r = roam[w];
+    if(!r) return;
+    if(r.timer) clearTimeout(r.timer);
+    if(r.leg) clearTimeout(r.leg);
+    roam[w] = null;
+    var el = $(ACTOR_ID[w]);
+    if(el){
+      el.classList.remove("roam");
+      el.classList.remove("show-mood");
+      el.removeAttribute("title");
+      var m = $("[data-role=mood]", el);
+      if(m){ m.textContent = ""; m.removeAttribute("title"); }
+    }
+  }
+
+  function roamMood(w, idx){
+    var el = $(ACTOR_ID[w]);
+    if(!el) return;
+    var opt = pickOne(LOUNGE_POINTS[idx].opts);
+    var m = $("[data-role=mood]", el);
+    if(m){ m.textContent = opt.e; m.title = opt.t; }
+    el.setAttribute("title", opt.t);
+    el.classList.add("show-mood");
+    if(roam[w]) roam[w].mood = opt.t;
+  }
+
+  function roamPlace(w, pt, idx){
+    var el = $(ACTOR_ID[w]);
+    if(!el) return;
+    el.style.left = pt.x + "%";
+    el.style.top = pt.y + "%";
+    el.style.zIndex = 5 + Math.round(pt.y);
+    if(roam[w]) roam[w].pos = {x:pt.x, y:pt.y};
+    if(idx != null) roamMood(w, idx);
+  }
+
+  function roamSchedule(w){
+    var r = roam[w];
+    if(!r) return;
+    if(r.timer) clearTimeout(r.timer);
+    r.timer = setTimeout(function(){
+      if(!roam[w] || roam[w] !== r) return;
+      if(state.status[w].room !== "lounge" || !ui.motion) return;
+      if(document.hidden){ roamSchedule(w); return; }
+      roamStep(w);
+    }, 6000 + Math.random()*5000);
+  }
+
+  function roamStep(w){
+    var r = roam[w];
+    if(!r) return;
+    var taken = {};
+    ALL_PEOPLE.forEach(function(o){
+      if(o !== w && roam[o] && roam[o].idx >= 0) taken[roam[o].idx] = true;
+    });
+    var free = [], used = [];
+    for(var i=0;i<LOUNGE_POINTS.length;i++){
+      if(i === r.idx) continue;
+      (taken[i] ? used : free).push(i);
+    }
+    var pool = free.length ? free : used;
+    if(!pool.length) return;
+    roamWalk(w, pickOne(pool));
+  }
+
+  function roamWalk(w, idx){
+    var r = roam[w];
+    if(!r) return;
+    var el = $(ACTOR_ID[w]);
+    if(!el) return;
+    var fromPantry = (r.idx === PANTRY_IDX) || (r.idx < 0 && r.pos && r.pos.x < 30);
+    var toPantry = (idx === PANTRY_IDX);
+    el.classList.add("roam");
+    if(fromPantry !== toPantry){
+      // 탕비실에 들르거나 나올 때는 바닥 길을 한 번 거쳐 걸어가요
+      roamPlace(w, LOUNGE_LANE, null);
+      if(r.leg) clearTimeout(r.leg);
+      r.leg = setTimeout(function(){
+        if(!roam[w] || roam[w] !== r) return;
+        roamPlace(w, LOUNGE_POINTS[idx], idx);
+        r.idx = idx;
+        roamSchedule(w);
+      }, 1500);
+    } else {
+      roamPlace(w, LOUNGE_POINTS[idx], idx);
+      r.idx = idx;
+      roamSchedule(w);
+    }
+  }
+
+  function syncRoam(){
+    ALL_PEOPLE.forEach(function(w){
+      var inLounge = state.status[w].room === "lounge";
+      if(inLounge && ui.motion){
+        if(!roam[w]){
+          var base = spotFor(w, "lounge");
+          var r = {idx:-1, pos:{x:base.x, y:base.y}, mood:"", timer:null, leg:null};
+          roam[w] = r;
+          r.timer = setTimeout(function(){
+            if(!roam[w] || roam[w] !== r) return;
+            if(state.status[w].room !== "lounge" || !ui.motion) return;
+            roamStep(w);
+          }, 700 + Math.random()*900);
+        }
+      } else if(roam[w]){
+        roamReset(w);
+      }
+    });
+  }
+
   function renderMap(){
     ALL_PEOPLE.forEach(function(w){
       var s = state.status[w];
       var room = ROOMS[s.room] ? s.room : "jihwi";
       var spot = spotFor(w, room);
       var el = $(ACTOR_ID[w]);
-      el.style.left = spot.x + "%";
-      el.style.top = spot.y + "%";
-      el.style.zIndex = 5 + Math.round(spot.y);   // 뒤쪽 캐릭터가 앞쪽에 가리지 않게
+      el.setAttribute("data-room", room);
+      var r = roam[w];
+      if(room === "lounge" && ui.motion && r && r.pos){
+        // 산책 중에는 마지막으로 걸어간 자리를 그대로 유지해요
+        el.style.left = r.pos.x + "%";
+        el.style.top = r.pos.y + "%";
+        el.style.zIndex = 5 + Math.round(r.pos.y);
+      } else {
+        el.classList.remove("roam");
+        el.style.left = spot.x + "%";
+        el.style.top = spot.y + "%";
+        el.style.zIndex = 5 + Math.round(spot.y);   // 뒤쪽 캐릭터가 앞쪽에 가리지 않게
+      }
       var st = $("[data-role=state]", el);
       st.title = s.state;
       st.setAttribute("aria-label", s.state);
@@ -1109,7 +1288,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     $("#sheetImg").src = PEOPLE[who].img;
     $("#sheetName").textContent = PEOPLE[who].name;
     $("#sheetState").textContent = s.state;
-    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "지휘실") + " · " + (s.note || s.state);
+    var doing = (s.room === "lounge" && roam[who] && roam[who].mood) ? roam[who].mood : (s.note || s.state);
+    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "지휘실") + " · " + doing;
     var box = $("#sheetRooms");
     box.innerHTML = "";
     Object.keys(ROOMS).forEach(function(r){
@@ -1284,6 +1464,11 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     this.classList.toggle("on", ui.motion);
     this.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
     saveUiPrefs();
+    syncRoam();
+    renderMap();
+    if(ui.motion && ALL_PEOPLE.some(function(w){ return state.status[w].room === "lounge"; })){
+      toast("라운지 친구들이 다시 움직여요");
+    }
   };
 
   // 캐릭터 / 방 핀
