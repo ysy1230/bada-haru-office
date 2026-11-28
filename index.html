@@ -216,7 +216,7 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
 
 /* ---------- 라운지 산책 · 상태 배지 ---------- */
-.actor.roam{transition:left 1.4s ease, top 1.4s ease}
+.actor.roam{transition:left 2.2s ease-in-out, top 2.2s ease-in-out}
 .actor .mood{
   position:absolute;right:-4px;top:-5px;
   font-size:12px;line-height:1;padding:2px 3px;border-radius:999px;
@@ -819,10 +819,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     lounge: {name:"라운지", emoji:"☕", spots:[{x:48.8, y:77.2},{x:60.5, y:86.5},{x:71, y:85}]}      // 소파 · 티테이블 · 트리 (움직임 OFF 기본 자리)
   };
   var PEOPLE = {
-    boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
-    bada:{name:"바다", emoji:"🐧", img:"assets/bada.png", role:"일정·조사·실행 담당"},
-    haru:{name:"하루", emoji:"🐿️", img:"assets/haru.png", role:"글쓰기·요약·아이디어 담당"}
+    boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", sit:"assets/boss-sit.png", coffee:"assets/boss-coffee.png", role:"총괄 지휘 담당"},
+    bada:{name:"바다", emoji:"🐧", img:"assets/bada.png", sit:"assets/bada-sit.png", coffee:"assets/bada-coffee.png", role:"일정·조사·실행 담당"},
+    haru:{name:"하루", emoji:"🐿️", img:"assets/haru.png", sit:"assets/haru-sit.png", coffee:"assets/haru-coffee.png", role:"글쓰기·요약·아이디어 담당"}
   };
+  var SIT_ROOMS = {jihwi:true, work:true, meeting:true};   // 자리에 앉아 일하는 방
+  var COFFEE_IDX = {1:true, 2:true};                      // 라운지 티테이블 · 탕비실 자리
   var ALL_PEOPLE = ["boss", "bada", "haru"];
   var SECRETARIES = ["bada", "haru"];
   var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru"};
@@ -1107,6 +1109,44 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     return spots[Math.min(i, spots.length - 1)];
   }
 
+  /* ================= 자세(포즈) 이미지 ================= */
+  function preloadPoses(){
+    ALL_PEOPLE.forEach(function(w){
+      ["sit", "coffee"].forEach(function(p){
+        if(!PEOPLE[w][p]) return;
+        var im = new Image();
+        im.decoding = "async";
+        im.src = PEOPLE[w][p];      // 포즈가 바뀔 때 바로 보이게 미리 받아 둬요
+      });
+    });
+  }
+
+  function actorPoseOf(w){
+    var s = state.status[w];
+    var room = ROOMS[s.room] ? s.room : "jihwi";
+    if(SIT_ROOMS[room]) return "sit";          // 지휘실·작업실·대회의실에 자리 잡으면 앉은 자세
+    if(room === "lounge"){
+      var r = roam[w];
+      if(ui.motion && r){
+        if(r.walking) return "base";            // 걸어가는 동안은 서 있는 기본 자세
+        return COFFEE_IDX[r.at] ? "coffee" : "base";   // 티테이블·탕비실이면 커피 자세
+      }
+      return COFFEE_IDX[nearestLoungeIdx(spotFor(w, "lounge"))] ? "coffee" : "base";
+    }
+    return "base";
+  }
+
+  function applyPose(w){
+    var el = $(ACTOR_ID[w]);
+    if(!el) return;
+    var img = $("img", el);
+    if(!img) return;
+    var pose = actorPoseOf(w);
+    if(el.getAttribute("data-pose") === pose) return;    // 실제로 바뀔 때만 교체해 깜빡임을 막아요
+    el.setAttribute("data-pose", pose);
+    img.src = (pose === "base") ? PEOPLE[w].img : PEOPLE[w][pose];
+  }
+
   /* ================= 라운지 산책 (서버 없이 화면에서만 하는 연출) ================= */
   var LOUNGE_POINTS = [
     {x:48.8, y:77.2, opts:[{e:"🛋️", t:"쉬는 중"}]},
@@ -1116,6 +1156,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   ];
   var PANTRY_IDX = 2;                     // 탕비실(커피머신·간식 바구니) 앞
   var LOUNGE_LANE = {x:34, y:88};         // 탕비실 ↔ 라운지 사이 계단/벽을 피해 도는 바닥 길
+  var ROAM_GAP_MIN = 18000, ROAM_GAP_MAX = 28000;   // 천천히 어슬렁대도록 이동 간격을 넉넉하게
+  var ROAM_LEG_MS = 2300;                 // 2.2s 걷기 transition이 끝난 뒤 자세·이모지를 바꾸는 여유
   var roam = {};                          // who -> {idx(가려는 자리), at(서 있는 자리), pos, mood, timer, leg}
 
   function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
@@ -1134,6 +1176,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       var m = $("[data-role=mood]", el);
       if(m){ m.textContent = ""; m.removeAttribute("title"); }
     }
+    applyPose(w);
   }
 
   function roamMood(w, idx){
@@ -1166,7 +1209,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(state.status[w].room !== "lounge" || !ui.motion) return;
       if(document.hidden){ roamSchedule(w); return; }
       roamStep(w);
-    }, 6000 + Math.random()*5000);
+    }, ROAM_GAP_MIN + Math.random()*(ROAM_GAP_MAX - ROAM_GAP_MIN));
   }
 
   function nearestLoungeIdx(pt){
@@ -1206,20 +1249,28 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var fromPantry = (r.at === PANTRY_IDX) || (r.at < 0 && r.pos && r.pos.x < 30);
     var toPantry = (idx === PANTRY_IDX);
     el.classList.add("roam");
+    r.walking = true;
+    applyPose(w);                       // 걷는 동안은 기본 자세로
+    if(r.leg) clearTimeout(r.leg);
+    function settle(){
+      if(!roam[w] || roam[w] !== r) return;
+      r.at = idx;
+      r.walking = false;
+      roamMood(w, idx);                 // 도착한 순간에 자세 이모지를 보여 줘요
+      applyPose(w);                     // 커피 자리면 커피 든 자세로
+      roamSchedule(w);
+    }
     if(fromPantry !== toPantry){
       // 탕비실에 들르거나 나올 때는 바닥 길을 한 번 거쳐 걸어가요
       roamPlace(w, LOUNGE_LANE, null);
-      if(r.leg) clearTimeout(r.leg);
       r.leg = setTimeout(function(){
         if(!roam[w] || roam[w] !== r) return;
-        roamPlace(w, LOUNGE_POINTS[idx], idx);
-        r.at = idx;
-        roamSchedule(w);
-      }, 1500);
+        roamPlace(w, LOUNGE_POINTS[idx], null);
+        r.leg = setTimeout(settle, ROAM_LEG_MS);
+      }, ROAM_LEG_MS);
     } else {
-      roamPlace(w, LOUNGE_POINTS[idx], idx);
-      r.at = idx;
-      roamSchedule(w);
+      roamPlace(w, LOUNGE_POINTS[idx], null);
+      r.leg = setTimeout(settle, ROAM_LEG_MS);
     }
   }
 
@@ -1229,14 +1280,15 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(inLounge && ui.motion){
         if(!roam[w]){
           var base = spotFor(w, "lounge");
-          var r = {idx:-1, at:nearestLoungeIdx(base), pos:{x:base.x, y:base.y}, mood:"", timer:null, leg:null};
+          var r = {idx:-1, at:nearestLoungeIdx(base), pos:{x:base.x, y:base.y}, mood:"", walking:false, timer:null, leg:null};
           roam[w] = r;
           roamMood(w, r.at);   // 기본 자리에 도착한 순간부터 상태 이모지를 보여 줘요
+          applyPose(w);
           r.timer = setTimeout(function(){
             if(!roam[w] || roam[w] !== r) return;
             if(state.status[w].room !== "lounge" || !ui.motion) return;
             roamStep(w);
-          }, 700 + Math.random()*900);
+          }, 2200 + Math.random()*1800);
         }
       } else if(roam[w]){
         roamReset(w);
@@ -1263,6 +1315,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         el.style.top = spot.y + "%";
         el.style.zIndex = 5 + Math.round(spot.y);   // 뒤쪽 캐릭터가 앞쪽에 가리지 않게
       }
+      applyPose(w);
       var st = $("[data-role=state]", el);
       st.title = s.state;
       st.setAttribute("aria-label", s.state);
@@ -1747,6 +1800,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(tb) tb.click();
     }
     setConnBadge(conn.mode);
+    preloadPoses();
     renderAll();
     startSync();
     checkLock();
