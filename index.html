@@ -922,7 +922,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       Object.keys(data.messages).forEach(function(k){
         var m = data.messages[k];
         if(!m || typeof m !== "object" || !m.text) return;
-        arr.push({id:m.id||k, who:(m.who==="haru"?"haru":"bada"), text:String(m.text).slice(0,800), ts:Number(m.ts)||0});
+        arr.push({id:m.id||k, who:(["bada","haru","boss","you"].indexOf(m.who)>=0 ? m.who : "you"), text:String(m.text).slice(0,800), ts:Number(m.ts)||0});
       });
       arr.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
       state.messages = arr.slice(-200);
@@ -948,7 +948,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     }
     if(Array.isArray(data.tasks)){
       state.tasks = data.tasks.filter(function(t){ return t && t.text; }).map(function(t){
-        return {id:String(t.id||uid()), text:String(t.text).slice(0,200), who:(t.who==="haru"?"haru":"bada"), done:!!t.done};
+        return {id:String(t.id||uid()), text:String(t.text).slice(0,200), who:(["bada","haru","boss","you"].indexOf(t.who)>=0 ? t.who : "bada"), done:!!t.done};
       });
     }
     if(data.memos && typeof data.memos === "object" && typeof data.memos.text === "string"){
@@ -1172,12 +1172,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     }
     var nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
     log.innerHTML = msgs.map(function(m){
-      var you = m.who === "you";
-      var who = you ? null : (PEOPLE[m.who] || PEOPLE.bada);
-      return '<div class="msg' + (you ? " you" : "") + '">' +
-        (you ? "" : '<img class="ava" src="' + who.img + '" alt="' + esc(who.name) + '">') +
+      var mine = m.who === "you" || m.who === "boss";
+      var who = mine ? PEOPLE.boss : (PEOPLE[m.who] || PEOPLE.bada);
+      return '<div class="msg' + (mine ? " you" : "") + '">' +
+        '<img class="ava" src="' + who.img + '" alt="' + esc(who.name) + '">' +
         '<div>' +
-          '<div class="msg-name">' + (you ? "나" : esc(who.name)) + '</div>' +
+          '<div class="msg-name">' + esc(who.name) + '</div>' +
           '<div class="bubble">' + esc(m.text).replace(/\n/g,"<br>") + '</div>' +
           '<div class="meta">' + timeOf(m.ts) + '</div>' +
         '</div>' +
