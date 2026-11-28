@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF6EC">
-<meta name="description" content="바다·하루 비서실 — AI 비서 2명이 함께 일하는 미니 오피스">
-<title>🐳 바다·하루 비서실</title>
+<meta name="description" content="바다·하루 비서실 — 대장님과 AI 비서 2명이 함께 일하는 미니 오피스">
+<title>🐯 대장님 · 바다·하루 비서실</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="🐳 바다·하루 비서실">
-<meta property="og:description" content="AI 비서 바다와 하루가 함께 일하는 3D 클레이 미니 오피스">
+<meta property="og:title" content="🐯 대장님 · 바다·하루 비서실">
+<meta property="og:description" content="대장님과 AI 비서 바다·하루가 함께 일하는 3D 클레이 미니 오피스">
 <meta property="og:image" content="assets/office-map.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B3%3C/text%3E%3C/svg%3E">
@@ -208,6 +208,9 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
   background:#3FA46A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);
 }
 .actor[data-who="haru"] .state{background:#D07C3B}
+.motion-on .actor[data-who="boss"] .actor-inner{animation-delay:-2.1s;animation-duration:3.4s}
+.actor[data-who="boss"]{width:14.2%;min-width:50px;max-width:96px;z-index:6}
+.actor[data-who="boss"] .who{background:#FFF6DE;color:#8A5A11;box-shadow:0 0 0 1.5px #EBCC8A,0 2px 5px rgba(80,45,15,.2)}
 .actor.sel .actor-inner{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 6px 8px rgba(80,45,15,.45))}
 .actor.sel .who{background:#FFF0DC;color:#8F4F1F;box-shadow:0 0 0 2px #E8A75E,0 2px 5px rgba(80,45,15,.2)}
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
@@ -236,6 +239,15 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 
 /* ---------- chat ---------- */
 .meeting-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.meet-people{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 12px;font-size:11px;color:#8A6A50}
+.meet-people .mp-label{font-weight:800;color:#A87A52;margin-right:1px}
+.meet-people .mp{
+  display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #F0E2D1;
+  border-radius:999px;padding:3px 10px 3px 4px;font-weight:800;font-size:11px;color:#6B4A2E;
+  box-shadow:0 2px 6px rgba(150,100,60,.07);
+}
+.meet-people .mp img{width:20px;height:20px;object-fit:contain}
+.meet-people .mp-empty{color:#B39C87;font-size:11.5px}
 .meeting-head h3{font-size:15px;font-weight:800}
 .meeting-head .live{margin-left:auto;font-size:11px;color:var(--muted)}
 .chat-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
@@ -315,6 +327,10 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 
 /* ---------- status cards ---------- */
 .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-card.leader{background:linear-gradient(180deg,#FFFDF6,#FFF4DE);border-color:#F0DCB8}
+.who-card.leader .top img{width:54px;height:54px}
+.who-card.leader h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.who-card.leader .crown{font-size:9.5px;font-weight:800;color:#A9751A;background:#FFF1CF;border:1px solid #EFD9A8;border-radius:999px;padding:1px 7px}
 .who-card{padding:14px;border-radius:20px;background:linear-gradient(180deg,#FFFFFF,#FFFBF6);border:1px solid #F0E1CF;box-shadow:var(--shadow-soft)}
 .who-card .top{display:flex;align-items:center;gap:9px}
 .who-card img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(120,80,40,.2))}
@@ -488,7 +504,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     <!-- ============ 오피스 맵 ============ -->
     <section class="panel active" id="panel-office" role="tabpanel">
       <div class="banner">
-        <span class="kicker">🐳 바다·하루 비서실 분부</span>
+        <span class="kicker">🐯 대장님 · 🐳 바다·하루 비서실</span>
         <h2 id="bannerTitle">비서 2명이 대기 중이에요</h2>
         <p id="bannerDesc">방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
       </div>
@@ -512,6 +528,14 @@ body:not(.clay) .actor-sheet{border-radius:14px}
           <button class="pin" data-room="meeting" style="left:20%;top:43%">🪑 대회의실</button>
           <button class="pin" data-room="work"   style="left:71%;top:36%">🖥️ 작업실</button>
           <button class="pin" data-room="lounge" style="left:38%;top:76%">☕ 라운지</button>
+
+          <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="대장님">
+            <span class="actor-inner">
+              <img src="assets/boss.png" alt="대장님">
+              <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
+              <span class="who">대장님</span>
+            </span>
+          </button>
 
           <button class="actor" id="actorBada" data-who="bada" style="left:55%;top:43%" aria-label="바다">
             <span class="actor-inner">
@@ -538,6 +562,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         <h3>💬 회의실</h3>
         <span class="live" id="chatMode">데모 모드 · 이 브라우저에만 저장</span>
       </div>
+      <div class="meet-people" id="meetPeople"></div>
       <div class="card chat-card">
         <div class="chat-log" id="chatLog" aria-live="polite"></div>
         <div class="quick">
@@ -568,7 +593,24 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     <!-- ============ 비서현황 ============ -->
     <section class="panel" id="panel-status" role="tabpanel">
       <div class="meeting-head"><h3>📊 비서현황</h3><span class="live" id="statusUpdated">방금 확인</span></div>
-      <div class="cards-2">
+      <div class="who-card leader">
+        <div class="top">
+          <img src="assets/boss.png" alt="대장님">
+          <div>
+            <h4>대장님 🐯 <span class="crown">총괄</span> <span class="pill" id="pillBoss">대기 중</span></h4>
+            <div class="role">지휘·최종 결정 담당</div>
+          </div>
+        </div>
+        <div class="line">📍 위치 <b id="locBoss">지휘실</b></div>
+        <div class="line">🗂️ 하는 일 <b id="noteBoss">전체를 살피는 중</b></div>
+        <select data-status-who="boss" aria-label="대장님 상태">
+          <option value="대기 중">대기 중</option>
+          <option value="작업 중">작업 중</option>
+          <option value="회의 중">회의 중</option>
+          <option value="자리 비움">자리 비움</option>
+        </select>
+      </div>
+      <div class="cards-2" style="margin-top:10px">
         <div class="who-card">
           <div class="top">
             <img src="assets/bada.png" alt="바다">
@@ -605,11 +647,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         </div>
       </div>
       <div class="card" style="margin-top:12px">
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 둘이 나눠 맡는 일</div>
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 셋이 나눠 맡는 일</div>
         <div style="font-size:12px;color:#7A5B41;line-height:1.8">
+          · <b>대장님</b> — 방향 지시, 최종 결정, 큰일 날 때 부르기<br>
           · <b>바다</b> — 일정 정리, 자료 조사, 예약·주문 실행<br>
           · <b>하루</b> — 글 초안, 요약·정리, 아이디어 브레인스토밍<br>
-          · <b>함께</b> — 회의실에서 같은 안건을 양쪽에서 검토
+          · <b>함께</b> — 회의실에서 같은 안건을 여러 각도로 검토
         </div>
       </div>
     </section>
@@ -725,15 +768,20 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var LS_KEY = "bada-haru-office:v1";
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
-    jihwi:  {name:"지휘실", emoji:"🎯", spot:{x:55, y:43}},
-    meeting:{name:"대회의실", emoji:"🪑", spot:{x:29, y:55}},
-    work:   {name:"작업실", emoji:"🖥️", spot:{x:83, y:58}},
-    lounge: {name:"라운지", emoji:"☕", spot:{x:66, y:86}}
+    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:46, y:36},{x:58, y:41},{x:52, y:31}]},
+    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:19, y:52},{x:31, y:57},{x:35, y:47}]},
+    work:   {name:"작업실", emoji:"🖥️", spots:[{x:67, y:48},{x:80, y:55},{x:72, y:41}]},
+    lounge: {name:"라운지", emoji:"☕", spots:[{x:43, y:84},{x:56, y:88},{x:64, y:79}]}
   };
   var PEOPLE = {
+    boss:{name:"대장님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
     bada:{name:"바다", emoji:"🐳", img:"assets/bada.png", role:"일정·조사·실행 담당"},
     haru:{name:"하루", emoji:"🐿️", img:"assets/haru.png", role:"글쓰기·요약·아이디어 담당"}
   };
+  var ALL_PEOPLE = ["boss", "bada", "haru"];
+  var SECRETARIES = ["bada", "haru"];
+  var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru"};
+  var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru"};
   var DB_PATHS = {messages:"/messages", status:"/status", tasks:"/tasks", memos:"/memos"};
 
   /* ================= 기본 상태 ================= */
@@ -750,7 +798,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         {id:"t3", text:"장보기 목록 정리", who:"bada", done:true}
       ],
       status:{
-        bada:{state:"대기 중", room:"jihwi", note:"다음 지시 기다리는 중"},
+        boss:{state:"대기 중", room:"jihwi", note:"전체를 살피는 중"},
+        bada:{state:"작업 중", room:"work", note:"일정 정리 중"},
         haru:{state:"작업 중", room:"work", note:"초안 정리 중"}
       },
       limits:{
@@ -878,7 +927,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       state.messages = arr.slice(-200);
     }
     if(data.status && typeof data.status === "object"){
-      ["bada","haru"].forEach(function(w){
+      ALL_PEOPLE.forEach(function(w){
         var s = data.status[w];
         if(s && typeof s === "object"){
           state.status[w] = {
@@ -890,7 +939,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       });
       if(data.status.limits && typeof data.status.limits === "object"){
         var L = data.status.limits;
-        ["bada","haru"].forEach(function(w){
+        SECRETARIES.forEach(function(w){
           if(L[w]) state.limits[w] = {used:Number(L[w].used)||0, cap:Number(L[w].cap)||50};
         });
         if(typeof L.memo === "string") state.limits.memo = L.memo.slice(0,600);
@@ -965,6 +1014,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   function pushStatus(){
     if(!isLive()) return;
     dbPut(DB_PATHS.status, {
+      boss: state.status.boss,
       bada: state.status.bada,
       haru: state.status.haru,
       limits: state.limits
@@ -988,29 +1038,38 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     renderLimits();
     renderMemo();
     renderChips();
+    renderMeet();
   }
 
   function renderChips(){
     var rooms = {};
-    ["bada","haru"].forEach(function(w){ rooms[state.status[w].room] = true; });
+    ALL_PEOPLE.forEach(function(w){ rooms[state.status[w].room] = true; });
     var roomCount = Object.keys(rooms).length;
-    var away = ["bada","haru"].filter(function(w){ return state.status[w].state === "자리 비움"; }).length;
-    var on = 2 - away;
+    var on = ALL_PEOPLE.filter(function(w){ return state.status[w].state !== "자리 비움"; }).length;
+    var secOn = SECRETARIES.filter(function(w){ return state.status[w].state !== "자리 비움"; }).length;
     $("#roomChip").textContent = "🟢 " + roomCount + "개 방 가동";
     $("#onChip").textContent = "👥 ON " + on + "명";
-    $("#bannerTitle").textContent = on > 0
-      ? "비서 " + on + "명이 대기 중이에요"
+    $("#bannerTitle").textContent = secOn > 0
+      ? "비서 " + secOn + "명이 대기 중이에요"
       : "비서 2명이 잠시 자리를 비웠어요";
   }
 
+  function spotFor(who, room){
+    var here = ALL_PEOPLE.filter(function(w){ return state.status[w].room === room; });
+    var i = here.indexOf(who); if(i < 0) i = 0;
+    var spots = ROOMS[room].spots;
+    return spots[Math.min(i, spots.length - 1)];
+  }
+
   function renderMap(){
-    ["bada","haru"].forEach(function(w){
+    ALL_PEOPLE.forEach(function(w){
       var s = state.status[w];
       var room = ROOMS[s.room] ? s.room : "jihwi";
-      var spot = ROOMS[room].spot;
-      var el = $(w === "bada" ? "#actorBada" : "#actorHaru");
+      var spot = spotFor(w, room);
+      var el = $(ACTOR_ID[w]);
       el.style.left = spot.x + "%";
       el.style.top = spot.y + "%";
+      el.style.zIndex = 5 + Math.round(spot.y);   // 뒤쪽 캐릭터가 앞쪽에 가리지 않게
       var st = $("[data-role=state]", el);
       st.title = s.state;
       st.setAttribute("aria-label", s.state);
@@ -1023,12 +1082,25 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     // 방 핀에 인원 표시
     $$(".pin").forEach(function(pin){
       var r = pin.getAttribute("data-room");
-      var who = ["bada","haru"].filter(function(w){ return state.status[w].room === r; });
+      var who = ALL_PEOPLE.filter(function(w){ return state.status[w].room === r; });
       var base = ROOMS[r].emoji + " " + ROOMS[r].name;
       pin.innerHTML = esc(base) + (who.length ? ' <span class="cnt">' + who.length + "</span>" : "");
       pin.classList.toggle("here", who.length > 0);
     });
     if(ui.selected) fillSheet(ui.selected);
+  }
+
+  function renderMeet(){
+    var box = $("#meetPeople");
+    if(!box) return;
+    var here = ALL_PEOPLE.filter(function(w){ return state.status[w].room === "meeting"; });
+    if(!here.length){
+      box.innerHTML = '<span class="mp-empty">지금은 회의실이 비어 있어요. 맵에서 캐릭터를 눌러 불러 보세요.</span>';
+      return;
+    }
+    box.innerHTML = '<span class="mp-label">회의실 참석</span>' + here.map(function(w){
+      return '<span class="mp"><img src="' + PEOPLE[w].img + '" alt="">' + esc(PEOPLE[w].name) + '</span>';
+    }).join("");
   }
 
   function fillSheet(who){
@@ -1059,10 +1131,17 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     $$(".actor").forEach(function(a){ a.classList.remove("sel"); });
   }
 
+  function noteFor(who, room){
+    if(room === "lounge") return "쉬는 중";
+    if(room === "meeting") return "회의 중";
+    if(room === "work") return "작업 중";
+    return who === "boss" ? "전체를 살피는 중" : "다음 지시 기다리는 중";
+  }
+
   function moveTo(who, room){
     state.status[who].room = room;
     state.status[who].state = (room === "meeting" ? "회의 중" : room === "work" ? "작업 중" : "대기 중");
-    state.status[who].note = (room === "lounge" ? "쉬는 중" : room === "meeting" ? "회의 중" : room === "work" ? "작업 중" : "다음 지시 기다리는 중");
+    state.status[who].note = noteFor(who, room);
     persist(); pushStatus();
     renderAll();
     toast(PEOPLE[who].name + " → " + ROOMS[room].name);
@@ -1070,8 +1149,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   }
 
   function renderStatusCards(){
-    ["bada","haru"].forEach(function(w){
-      var key = w === "bada" ? "Bada" : "Haru";
+    ALL_PEOPLE.forEach(function(w){
+      var key = CARD_KEY[w];
       var s = state.status[w];
       var pill = $("#pill" + key);
       pill.textContent = s.state;
@@ -1079,7 +1158,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       $("#loc" + key).textContent = ROOMS[s.room] ? ROOMS[s.room].name : "지휘실";
       $("#note" + key).textContent = s.note || "—";
       var sel = $('[data-status-who="' + w + '"]');
-      if(sel.value !== s.state) sel.value = s.state;
+      if(sel && sel.value !== s.state) sel.value = s.state;
     });
   }
 
@@ -1207,8 +1286,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   };
 
   // 캐릭터 / 방 핀
-  ["bada","haru"].forEach(function(w){
-    var el = w === "bada" ? $("#actorBada") : $("#actorHaru");
+  ALL_PEOPLE.forEach(function(w){
+    var el = $(ACTOR_ID[w]);
     el.onclick = function(e){
       e.stopPropagation();
       if(ui.selected === w){ closeSheet(); } else { openSheet(w); }
@@ -1222,7 +1301,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   $$(".pin").forEach(function(pin){
     pin.onclick = function(){
       var r = pin.getAttribute("data-room");
-      var who = ["bada","haru"].filter(function(w){ return state.status[w].room === r; });
+      var who = ALL_PEOPLE.filter(function(w){ return state.status[w].room === r; });
       toast(who.length
         ? ROOMS[r].name + " · " + who.map(function(w){ return PEOPLE[w].name; }).join(", ") + " 있음"
         : ROOMS[r].name + " · 지금은 비어 있어요");
@@ -1443,9 +1522,9 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     if(saved){
       state = Object.assign(defaults(), saved);
       // 방/상태 정합성 보정
-      ["bada","haru"].forEach(function(w){
+      ALL_PEOPLE.forEach(function(w){
         if(!state.status[w]) state.status[w] = defaults().status[w];
-        if(!ROOMS[state.status[w].room]) state.status[w].room = w === "bada" ? "jihwi" : "work";
+        if(!ROOMS[state.status[w].room]) state.status[w].room = defaults().status[w].room;
       });
       if(!Array.isArray(state.tasks)) state.tasks = defaults().tasks;
       if(!Array.isArray(state.messages)) state.messages = defaults().messages;
