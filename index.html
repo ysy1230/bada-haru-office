@@ -150,7 +150,7 @@ body.clay .card{
 }
 .chip.on{color:#fff;background:linear-gradient(180deg,#B0713F,#8F5528);border-color:#8F5528}
 .chip.static{cursor:default}
-.chip .sw{display:inline-flex;border-radius:999px;overflow:hidden;gap:0}
+.style-chip{padding:4px 6px 4px 11px;gap:7px}
 .seg{display:inline-flex;background:#FCEEDD;border:1px solid #F0DCC4;border-radius:999px;padding:3px;gap:2px}
 .seg button{
   border:0;background:transparent;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#97785B;
@@ -207,11 +207,11 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 
 .actor-sheet{
   position:absolute;left:50%;bottom:8px;transform:translateX(-50%) translateY(8px);
-  width:min(94%,340px);opacity:0;pointer-events:none;transition:.22s;
+  width:min(94%,340px);opacity:0;visibility:hidden;pointer-events:none;transition:.22s;transform:translateX(-50%) translateY(8px);
   background:rgba(255,255,255,.97);border:1px solid #F0DEC8;border-radius:18px;
   box-shadow:0 14px 34px rgba(90,50,20,.28);padding:11px 12px;z-index:20;
 }
-.actor-sheet.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.actor-sheet.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .actor-sheet .head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .actor-sheet .head img{width:26px;height:26px;object-fit:contain}
 .actor-sheet .head b{font-size:13px}
@@ -452,7 +452,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
       </div>
 
       <div class="chips">
-        <div class="chip static" style="padding:5px 6px 5px 12px">🎨 스타일
+        <div class="chip static style-chip">🎨
           <span class="seg" role="group" aria-label="스타일">
             <button data-style="plain" class="on">기본</button>
             <button data-style="clay">클레이</button>
@@ -466,19 +466,19 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
       <div class="map-card">
         <div class="map-wrap" id="mapWrap">
           <img class="map-img" src="assets/office-map.jpg" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지)">
-          <button class="pin" data-room="jihwi"  style="left:50%;top:20%">🎯 지휘실</button>
-          <button class="pin" data-room="meeting" style="left:22%;top:45%">🪑 대회의실</button>
-          <button class="pin" data-room="work"   style="left:73%;top:40%">🖥️ 작업실</button>
-          <button class="pin" data-room="lounge" style="left:52%;top:79%">☕ 라운지</button>
+          <button class="pin" data-room="jihwi"  style="left:41%;top:20%">🎯 지휘실</button>
+          <button class="pin" data-room="meeting" style="left:20%;top:43%">🪑 대회의실</button>
+          <button class="pin" data-room="work"   style="left:68%;top:31%">🖥️ 작업실</button>
+          <button class="pin" data-room="lounge" style="left:48%;top:80%">☕ 라운지</button>
 
-          <button class="actor" id="actorBada" data-who="bada" style="left:57%;top:34%" aria-label="바다">
+          <button class="actor" id="actorBada" data-who="bada" style="left:58%;top:36%" aria-label="바다">
             <span class="actor-inner">
               <img src="assets/bada.png" alt="바다">
               <span class="state" data-role="state">대기 중</span>
               <span class="who">바다</span>
             </span>
           </button>
-          <button class="actor" id="actorHaru" data-who="haru" style="left:80%;top:56%" aria-label="하루">
+          <button class="actor" id="actorHaru" data-who="haru" style="left:85%;top:57%" aria-label="하루">
             <span class="actor-inner">
               <img src="assets/haru.png" alt="하루">
               <span class="state" data-role="state">작업 중</span>
@@ -682,10 +682,10 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   var LS_KEY = "bada-haru-office:v1";
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
-    jihwi:  {name:"지휘실", emoji:"🎯", spot:{x:57, y:34}},
-    meeting:{name:"대회의실", emoji:"🪑", spot:{x:27, y:52}},
-    work:   {name:"작업실", emoji:"🖥️", spot:{x:80, y:56}},
-    lounge: {name:"라운지", emoji:"☕", spot:{x:62, y:87}}
+    jihwi:  {name:"지휘실", emoji:"🎯", spot:{x:58, y:36}},
+    meeting:{name:"대회의실", emoji:"🪑", spot:{x:29, y:55}},
+    work:   {name:"작업실", emoji:"🖥️", spot:{x:85, y:57}},
+    lounge: {name:"라운지", emoji:"☕", spot:{x:64, y:86}}
   };
   var PEOPLE = {
     bada:{name:"바다", emoji:"🐳", img:"assets/bada.png", role:"일정·조사·실행 담당"},
@@ -937,12 +937,13 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
     var rooms = {};
     ["bada","haru"].forEach(function(w){ rooms[state.status[w].room] = true; });
     var roomCount = Object.keys(rooms).length;
-    var ready = ["bada","haru"].filter(function(w){ return state.status[w].state === "대기 중"; }).length;
+    var away = ["bada","haru"].filter(function(w){ return state.status[w].state === "자리 비움"; }).length;
+    var on = 2 - away;
     $("#roomChip").textContent = "🟢 " + roomCount + "개 방 가동";
-    $("#onChip").textContent = "👥 ON " + (2 - ["bada","haru"].filter(function(w){ return state.status[w].state === "자리 비움"; }).length) + "명";
-    $("#bannerTitle").textContent = ready > 0
-      ? "비서 " + ready + "명이 대기 중이에요"
-      : "비서 2명이 각자 일하고 있어요";
+    $("#onChip").textContent = "👥 ON " + on + "명";
+    $("#bannerTitle").textContent = on > 0
+      ? "비서 " + on + "명이 대기 중이에요"
+      : "비서 2명이 잠시 자리를 비웠어요";
   }
 
   function renderMap(){
