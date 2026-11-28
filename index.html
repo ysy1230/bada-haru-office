@@ -981,7 +981,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
     $("#sheetImg").src = PEOPLE[who].img;
     $("#sheetName").textContent = PEOPLE[who].name;
     $("#sheetState").textContent = s.state;
-    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "지휘실") + "에서 " + (s.note || s.state);
+    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "지휘실") + " · " + (s.note || s.state);
     var box = $("#sheetRooms");
     box.innerHTML = "";
     Object.keys(ROOMS).forEach(function(r){
@@ -1007,7 +1007,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   function moveTo(who, room){
     state.status[who].room = room;
     state.status[who].state = (room === "meeting" ? "회의 중" : room === "work" ? "작업 중" : "대기 중");
-    state.status[who].note = ROOMS[room].name + "에서 " + state.status[who].state;
+    state.status[who].note = (room === "lounge" ? "쉬는 중" : room === "meeting" ? "회의 중" : room === "work" ? "작업 중" : "다음 지시 기다리는 중");
     persist(); pushStatus();
     renderAll();
     toast(PEOPLE[who].name + " → " + ROOMS[room].name);
