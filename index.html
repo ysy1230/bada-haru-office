@@ -150,7 +150,8 @@ body.clay .card{
 }
 .chip.on{color:#fff;background:linear-gradient(180deg,#B0713F,#8F5528);border-color:#8F5528}
 .chip.static{cursor:default}
-.style-chip{padding:4px 6px 4px 11px;gap:7px}
+.style-chip{padding:4px 6px 4px 10px;gap:7px}
+.style-chip .ico{flex:0 0 auto;font-size:14px;line-height:1}
 .seg{display:inline-flex;background:#FCEEDD;border:1px solid #F0DCC4;border-radius:999px;padding:3px;gap:2px}
 .seg button{
   border:0;background:transparent;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#97785B;
@@ -206,10 +207,10 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
 
 .actor-sheet{
-  position:absolute;left:50%;bottom:8px;transform:translateX(-50%) translateY(8px);
-  width:min(94%,340px);opacity:0;visibility:hidden;pointer-events:none;transition:.22s;transform:translateX(-50%) translateY(8px);
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(14px);
+  width:min(92vw,360px);opacity:0;visibility:hidden;pointer-events:none;transition:.22s;transform:translateX(-50%) translateY(8px);
   background:rgba(255,255,255,.97);border:1px solid #F0DEC8;border-radius:18px;
-  box-shadow:0 14px 34px rgba(90,50,20,.28);padding:11px 12px;z-index:20;
+  box-shadow:0 14px 34px rgba(90,50,20,.28);padding:11px 12px;z-index:90;
 }
 .actor-sheet.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .actor-sheet .head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
@@ -452,7 +453,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
       </div>
 
       <div class="chips">
-        <div class="chip static style-chip">🎨
+        <div class="chip static style-chip"><span class="ico">🎨</span>
           <span class="seg" role="group" aria-label="스타일">
             <button data-style="plain" class="on">기본</button>
             <button data-style="clay">클레이</button>
@@ -468,7 +469,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
           <img class="map-img" src="assets/office-map.jpg" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지)">
           <button class="pin" data-room="jihwi"  style="left:41%;top:20%">🎯 지휘실</button>
           <button class="pin" data-room="meeting" style="left:20%;top:43%">🪑 대회의실</button>
-          <button class="pin" data-room="work"   style="left:68%;top:31%">🖥️ 작업실</button>
+          <button class="pin" data-room="work"   style="left:73%;top:28%">🖥️ 작업실</button>
           <button class="pin" data-room="lounge" style="left:48%;top:80%">☕ 라운지</button>
 
           <button class="actor" id="actorBada" data-who="bada" style="left:58%;top:36%" aria-label="바다">
@@ -478,7 +479,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
               <span class="who">바다</span>
             </span>
           </button>
-          <button class="actor" id="actorHaru" data-who="haru" style="left:85%;top:57%" aria-label="하루">
+          <button class="actor" id="actorHaru" data-who="haru" style="left:83%;top:58%" aria-label="하루">
             <span class="actor-inner">
               <img src="assets/haru.png" alt="하루">
               <span class="state" data-role="state">작업 중</span>
@@ -486,16 +487,6 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
             </span>
           </button>
 
-          <div class="actor-sheet" id="actorSheet">
-            <button class="close" id="sheetClose" aria-label="닫기">✕</button>
-            <div class="head">
-              <img id="sheetImg" src="assets/bada.png" alt="">
-              <b id="sheetName">바다</b>
-              <span id="sheetState">대기 중</span>
-            </div>
-            <p id="sheetDesc">지휘실에서 대기 중이에요.</p>
-            <div class="rooms" id="sheetRooms"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -672,6 +663,17 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   </div>
 </div>
 
+    <div class="actor-sheet" id="actorSheet">
+      <button class="close" id="sheetClose" aria-label="닫기">✕</button>
+      <div class="head">
+        <img id="sheetImg" src="assets/bada.png" alt="">
+        <b id="sheetName">바다</b>
+        <span id="sheetState">대기 중</span>
+      </div>
+      <p id="sheetDesc">지휘실에서 대기 중이에요.</p>
+      <div class="rooms" id="sheetRooms"></div>
+    </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -684,7 +686,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   var ROOMS = {
     jihwi:  {name:"지휘실", emoji:"🎯", spot:{x:58, y:36}},
     meeting:{name:"대회의실", emoji:"🪑", spot:{x:29, y:55}},
-    work:   {name:"작업실", emoji:"🖥️", spot:{x:85, y:57}},
+    work:   {name:"작업실", emoji:"🖥️", spot:{x:83, y:58}},
     lounge: {name:"라운지", emoji:"☕", spot:{x:64, y:86}}
   };
   var PEOPLE = {
