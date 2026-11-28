@@ -467,7 +467,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   .actor .state{width:8px;height:8px;border-width:1.5px}
   .map-card{padding:8px;border-radius:20px}
   .pin[data-room="work"]{left:77% !important;top:31% !important}
-  .pin[data-room="jihwi"]{left:38% !important;top:15% !important}
+  .pin[data-room="jihwi"]{left:40% !important;top:15% !important}
+  .pin[data-room="lounge"]{left:53% !important;top:58% !important}
 }
 @media (max-width:360px){
   .tab{font-size:11.5px;padding:9px 3px}
@@ -523,11 +524,11 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 
       <div class="map-card">
         <div class="map-wrap" id="mapWrap">
-          <img class="map-img" src="assets/office-map.jpg" srcset="assets/office-map-small.jpg 900w, assets/office-map.jpg 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지)" fetchpriority="high">
-          <button class="pin" data-room="jihwi"  style="left:41%;top:20%">🎯 지휘실</button>
-          <button class="pin" data-room="meeting" style="left:20%;top:43%">🪑 대회의실</button>
-          <button class="pin" data-room="work"   style="left:75%;top:32%">🖥️ 작업실</button>
-          <button class="pin" data-room="lounge" style="left:38%;top:76%">☕ 라운지</button>
+          <img class="map-img" src="assets/office-map.jpg" srcset="assets/office-map-small.jpg 900w, assets/office-map.jpg 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
+          <button class="pin" data-room="jihwi"  style="left:41%;top:19%">🎯 지휘실</button>
+          <button class="pin" data-room="meeting" style="left:14%;top:39%">🪑 대회의실</button>
+          <button class="pin" data-room="work"   style="left:77%;top:30%">🖥️ 작업실</button>
+          <button class="pin" data-room="lounge" style="left:53%;top:60%">☕ 라운지</button>
 
           <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
             <span class="actor-inner">
@@ -768,10 +769,10 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var LS_KEY = "bada-haru-office:v1";
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
-    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:46, y:37},{x:58, y:41},{x:52, y:31}]},
-    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:17, y:63},{x:30, y:66},{x:36, y:56}]},
-    work:   {name:"작업실", emoji:"🖥️", spots:[{x:66, y:51},{x:83, y:58},{x:73, y:44}]},
-    lounge: {name:"라운지", emoji:"☕", spots:[{x:43, y:84},{x:56, y:88},{x:64, y:79}]}
+    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:45, y:37},{x:51, y:39},{x:57, y:37}]},
+    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:15, y:52},{x:26, y:57},{x:36, y:47}]},
+    work:   {name:"작업실", emoji:"🖥️", spots:[{x:65, y:52},{x:83, y:55},{x:72, y:48}]},
+    lounge: {name:"라운지", emoji:"☕", spots:[{x:44, y:84},{x:57, y:88},{x:64, y:87}]}
   };
   var PEOPLE = {
     boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", role:"총괄 지휘 담당"},
