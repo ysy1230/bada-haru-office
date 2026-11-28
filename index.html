@@ -155,6 +155,7 @@ body.clay .card{
 .seg{display:inline-flex;background:#FCEEDD;border:1px solid #F0DCC4;border-radius:999px;padding:3px;gap:2px}
 .seg button{
   border:0;background:transparent;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#97785B;
+  line-height:1.25;
 }
 .seg button.on{background:#fff;color:#8F5528;box-shadow:0 2px 5px rgba(150,100,60,.16)}
 
@@ -402,6 +403,24 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:88vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 기본(플랫) 스타일 ---------- */
+body:not(.clay) .topbar{background:#FFFDFA;border-radius:14px;box-shadow:0 1px 3px rgba(120,90,60,.08)}
+body:not(.clay) .logo{background:#FFE7C6;box-shadow:none}
+body:not(.clay) .icon-btn{border-radius:10px;box-shadow:none}
+body:not(.clay) .tabs{background:#F4EFE8;border-color:#E6DFD5;border-radius:14px;padding:5px}
+body:not(.clay) .tab{border-radius:10px}
+body:not(.clay) .tab.active{background:#8F5528;box-shadow:none}
+body:not(.clay) .banner{background:#FFF4E6;border-radius:14px}
+body:not(.clay) .banner:before{display:none}
+body:not(.clay) .card{border-radius:14px;box-shadow:0 1px 3px rgba(120,90,60,.07)}
+body:not(.clay) .chip{border-radius:10px;box-shadow:none}
+body:not(.clay) .seg{border-radius:10px}
+body:not(.clay) .seg button{border-radius:8px}
+body:not(.clay) .map-card{background:#F1E9DC;border-radius:16px;box-shadow:0 1px 3px rgba(120,90,60,.08)}
+body:not(.clay) .map-wrap{border-radius:12px}
+body:not(.clay) .who-card{border-radius:14px;box-shadow:none}
+body:not(.clay) .actor-sheet{border-radius:14px}
 
 @media (min-width:720px){
   .app{max-width:960px;padding:18px 22px 50px}
