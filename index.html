@@ -1249,6 +1249,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var fromPantry = (r.at === PANTRY_IDX) || (r.at < 0 && r.pos && r.pos.x < 30);
     var toPantry = (idx === PANTRY_IDX);
     el.classList.add("roam");
+    el.classList.remove("show-mood");   // 걷는 동안은 도착지 이모지를 잠시 숨겨요
     r.walking = true;
     applyPose(w);                       // 걷는 동안은 기본 자세로
     if(r.leg) clearTimeout(r.leg);
