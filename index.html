@@ -796,8 +796,19 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     h = h % 12; if(h === 0) h = 12;
     return ampm + " " + h + ":" + (m<10?"0":"") + m;
   }
+  var booting = true;
+  var UI_KEY = "bada-haru-office:ui";
+  function loadUiPrefs(){
+    try{ return Object.assign({style:"clay", motion:true, tab:"office"}, JSON.parse(localStorage.getItem(UI_KEY)||"{}")); }
+    catch(e){ return {style:"clay", motion:true, tab:"office"}; }
+  }
+  function saveUiPrefs(){
+    try{ localStorage.setItem(UI_KEY, JSON.stringify({style:ui.style, motion:ui.motion, tab:ui.tab})); }catch(e){}
+  }
+
   var toastTimer = null;
   function toast(msg){
+    if(booting) return;
     var el = $("#toast");
     el.textContent = msg;
     el.classList.add("show");
@@ -1161,6 +1172,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         p.classList.toggle("active", p.id === "panel-" + name);
       });
       closeSheet();
+      saveUiPrefs();
       if(name === "meeting"){
         setTimeout(function(){ var l = $("#chatLog"); l.scrollTop = l.scrollHeight; }, 30);
       }
@@ -1173,6 +1185,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       ui.style = b.getAttribute("data-style");
       $$("[data-style]").forEach(function(x){ x.classList.toggle("on", x === b); });
       document.body.classList.toggle("clay", ui.style === "clay");
+      saveUiPrefs();
       toast(ui.style === "clay" ? "클레이 스타일로 바꿨어요" : "기본 스타일로 바꿨어요");
     };
   });
@@ -1183,6 +1196,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     document.body.classList.toggle("motion-on", ui.motion);
     this.classList.toggle("on", ui.motion);
     this.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
+    saveUiPrefs();
   };
 
   // 캐릭터 / 방 핀
@@ -1434,11 +1448,24 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     }
     conn.url = normUrl(settings.dbUrl);
     conn.mode = conn.url ? "live" : "demo";
-    document.body.classList.toggle("motion-on", true);
+    var prefs = loadUiPrefs();
+    ui.style = prefs.style === "plain" ? "plain" : "clay";
+    ui.motion = prefs.motion !== false;
+    document.body.classList.toggle("clay", ui.style === "clay");
+    document.body.classList.toggle("motion-on", ui.motion);
+    $$("[data-style]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-style") === ui.style); });
+    var mc = $("#motionChip");
+    mc.classList.toggle("on", ui.motion);
+    mc.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
+    if(prefs.tab && prefs.tab !== "office"){
+      var tb = $('.tab[data-tab="' + prefs.tab + '"]');
+      if(tb) tb.click();
+    }
     setConnBadge(conn.mode);
     renderAll();
     startSync();
     checkLock();
+    booting = false;
   }
 
   boot();
