@@ -197,9 +197,9 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
   background:rgba(255,255,255,.94);color:#6B4A2E;box-shadow:0 2px 5px rgba(80,45,15,.2);
 }
 .actor .state{
-  position:absolute;left:50%;top:-8px;transform:translateX(-50%);
-  font-size:8px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap;
-  background:#3FA46A;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);
+  position:absolute;right:14%;top:4%;
+  width:10px;height:10px;border-radius:50%;
+  background:#3FA46A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);
 }
 .actor[data-who="haru"] .state{background:#D07C3B}
 .actor.sel .actor-inner{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 6px 8px rgba(80,45,15,.45))}
@@ -413,6 +413,20 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   .pin{font-size:11px;padding:5px 11px}
   .chat-log{height:min(52vh,460px)}
 }
+@media (max-width:520px){
+  .brand h1{font-size:16px;white-space:nowrap}
+  .brand p{display:none}
+  .logo{width:38px;height:38px;flex:0 0 38px;font-size:20px}
+  .topbar{padding:10px 12px;gap:9px}
+  .badge{font-size:10.5px;padding:5px 9px}
+  .icon-btn{width:36px;height:36px;border-radius:11px}
+  .pin{font-size:8.5px;padding:3px 7px;gap:3px}
+  .pin .cnt{font-size:7.5px;line-height:12px;padding:0 4px}
+  .actor{width:14%;min-width:38px}
+  .actor .who{font-size:7.5px;padding:1px 6px;bottom:-3px}
+  .actor .state{width:8px;height:8px;border-width:1.5px}
+  .map-card{padding:8px;border-radius:20px}
+}
 @media (max-width:360px){
   .tab{font-size:11.5px;padding:9px 3px}
   .tab span{font-size:13px}
@@ -471,19 +485,19 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
           <button class="pin" data-room="jihwi"  style="left:41%;top:20%">🎯 지휘실</button>
           <button class="pin" data-room="meeting" style="left:20%;top:43%">🪑 대회의실</button>
           <button class="pin" data-room="work"   style="left:73%;top:28%">🖥️ 작업실</button>
-          <button class="pin" data-room="lounge" style="left:48%;top:80%">☕ 라운지</button>
+          <button class="pin" data-room="lounge" style="left:38%;top:76%">☕ 라운지</button>
 
           <button class="actor" id="actorBada" data-who="bada" style="left:58%;top:36%" aria-label="바다">
             <span class="actor-inner">
               <img src="assets/bada.png" alt="바다">
-              <span class="state" data-role="state">대기 중</span>
+              <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
               <span class="who">바다</span>
             </span>
           </button>
           <button class="actor" id="actorHaru" data-who="haru" style="left:83%;top:58%" aria-label="하루">
             <span class="actor-inner">
               <img src="assets/haru.png" alt="하루">
-              <span class="state" data-role="state">작업 중</span>
+              <span class="state" data-role="state" title="작업 중" aria-label="작업 중"></span>
               <span class="who">하루</span>
             </span>
           </button>
@@ -688,7 +702,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
     jihwi:  {name:"지휘실", emoji:"🎯", spot:{x:58, y:36}},
     meeting:{name:"대회의실", emoji:"🪑", spot:{x:29, y:55}},
     work:   {name:"작업실", emoji:"🖥️", spot:{x:83, y:58}},
-    lounge: {name:"라운지", emoji:"☕", spot:{x:64, y:86}}
+    lounge: {name:"라운지", emoji:"☕", spot:{x:66, y:86}}
   };
   var PEOPLE = {
     bada:{name:"바다", emoji:"🐳", img:"assets/bada.png", role:"일정·조사·실행 담당"},
@@ -958,7 +972,8 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
       el.style.left = spot.x + "%";
       el.style.top = spot.y + "%";
       var st = $("[data-role=state]", el);
-      st.textContent = s.state;
+      st.title = s.state;
+      st.setAttribute("aria-label", s.state);
       st.style.background = s.state === "작업 중" ? "#D07C3B"
         : s.state === "회의 중" ? "#5B7FC7"
         : s.state === "자리 비움" ? "#A2938A"
