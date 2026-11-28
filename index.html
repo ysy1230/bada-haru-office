@@ -1116,7 +1116,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   ];
   var PANTRY_IDX = 2;                     // 탕비실(커피머신·간식 바구니) 앞
   var LOUNGE_LANE = {x:34, y:88};         // 탕비실 ↔ 라운지 사이 계단/벽을 피해 도는 바닥 길
-  var roam = {};                          // who -> {idx, pos, mood, timer, leg}
+  var roam = {};                          // who -> {idx(가려는 자리), at(서 있는 자리), pos, mood, timer, leg}
 
   function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
@@ -1169,21 +1169,33 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     }, 6000 + Math.random()*5000);
   }
 
+  function nearestLoungeIdx(pt){
+    var best = 0, bestD = Infinity;
+    for(var i=0;i<LOUNGE_POINTS.length;i++){
+      var dx = LOUNGE_POINTS[i].x - pt.x, dy = LOUNGE_POINTS[i].y - pt.y;
+      var d = dx*dx + dy*dy;
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    return best;
+  }
+
   function roamStep(w){
     var r = roam[w];
     if(!r) return;
     var taken = {};
     ALL_PEOPLE.forEach(function(o){
-      if(o !== w && roam[o] && roam[o].idx >= 0) taken[roam[o].idx] = true;
+      if(o !== w && roam[o] && roam[o].idx >= 0) taken[roam[o].idx] = true;  // 가는 중인 자리도 겹치지 않게 예약
     });
     var free = [], used = [];
     for(var i=0;i<LOUNGE_POINTS.length;i++){
-      if(i === r.idx) continue;
+      if(i === r.idx || i === r.at) continue;
       (taken[i] ? used : free).push(i);
     }
     var pool = free.length ? free : used;
     if(!pool.length) return;
-    roamWalk(w, pickOne(pool));
+    var idx = pickOne(pool);
+    r.idx = idx;          // 걸어가기 전에 자리를 먼저 잡아 두기
+    roamWalk(w, idx);
   }
 
   function roamWalk(w, idx){
@@ -1191,7 +1203,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     if(!r) return;
     var el = $(ACTOR_ID[w]);
     if(!el) return;
-    var fromPantry = (r.idx === PANTRY_IDX) || (r.idx < 0 && r.pos && r.pos.x < 30);
+    var fromPantry = (r.at === PANTRY_IDX) || (r.at < 0 && r.pos && r.pos.x < 30);
     var toPantry = (idx === PANTRY_IDX);
     el.classList.add("roam");
     if(fromPantry !== toPantry){
@@ -1201,12 +1213,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       r.leg = setTimeout(function(){
         if(!roam[w] || roam[w] !== r) return;
         roamPlace(w, LOUNGE_POINTS[idx], idx);
-        r.idx = idx;
+        r.at = idx;
         roamSchedule(w);
       }, 1500);
     } else {
       roamPlace(w, LOUNGE_POINTS[idx], idx);
-      r.idx = idx;
+      r.at = idx;
       roamSchedule(w);
     }
   }
@@ -1217,8 +1229,9 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(inLounge && ui.motion){
         if(!roam[w]){
           var base = spotFor(w, "lounge");
-          var r = {idx:-1, pos:{x:base.x, y:base.y}, mood:"", timer:null, leg:null};
+          var r = {idx:-1, at:nearestLoungeIdx(base), pos:{x:base.x, y:base.y}, mood:"", timer:null, leg:null};
           roam[w] = r;
+          roamMood(w, r.at);   // 기본 자리에 도착한 순간부터 상태 이모지를 보여 줘요
           r.timer = setTimeout(function(){
             if(!roam[w] || roam[w] !== r) return;
             if(state.status[w].room !== "lounge" || !ui.motion) return;
