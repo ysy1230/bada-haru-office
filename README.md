@@ -1,6 +1,6 @@
 # 🐯 예지님 · 바다·하루 비서실
 
-**예지님** 🐯 과 AI 비서 두 명(**바다** 🐳 · **하루** 🐿️)이 함께 일하는 미니 오피스를 웹페이지로 만든 것입니다.
+**예지님** 🐯 과 AI 비서 두 명(**바다** 🐧 · **하루** 🐿️)이 함께 일하는 미니 오피스를 웹페이지로 만든 것입니다.
 빌드 도구 없이 `index.html` 한 장과 이미지 몇 개로 동작하고, GitHub Pages에 그대로 올릴 수 있습니다.
 
 - 주소: https://ysy1230.github.io/bada-haru-office/
@@ -55,7 +55,7 @@
 ```
 index.html          화면 전체 (CSS·JS 포함, 외부 라이브러리 없음)
 assets/office-map.jpg       3D 클레이 오피스 맵 배경
-assets/bada.png             바다 캐릭터 (배경 투명)
+assets/bada.png             바다 캐릭터(파란 아기 펭귄, 배경 투명)
 assets/haru.png             하루 캐릭터 (배경 투명)
 assets/boss.png             예지님(호랑이) 캐릭터 (배경 투명)
 assets/office-map-small.jpg 작은 화면용 맵
