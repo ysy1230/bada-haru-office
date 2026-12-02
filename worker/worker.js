@@ -211,8 +211,12 @@ async function callGemini(model, contents, env) {
   }
 
   if (!res.ok) {
+    const arrErr = Array.isArray(data && data.error) && data.error[0];
     const detail =
-      (data && data.error && (data.error.message || data.error.status)) || ("HTTP " + res.status);
+      (data && data.error && (data.error.message || data.error.status)) ||
+      (arrErr && (arrErr.message || (arrErr.code ? "code " + arrErr.code : ""))) ||
+      (data && (data.message || data.description)) ||
+      ("HTTP " + res.status);
     return { ok: false, status: res.status, model: model, detail: String(detail).slice(0, 300) };
   }
 
