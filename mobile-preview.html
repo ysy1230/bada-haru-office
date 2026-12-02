@@ -16,9 +16,15 @@
 <body>
 <h1>비서실 — 휴대폰(390×844) 화면 미리보기</h1>
 <div class="row">
-  <figure><figcaption>💬 채팅방</figcaption><iframe src="./index.html?tab=chat&v=20261202c" title="채팅방"></iframe></figure>
-  <figure><figcaption>🏢 오피스 맵</figcaption><iframe src="./index.html?tab=office&v=20261202c" title="오피스 맵"></iframe></figure>
+  <figure><figcaption>💬 채팅방</figcaption><iframe data-tab="chat" title="채팅방"></iframe></figure>
+  <figure><figcaption>🏢 오피스 맵</figcaption><iframe data-tab="office" title="오피스 맵"></iframe></figure>
 </div>
 <p>개발용 미리보기입니다. 실제 휴대폰에서는 위 탭으로 두 화면을 오가요.</p>
+<script>
+  // 항상 최신 화면을 보도록 매번 새 주소로 엽니다.
+  Array.prototype.forEach.call(document.querySelectorAll("iframe[data-tab]"), function(f){
+    f.src = "./index.html?tab=" + f.getAttribute("data-tab") + "&v=" + Date.now();
+  });
+</script>
 </body>
 </html>
