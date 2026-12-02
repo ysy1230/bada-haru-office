@@ -1823,7 +1823,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       dbPatch(DB_PATHS.status + "/boss", {room: room, updatedAt: b.updatedAt})
         .catch(function(){ pushPerson("boss"); });
     }
-    renderMap(); renderRooms(); renderStatusCards(); renderChips();
+    renderMap(); syncRoam(); renderRooms(); renderStatusCards(); renderChips();
     return true;
   }
   /* 답장 한 번 쓴 사용량만 따로 적어요(다른 사람 상태를 건드리지 않게). */
