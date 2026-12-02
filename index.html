@@ -2530,10 +2530,13 @@ body:not(.clay) .composer .send{border-radius:10px}
             return {key:key, ver:ver};
           });
         }
-        // 이 방에서 처음 쓰는 비밀번호 → 검증본을 만들어 둡니다
-        return makeVerifier(key).then(function(made){
-          if(isLive()) dbPut("/room/keycheck", {v:1, iv:made.iv, ct:made.ct}).catch(function(){});
-          return {key:key, ver:made};
+        // 검증본이 없을 때: 이미 있는 암호화 메시지로 먼저 확인해요 (비밀번호 오타 방지)
+        return verifyAgainstMessages(key).then(function(res){
+          if(res.checked && !res.ok) throw new Error("비밀번호가 맞지 않아요");
+          return makeVerifier(key).then(function(made){
+            if(isLive()) dbPut("/room/keycheck", {v:1, iv:made.iv, ct:made.ct}).catch(function(){});
+            return {key:key, ver:made};
+          });
         });
       });
     }).then(function(res){
@@ -2563,6 +2566,16 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(e.key === "Enter"){ e.preventDefault(); $("#roomUnlock").click(); }
   });
 
+  // 이미 있는 암호화 메시지로 열쇠가 맞는지 확인
+  function verifyAgainstMessages(key){
+    var enc = state.messages.filter(function(m){ return m.enc && m.iv && m.ct; }).slice(-5);
+    if(!enc.length) return Promise.resolve({checked:0, ok:true});
+    var ok = false;
+    return Promise.all(enc.map(function(m){
+      return decryptWith(key, m.iv, m.ct).then(function(){ ok = true; }).catch(function(){});
+    })).then(function(){ return {checked:enc.length, ok:ok}; });
+  }
+
   // 이 브라우저에 저장된 열쇠로 조용히 열기
   function autoUnlock(){
     var rec = loadRoomRecord();
@@ -2571,8 +2584,19 @@ body:not(.clay) .composer .send{border-radius:10px}
       if(!rec.iv || !rec.ct) return false;
       return verifyKey(key, {iv:rec.iv, ct:rec.ct}).then(function(ok){
         if(!ok) return false;
-        roomKey = key;
-        return true;
+        if(!isLive()){ roomKey = key; return true; }
+        // 다른 기기에서 비밀번호를 바꿨을 수 있으니 방 확인본과 대조
+        return fetch(dbUrl("/room/keycheck"), {cache:"no-store"})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .catch(function(){ return null; })
+          .then(function(ver){
+            if(!ver || !ver.iv || !ver.ct){ roomKey = key; return true; }
+            return verifyKey(key, ver).then(function(ok2){
+              if(!ok2){ clearRoomRecord(); return false; }
+              roomKey = key;
+              return true;
+            });
+          });
       });
     }).catch(function(){ return false; });
   }
