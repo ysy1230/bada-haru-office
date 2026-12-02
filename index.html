@@ -815,7 +815,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           <span class="chat-room-desc" id="chatRoomDesc">전체 안건 · 동시 회의</span>
           <div class="chat-people" id="chatPeople"></div>
           <div class="chat-status">
-            <span class="ai-cost" id="aiCost" title="지피티·클로드 사용량으로 계산한 아주 거친 추정치예요">🐶 ~0원 · 🐻 ~0원</span>
+            <span class="ai-cost" id="aiCost" title="지피티·클로드 사용량으로 계산한 아주 거친 추정치예요">🐶 ~$0.000 · 🐻 ~$0.000</span>
             <span class="gem-dot off" id="gemBadge">🐰 미연결</span>
           </div>
         </div>
@@ -1020,7 +1020,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedGpt" aria-label="지피티 사용량"></label>
             <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capGpt" aria-label="지피티 한도"></label>
           </div>
-          <div class="cost-line" id="costGpt">🐶 추정 ~0원</div>
+          <div class="cost-line" id="costGpt">🐶 추정 ~$0.000 · 0회</div>
         </div>
         <div class="limit">
           <div class="top"><img src="assets/claude.png" alt=""><b>클로드 🐻</b><span class="val" id="valClaude">0 / 30</span></div>
@@ -1029,8 +1029,9 @@ body:not(.clay) .composer .send{border-radius:10px}
             <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedClaude" aria-label="클로드 사용량"></label>
             <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capClaude" aria-label="클로드 한도"></label>
           </div>
-          <div class="cost-line" id="costClaude">🐻 추정 ~0원</div>
+          <div class="cost-line" id="costClaude">🐻 추정 ~$0.000 · 0회</div>
         </div>
+        <div class="cost-box" id="limitCost" style="margin-top:10px">아직 지피티·클로드 답장이 없어요.</div>
         <div class="row" style="margin-top:6px">
           <button class="btn ghost" id="btnResetLimits" type="button">오늘 사용량 초기화</button>
         </div>
@@ -1038,7 +1039,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           <label for="limitMemo">한도 메모</label>
           <textarea class="memo" id="limitMemo" style="min-height:88px" placeholder="예) 긴 요약·번역은 제미나이, 계획·초안은 지피티, 검토는 클로드에게"></textarea>
         </div>
-        <div class="note">⏰ 한도와 사용량은 <b>매일 오전 4시</b>에 새로 시작하는 기준이에요. 제미나이·지피티·클로드 사용량은 중계 서버로 답장을 받을 때마다 1씩 자동으로 올라가고, 지피티·클로드는 추정 금액도 함께 쌓여요.</div>
+        <div class="note">⏰ 한도와 사용량은 <b>매일 오전 4시</b>에 새로 시작하는 기준이에요. 제미나이·지피티·클로드 사용량은 중계 서버로 답장을 받을 때마다 1씩 자동으로 올라가고, 지피티(<b>gpt-4o</b>)·클로드(<b>claude sonnet</b>)는 달러(<b>$</b>) 추정 금액도 함께 쌓여요. 금액은 실제 청구서와 조금 다를 수 있어요.</div>
       </div>
     </section>
 
@@ -1104,7 +1105,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     <div class="field" style="margin-top:12px">
       <label>🐶🐻 AI 사용량 · 추정 금액</label>
       <div class="cost-box" id="costSummary">아직 지피티·클로드 답장이 없어요.</div>
-      <div class="hint">gpt-4o-mini·claude haiku 단가와 환율 약 1,400원으로 계산한 <b>아주 거친 추정치</b>예요. 실제 청구 금액과 다를 수 있어요.</div>
+      <div class="hint">1M 토큰당 단가(gpt-4o 입력 $2.50·출력 $10.00 / claude sonnet 입력 $2.00·출력 $10.00)로 계산한 <b>아주 거친 추정치</b>예요. 실제 청구 금액과 다를 수 있어요.</div>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnResetCost" type="button">추정치 초기화</button></div>
     </div>
 
@@ -1266,7 +1267,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   var SECRETARIES = ["bada", "haru", "gemini", "gpt", "claude"];
   var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru", gemini:"#actorGemini", gpt:"#actorGpt", claude:"#actorClaude"};
   var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru", gemini:"Gemini", gpt:"Gpt", claude:"Claude"};
-  var DB_PATHS = {messages:"/messages", status:"/status", tasks:"/tasks", memos:"/memos"};
+  var DB_PATHS = {messages:"/messages", status:"/status", tasks:"/tasks", memos:"/memos", flow:"/meeting_flow"};
 
   /* ================= 기본 상태 ================= */
   function defaults(){
@@ -1343,18 +1344,18 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
 
   /* ================= 🐶🐻 AI 사용량 · 추정 금액 =================
-     1M 토큰당 달러 단가 × 환율 1,400원으로 계산한 아주 거친 참고치예요. */
+     1M 토큰당 달러 단가로 계산한 아주 거친 참고치예요. 화면에는 달러($)로 보여 줍니다. */
   var COST_KEY = "bada-haru-office:ai-cost";
-  var USD_KRW = 1400;
+  var COST_TOPUP = 5.00;                       // 충전한 금액 (예상 잔액 계산 기준)
   var COST_RATES = {
-    gpt:    {in:0.15, out:0.60, label:"gpt-4o-mini"},
-    claude: {in:1.00, out:5.00, label:"claude haiku"}
+    gpt:    {in:2.50, out:10.00, label:"gpt-4o"},
+    claude: {in:2.00, out:10.00, label:"claude sonnet"}
   };
   var aiCost = loadCost();
   function blankCost(){
     return {
-      gpt:    {calls:0, prompt_tokens:0, completion_tokens:0, krw:0},
-      claude: {calls:0, prompt_tokens:0, completion_tokens:0, krw:0}
+      gpt:    {calls:0, prompt_tokens:0, completion_tokens:0},
+      claude: {calls:0, prompt_tokens:0, completion_tokens:0}
     };
   }
   function loadCost(){
@@ -1363,7 +1364,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       var s = JSON.parse(localStorage.getItem(COST_KEY) || "{}");
       ["gpt","claude"].forEach(function(k){
         if(!s[k]) return;
-        ["calls","prompt_tokens","completion_tokens","krw"].forEach(function(f){
+        ["calls","prompt_tokens","completion_tokens"].forEach(function(f){
           d[k][f] = Number(s[k][f]) || 0;
         });
       });
@@ -1382,41 +1383,55 @@ body:not(.clay) .composer .send{border-radius:10px}
     c.calls += 1;
     c.prompt_tokens += pin;
     c.completion_tokens += pout;
-    c.krw += (pin * r.in + pout * r.out) / 1000000 * USD_KRW;
     saveCost();
   }
-  function krwLabel(v){
+  function costUsd(id){
+    var r = COST_RATES[id], c = aiCost[id];
+    if(!r || !c) return 0;
+    return (c.prompt_tokens * r.in + c.completion_tokens * r.out) / 1000000;
+  }
+  function totalUsd(){ return costUsd("gpt") + costUsd("claude"); }
+  function usdLabel(v){
     v = Number(v) || 0;
-    if(v <= 0) return "0원";
-    if(v < 10) return v.toFixed(1) + "원";
-    return Math.round(v).toLocaleString("ko-KR") + "원";
+    if(v <= 0) return "$0.000";
+    if(v < 0.01) return "$" + v.toFixed(3);      // 아주 작을 때는 $0.003 처럼
+    if(v < 10) return "$" + v.toFixed(2);        // $0.01 ~ $9.99
+    return "$" + v.toFixed(2);
+  }
+  function usdLine(v){
+    return "~" + usdLabel(v);
   }
   function tokenLabel(n){
     return (Number(n) || 0).toLocaleString("ko-KR");
   }
+  function costSummaryHtml(){
+    var g = aiCost.gpt, c = aiCost.claude;
+    var total = totalUsd();
+    var left = COST_TOPUP - total;
+    if(left < 0) left = 0;
+    if(!g.calls && !c.calls) return "아직 지피티·클로드 답장이 없어요. 답장을 받을 때마다 달러($)로 쌓여요.";
+    return "🐶 <b>지피티</b>(" + COST_RATES.gpt.label + ") · " + g.calls + "회 · 입력 " + tokenLabel(g.prompt_tokens)
+      + " / 출력 " + tokenLabel(g.completion_tokens) + " 토큰 · 약 <b>" + usdLabel(costUsd("gpt")) + "</b><br>"
+      + "🐻 <b>클로드</b>(" + COST_RATES.claude.label + ") · " + c.calls + "회 · 입력 " + tokenLabel(c.prompt_tokens)
+      + " / 출력 " + tokenLabel(c.completion_tokens) + " 토큰 · 약 <b>" + usdLabel(costUsd("claude")) + "</b><br>"
+      + "합계 약 <b>" + usdLabel(total) + "</b> · <b>$" + COST_TOPUP.toFixed(2) + " 충전 기준 예상 잔액(" + usdLabel(left) + ")</b>";
+  }
   function renderAiCost(){
     var el = $("#aiCost");
     if(el){
-      el.textContent = "🐶 ~" + krwLabel(aiCost.gpt.krw) + " · 🐻 ~" + krwLabel(aiCost.claude.krw);
-      el.title = "지피티 " + aiCost.gpt.calls + "회 · 클로드 " + aiCost.claude.calls
-        + "회 · 토큰 단가와 환율 1,400원으로 계산한 아주 거친 추정치예요";
+      el.textContent = "🐶 " + usdLine(costUsd("gpt")) + " · 🐻 " + usdLine(costUsd("claude"));
+      el.title = "지피티 " + aiCost.gpt.calls + "회 · 클로드 " + aiCost.claude.calls + "회 · 추정 "
+        + usdLabel(totalUsd()) + " / $" + COST_TOPUP.toFixed(2) + " 충전 기준 예상 잔액 " + usdLabel(Math.max(0, COST_TOPUP - totalUsd()))
+        + " (1M 토큰당 단가로 계산한 아주 거친 추정치예요)";
     }
     var g = $("#costGpt");
-    if(g) g.textContent = "🐶 추정 ~" + krwLabel(aiCost.gpt.krw) + " · " + aiCost.gpt.calls + "회";
+    if(g) g.textContent = "🐶 추정 " + usdLine(costUsd("gpt")) + " · " + aiCost.gpt.calls + "회";
     var c = $("#costClaude");
-    if(c) c.textContent = "🐻 추정 ~" + krwLabel(aiCost.claude.krw) + " · " + aiCost.claude.calls + "회";
+    if(c) c.textContent = "🐻 추정 " + usdLine(costUsd("claude")) + " · " + aiCost.claude.calls + "회";
     var box = $("#costSummary");
-    if(box){
-      if(!aiCost.gpt.calls && !aiCost.claude.calls){
-        box.textContent = "아직 지피티·클로드 답장이 없어요.";
-      } else {
-        box.innerHTML =
-          "🐶 <b>지피티</b> · " + aiCost.gpt.calls + "회 · 입력 " + tokenLabel(aiCost.gpt.prompt_tokens)
-          + " / 출력 " + tokenLabel(aiCost.gpt.completion_tokens) + " 토큰 · 약 <b>" + krwLabel(aiCost.gpt.krw) + "</b><br>"
-          + "🐻 <b>클로드</b> · " + aiCost.claude.calls + "회 · 입력 " + tokenLabel(aiCost.claude.prompt_tokens)
-          + " / 출력 " + tokenLabel(aiCost.claude.completion_tokens) + " 토큰 · 약 <b>" + krwLabel(aiCost.claude.krw) + "</b>";
-      }
-    }
+    if(box) box.innerHTML = costSummaryHtml();
+    var lbox = $("#limitCost");
+    if(lbox) lbox.innerHTML = costSummaryHtml();
   }
 
   /* ================= 🔐 비밀방 (AES-256-GCM) =================
@@ -1664,6 +1679,13 @@ body:not(.clay) .composer .send{border-radius:10px}
       arr.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
       state.messages = arr.slice(-400);
     }
+    if(data.flow && typeof data.flow === "object"){
+      ROOM_ORDER.forEach(function(r){
+        var f = data.flow[r];
+        if(f && typeof f === "object" && f.stage) flowState[r] = f;
+        else delete flowState[r];
+      });
+    }
     if(data.status && typeof data.status === "object"){
       ALL_PEOPLE.forEach(function(w){
         var s = data.status[w];
@@ -1696,15 +1718,16 @@ body:not(.clay) .composer .send{border-radius:10px}
   function poll(){
     if(!isLive() || conn.busy) return;
     conn.busy = true;
-    var paths = [DB_PATHS.messages, DB_PATHS.status, DB_PATHS.tasks, DB_PATHS.memos];
+    var paths = [DB_PATHS.messages, DB_PATHS.status, DB_PATHS.tasks, DB_PATHS.memos, DB_PATHS.flow];
     Promise.all(paths.map(function(p){ return dbGet(p); }))
       .then(function(res){
-        applyRemote({messages:res[0], status:res[1], tasks:res[2], memos:res[3]}, true);
+        applyRemote({messages:res[0], status:res[1], tasks:res[2], memos:res[3], flow:res[4]}, true);
         conn.lastOk = Date.now();
         setConnBadge("live");
         decryptPending().then(function(changed){
           renderAll();
           if(changed) renderChat(true);
+          flowTickAll();
         });
       })
       .catch(function(err){
@@ -1736,9 +1759,11 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   function startSync(){
     if(conn.timer){ clearInterval(conn.timer); conn.timer = null; }
+    if(flowTimer){ clearInterval(flowTimer); flowTimer = null; }
     if(isLive()){
       poll();
       conn.timer = setInterval(poll, 4000);
+      flowTimer = setInterval(flowTickAll, 15000);   // 시간이 지나면 다음 단계로 넘어가요
     } else {
       setConnBadge("demo");
     }
@@ -1873,7 +1898,10 @@ body:not(.clay) .composer .send{border-radius:10px}
     var title = $("#chatRoomTitle");
     if(title) title.textContent = "💬 " + ROOMS[ui.room].name;
     var desc = $("#chatRoomDesc");
-    if(desc) desc.textContent = ROOMS[ui.room].desc;
+    if(desc){
+      var stage = flowBanner(ui.room);
+      desc.textContent = stage ? (stage + " · " + ROOMS[ui.room].name) : ROOMS[ui.room].desc;
+    }
   }
 
   function renderGemBadge(){
@@ -2522,7 +2550,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       return Promise.resolve(false);
     }
     aiBusy[id] = true;
-    var room = ui.room;
+    var room = roomIdOf(opts.room || ui.room);
     var home = member.home || "meeting";
     var before = {state: state.status[id].state, room: state.status[id].room, note: state.status[id].note};
     state.status[id] = {state:"회의 중", room:room, note:ROOMS[room].name + "에서 답장 쓰는 중"};
@@ -2581,6 +2609,205 @@ body:not(.clay) .composer .send{border-radius:10px}
       });
   }
 
+  /* ================= 🗣️ 다들·@전체 2라운드 토의 =================
+     1라운드(초기 의견): 제미나이·지피티 → 바다·하루 → 클로드 1차 중간 정리
+     2라운드(보충·반박): 제미나이·지피티 → 바다·하루 → 클로드 최종 결론 정리
+     진행 상태는 Firebase /meeting_flow/<방> 에 남겨서, 창을 닫아도 5분 감지 작업이 이어서 굴러가요.
+     단계(stage): r1_pickles → r1_claude → r2_ai → r2_pickles → r2_claude → done */
+  var FLOW_LOCK = "/meeting_lock";
+  var FLOW_WAIT_MS = 4 * 60 * 1000;        // 바다·하루 의견을 기다려 주는 시간
+  var FLOW_MAX_AGE = 90 * 60 * 1000;       // 이보다 오래된 토의는 손대지 않아요
+  var flowState = {};
+  var flowBusy = {};
+  var flowTimer = null;
+  var ROUND1_SUFFIX = "\n\n(지금은 다들 토의의 1라운드 중간 정리 차례예요. 위 1라운드 의견에서 핵심·공통점·차이점을 3~6줄로 정리하고, 아직 결론은 내리지 말고 2라운드에서 더 따져야 할 쟁점을 1~2개만 짚어 주세요.)";
+  var ROUND2_AI_SUFFIX = "\n\n(지금은 다들 토의의 2라운드예요. 1차 중간 정리를 보고 네 의견을 보충하거나 반박해 주세요. 1라운드에서 이미 한 말은 되풀이하지 말고, 새 근거·다른 관점·찬반 이유를 중심으로 예지님이 고르기 좋게 써 주세요.)";
+  var ROUND2_CLAUDE_SUFFIX = "\n\n(지금은 최종 결론 정리 차례예요. 결론을 한 줄로 먼저 말하고, 근거·남은 위험·예지님이 지금 고를 수 있는 선택지와 각각의 장단점을 정리해 주세요. 결정은 예지님이 합니다.)";
+
+  function flowActive(f){ return !!(f && f.stage && f.stage !== "done"); }
+  function flowTopic(f){
+    if(!f || !f.triggerId) return "";
+    for(var i=0;i<state.messages.length;i++){
+      if(state.messages[i].id === f.triggerId) return textOf(state.messages[i]) || "";
+    }
+    return "";
+  }
+  function flowTranscript(room, sinceTs){
+    var out = [];
+    state.messages.forEach(function(m){
+      if(roomIdOf(m.room) !== room) return;
+      if(Number(m.ts||0) < Number(sinceTs||0)) return;
+      var t = textOf(m);
+      if(!t) return;
+      out.push(personOf(m.who).name + ": " + String(t).replace(/\s*\n\s*/g," ").slice(0,400));
+    });
+    return out.join("\n");
+  }
+  function flowFrom(room, who, sinceTs){
+    var hit = null;
+    state.messages.forEach(function(m){
+      if(roomIdOf(m.room) !== room) return;
+      if(m.who !== who) return;
+      if(Number(m.ts||0) < Number(sinceTs||0)) return;
+      hit = m;
+    });
+    return hit;
+  }
+  function isGreetingText(t){
+    t = String(t||"").trim();
+    var g = /출석|안녕|왔니|왔어|있어|있니|하이|굿모닝|잘\s*자|접속|다들\s*확인/;
+    var d = /어때|어떻게|볼까|할까|괜찮|추천|계획|의견|정리|비교|골라|정해|생각|아이디어|도와|알려|분석/;
+    return t.length <= 40 && g.test(t) && !d.test(t);
+  }
+  function flowPut(f){
+    flowState[f.room] = f;
+    if(!isLive()) return Promise.resolve();
+    return dbPut(DB_PATHS.flow + "/" + f.room, f).catch(function(){});
+  }
+  function startFlow(room, kind, triggerId){
+    var now = Date.now();
+    var f = {
+      id: "mf" + now,
+      room: room,
+      kind: kind,
+      triggerId: triggerId || "",
+      startedAt: now,
+      stage: kind === "greeting" ? "done" : "r1_pickles",
+      stageAt: now,
+      round: kind === "greeting" ? 0 : 1,
+      round2From: 0,
+      by: "browser",
+      updatedAt: now
+    };
+    flowState[room] = f;
+    flowPut(f);
+    return f;
+  }
+  function flowAdvance(f, stage, extra){
+    var now = Date.now();
+    f.stage = stage;
+    f.stageAt = now;
+    f.updatedAt = now;
+    if(stage === "r2_ai"){ f.round = 2; f.round2From = now; }
+    if(extra) Object.keys(extra).forEach(function(k){ f[k] = extra[k]; });
+    return flowPut(f);
+  }
+  // 두 군데(브라우저·5분 감지)에서 동시에 손대지 않도록 짧게 잠가요
+  function flowClaim(room, stage){
+    if(!isLive()) return Promise.resolve("local");
+    var me = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    return dbPut(FLOW_LOCK + "/" + room, {by:me, at:Date.now(), stage:stage})
+      .then(function(){ return new Promise(function(r){ setTimeout(r, 400); }); })
+      .then(function(){ return dbGet(FLOW_LOCK + "/" + room); })
+      .then(function(lock){ return (lock && lock.by === me) ? me : null; })
+      .catch(function(){ return null; });
+  }
+  function flowRelease(room, me){
+    if(!isLive() || !me || me === "local") return;
+    dbGet(FLOW_LOCK + "/" + room).then(function(lock){
+      if(lock && lock.by === me) dbPut(FLOW_LOCK + "/" + room, null).catch(function(){});
+    }).catch(function(){});
+  }
+  function flowReady(f, room){
+    var mark = Number(f.stageAt) || 0;
+    var bada = !!flowFrom(room, "bada", mark);
+    var haru = !!flowFrom(room, "haru", mark);
+    return (bada && haru) || (Date.now() - mark > FLOW_WAIT_MS);
+  }
+  function flowCallAI(id, prompt, room){
+    return askAI(id, prompt, {room: room}).then(function(res){
+      return res && res.text ? res : null;
+    });
+  }
+  function flowTick(room){
+    if(!isLive() || !roomKey) return Promise.resolve();
+    if(flowBusy[room]) return Promise.resolve();
+    var f0 = flowState[room];
+    if(!flowActive(f0)) return Promise.resolve();
+    if(f0.stageAt && Date.now() - Number(f0.stageAt) > FLOW_MAX_AGE){
+      flowBusy[room] = false;
+      return Promise.resolve();
+    }
+    flowBusy[room] = true;
+    var steps = 0;
+    function done(){
+      flowBusy[room] = false;
+    }
+    function next(){
+      var f = flowState[room];
+      if(steps++ > 4 || !flowActive(f)) return done();
+      if(f.stageAt && Date.now() - Number(f.stageAt) > FLOW_MAX_AGE) return done();
+      var topic = flowTopic(f) || "예지님이 올린 안건";
+      if(f.stage === "r1_pickles"){
+        if(!flowReady(f, room)) return done();
+        return flowAdvance(f, "r1_claude").then(next, done);
+      }
+      if(f.stage === "r1_claude"){
+        if(flowFrom(room, "claude", f.stageAt)) return flowAdvance(f, "r2_ai").then(next, done);
+        return flowClaim(room, f.stage).then(function(me){
+          if(!me) return done();
+          var t = flowTranscript(room, f.startedAt);
+          var prompt = "[안건]\n" + topic + "\n\n[1라운드 의견]\n" + (t || "(아직 없음)") + ROUND1_SUFFIX;
+          return flowCallAI("claude", prompt, room).then(function(res){
+            flowRelease(room, me);
+            if(!res) return done();
+            return flowAdvance(f, "r2_ai").then(next, done);
+          });
+        });
+      }
+      if(f.stage === "r2_ai"){
+        var round1 = flowTranscript(room, f.startedAt);
+        var r2Prompt = "[안건]\n" + topic + "\n\n[1라운드부터 지금까지의 의견]\n" + (round1 || "(아직 없음)") + ROUND2_AI_SUFFIX;
+        var who = ["gemini","gpt"].filter(function(w){ return !!aiMember(w) && !flowFrom(room, w, f.stageAt); });
+        if(!who.length) return flowAdvance(f, "r2_pickles").then(next, done);
+        return flowClaim(room, f.stage).then(function(me){
+          if(!me) return done();
+          return Promise.all(who.map(function(w){ return flowCallAI(w, r2Prompt, room); })).then(function(){
+            flowRelease(room, me);
+            return flowAdvance(f, "r2_pickles").then(next, done);
+          });
+        });
+      }
+      if(f.stage === "r2_pickles"){
+        if(!flowReady(f, room)) return done();
+        return flowAdvance(f, "r2_claude").then(next, done);
+      }
+      if(f.stage === "r2_claude"){
+        if(flowFrom(room, "claude", f.stageAt)) return flowAdvance(f, "done").then(done, done);
+        return flowClaim(room, f.stage).then(function(me){
+          if(!me) return done();
+          var all = flowTranscript(room, f.startedAt);
+          var prompt = "[안건]\n" + topic + "\n\n[1라운드부터 2라운드까지의 의견]\n" + (all || "(아직 없음)") + ROUND2_CLAUDE_SUFFIX;
+          return flowCallAI("claude", prompt, room).then(function(res){
+            flowRelease(room, me);
+            if(!res) return done();
+            return flowAdvance(f, "done").then(done, done);
+          });
+        });
+      }
+      return done();
+    }
+    next();
+    return Promise.resolve();
+  }
+  function flowTickAll(){
+    ROOM_ORDER.forEach(function(r){
+      if(flowActive(flowState[r])) flowTick(r);
+    });
+  }
+  function flowBanner(room){
+    var f = flowState[room];
+    if(!flowActive(f)) return "";
+    var label = !f.stage ? "" : ({
+      r1_pickles:"1라운드 · 바다·하루 의견 기다리는 중",
+      r1_claude:"1라운드 · 클로드 1차 정리 중",
+      r2_ai:"2라운드 · 제미나이·지피티 보충 중",
+      r2_pickles:"2라운드 · 바다·하루 보충 기다리는 중",
+      r2_claude:"마무리 · 클로드 최종 정리 중"
+    }[f.stage] || "");
+    return label;
+  }
+
   function sendMessage(text){
     var room = ui.room;
     var mine = addMessage("you", text, room);
@@ -2593,22 +2820,40 @@ body:not(.clay) .composer .send{border-radius:10px}
       if(isLive()) addNotice("AI 답장을 받으려면 ⚙️ 설정 → AI 중계 서버(Worker) 주소를 넣어 주세요.");
       return;
     }
-
-    /* 다들·@전체: 가벼운 출석/인사면 각자 인사만, 토의면 제미나이·지피티 의견을 모아서 마지막에 클로드가 최종 정리해요. */
-    var isGreeting = text.length < 30 && /출석|안녕|왔니|있어|확인|하이|굿모닝|잘\s*자/i.test(text);
-    var claudeLast = !isGreeting && aiTargets.indexOf("claude") >= 0 && aiTargets.length > 1;
-    var first = aiTargets.filter(function(w){ return w !== "claude"; });
     var ctx = mine ? {excludeId: mine.id} : {};
-    var jobs = first.map(function(w){ return askAI(w, text, ctx); });
-    if(aiTargets.indexOf("claude") < 0) return;
-    if(!claudeLast){
-      askAI("claude", text, ctx);
+
+    /* 다들·@전체: 가벼운 인사·출석체크면 각자 한 번만, 안건이면 2라운드 토의를 엽니다. */
+    if(info.all && aiTargets.length > 1){
+      var greeting = isGreetingText(text);
+      startFlow(room, greeting ? "greeting" : "discussion", mine ? mine.id : "");
+      if(greeting){
+        aiTargets.forEach(function(w){ askAI(w, text, {excludeId: ctx.excludeId, room: room}); });
+        return;
+      }
+      var first = aiTargets.filter(function(w){ return w !== "claude"; });
+      var jobs = first.map(function(w){
+        return askAI(w, text, {excludeId: ctx.excludeId, room: room});
+      });
+      Promise.all(jobs).then(function(){
+        var f = flowState[room];
+        if(flowActive(f) && f.stage === "r1_pickles") flowTick(room);
+      });
       return;
     }
-    Promise.all(jobs).then(function(replies){
+
+    /* 한 명씩 부르기 — 여럿을 한 번에 부르고 마지막에 클로드가 정리해요. */
+    var claudeLast = aiTargets.indexOf("claude") >= 0 && aiTargets.length > 1;
+    var others = aiTargets.filter(function(w){ return w !== "claude"; });
+    var jobs2 = others.map(function(w){ return askAI(w, text, {excludeId: ctx.excludeId, room: room}); });
+    if(aiTargets.indexOf("claude") < 0) return;
+    if(!claudeLast){
+      askAI("claude", text, {excludeId: ctx.excludeId, room: room});
+      return;
+    }
+    Promise.all(jobs2).then(function(replies){
       var list = (replies || []).filter(Boolean).map(function(r){ return "- " + r.name + ": " + r.text; }).join("\n");
       var promptForClaude = list ? (text + "\n\n[앞서 나온 의견]\n" + list + SYNTH_SUFFIX) : (text + SYNTH_SUFFIX);
-      askAI("claude", promptForClaude, ctx);
+      askAI("claude", promptForClaude, {excludeId: ctx.excludeId, room: room});
     });
   }
 
@@ -2917,9 +3162,9 @@ body:not(.clay) .composer .send{border-radius:10px}
         if(res.ok && res.data && res.data.ok){
           out.className = "test-out ok";
           var ready = [];
-          ready.push("제미나이 " + (res.data.hasKey ? "준비" : "키 없음"));
-          ready.push("지피티 " + (res.data.hasOpenAIKey ? "준비" : "키 없음"));
-          ready.push("클로드 " + (res.data.hasClaudeKey ? "준비" : "키 없음"));
+          ready.push("제미나이 " + (res.data.model || "") + (res.data.hasKey ? " 준비" : " 키 없음"));
+          ready.push("지피티 " + (res.data.openaiModel || "") + (res.data.hasOpenAIKey ? " 준비" : " 키 없음"));
+          ready.push("클로드 " + (res.data.claudeModel || "") + (res.data.hasClaudeKey ? " 준비" : " 키 없음"));
           out.textContent = "중계 서버 연결 성공! · " + ready.join(" · ");
         } else {
           out.className = "test-out bad";
@@ -2970,6 +3215,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     conn.mode = url ? "live" : "demo";
     startSync();
     renderGemBadge();
+    publishAiConfig();
     modal.classList.remove("open");
     if(url && wurl) toast("DB·중계 서버 주소를 저장했어요");
     else if(url) toast("DB 주소를 저장했어요. 동기화 시작!");
@@ -2996,8 +3242,19 @@ body:not(.clay) .composer .send{border-radius:10px}
     $("#roomErr").textContent = "";
   }
 
+  /* 5분 감지 작업이 창을 닫은 뒤에도 AI(제미나이·지피티·클로드)를 부를 수 있도록,
+     중계 서버 주소·토큰을 방 열쇠로 암호화해 /room/ai 에 남겨 둡니다. (암호문만 올라가요) */
+  function publishAiConfig(){
+    if(!isLive() || !roomKey) return Promise.resolve();
+    var cfg = JSON.stringify({v:1, url: workerPath(), token: String(settings.workerToken || ""), at: Date.now()});
+    return encryptText(cfg).then(function(enc){
+      return dbPut("/room/ai", {v:1, enc:true, iv:enc.iv, ct:enc.ct, ts:Date.now()});
+    }).catch(function(){});
+  }
+
   function afterUnlock(){
     hideRoomLock();
+    publishAiConfig();
     decryptPending().then(function(){
       renderAll();
       renderChat(true);
@@ -3188,6 +3445,7 @@ body:not(.clay) .composer .send{border-radius:10px}
         decCache = {};
         return exportRoomKey(newKey).then(function(raw){
           saveRoomRecord({v:1, k:raw, iv:res.ver.iv, ct:res.ver.ct, at:Date.now()});
+          publishAiConfig();
           return decryptPending().then(function(){ renderChat(true); return res.count; });
         });
       });
@@ -3271,6 +3529,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     startSync();
     autoUnlock().then(function(ok){
       if(ok){
+        publishAiConfig();
         decryptPending().then(function(){
           renderAll();
           renderChat(true);
