@@ -618,6 +618,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   .pin[data-room="lounge"]{left:51% !important;top:52% !important}
   .msg .stack{max-width:84%}
   .msg .ava{width:30px;height:30px;flex:0 0 30px;border-radius:10px}
+  .hint-line{display:none}
 }
 @media (max-width:360px){
   .tab{font-size:11px;padding:9px 3px}
@@ -754,7 +755,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
           <form class="composer" id="chatForm">
             <button type="button" class="tool-btn" id="btnCopyOpen" title="답 옮기기" aria-label="답 옮기기">📋</button>
-            <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기 — @바다 @하루 @제미나이 / 다들" enterkeyhint="send" autocomplete="off"></textarea>
+            <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기" enterkeyhint="send" autocomplete="off"></textarea>
             <button class="send" type="submit" id="chatSend">전송</button>
           </form>
           <div class="hint-line">
@@ -1972,7 +1973,12 @@ body:not(.clay) .composer .send{border-radius:10px}
       }
     });
     lastMsgTs = newest;
-    if(nearBottom || force) log.scrollTop = log.scrollHeight;
+    if(nearBottom || force){
+      log.scrollTop = log.scrollHeight;
+      setTimeout(function(){
+        if(log.scrollHeight - log.scrollTop - log.clientHeight > 4) log.scrollTop = log.scrollHeight;
+      }, 260);
+    }
   }
 
   function addNotice(text){
