@@ -1,0 +1,12 @@
+# Cloudflare Worker 설정 (선택 — 명령줄로 배포할 때만 씁니다)
+name = "bada-haru-gemini"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 비밀값은 파일에 적지 말고 아래 명령으로 넣으세요.
+#   wrangler secret put GEMINI_API_KEY
+#   wrangler secret put OFFICE_TOKEN      (선택)
+#
+# [vars]
+# MODEL = "gemini-3.8-flash"
+# ALLOWED_ORIGINS = "https://ysy1230.github.io"

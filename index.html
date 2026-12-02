@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF6EC">
-<meta name="description" content="바다·하루 비서실 — 예지님과 AI 비서 2명이 함께 일하는 미니 오피스">
+<meta name="description" content="예지님의 비서실 — 바다·하루·제미나이가 함께 일하는 3D 클레이 미니 오피스와 채팅방">
 <title>🐯 예지님 · 바다·하루 비서실</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="🐯 예지님 · 바다·하루 비서실">
-<meta property="og:description" content="예지님과 AI 비서 바다·하루가 함께 일하는 3D 클레이 미니 오피스">
+<meta property="og:description" content="예지님과 AI 비서 바다·하루·제미나이가 함께 일하는 클레이 미니 오피스">
 <meta property="og:image" content="assets/office-map.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
@@ -30,6 +30,9 @@
   --amber-bg:#FFF1D9;
   --red:#C4574B;
   --red-bg:#FDEDEA;
+  --gem:#6F7CE8;
+  --gem-bg:#EFF0FF;
+  --gem-line:#DEE0FA;
   --radius:22px;
   --shadow:0 10px 26px rgba(150,100,60,.13), 0 2px 6px rgba(150,100,60,.07);
   --shadow-soft:0 4px 14px rgba(150,100,60,.10);
@@ -53,7 +56,7 @@ input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
 h1,h2,h3,h4,p{margin:0}
 img{max-width:100%;display:block}
 
-.app{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+.app{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
 
 /* ---------- header ---------- */
 .topbar{
@@ -126,40 +129,28 @@ body.clay .card{
 .panel.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* ---------- banner ---------- */
-.banner{
-  position:relative;overflow:hidden;
-  border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;
-  background:linear-gradient(135deg,#FFF3E2 0%,#FFE7CE 55%,#FFDCC0 100%);
-  border:1px solid #F6D9B8;
-  box-shadow:var(--shadow-soft);
-}
-.banner:before{
-  content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);
-}
-.banner .kicker{
-  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#9A6136;
-  background:rgba(255,255,255,.75);border:1px solid #F3DDC2;border-radius:999px;padding:4px 10px;
-}
-.banner h2{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-top:8px;color:#4A3121}
-.banner p{font-size:12.5px;color:#8A6A50;margin-top:4px}
+/* ---------- workspace (맵 + 채팅방) ---------- */
+.workspace{display:grid;gap:12px;align-items:start}
+.workspace[hidden]{display:none}
+.pane{display:none;min-width:0}
+.pane.show{display:block}
+.pane-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pane-head h3{font-size:15px;font-weight:800}
+.pane-head .side{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
 /* ---------- chips ---------- */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{
   display:inline-flex;align-items:center;gap:6px;
   background:#fff;border:1px solid var(--line);border-radius:999px;
-  padding:8px 13px;font-size:12.5px;font-weight:700;color:#7A5B41;
+  padding:7px 12px;font-size:12px;font-weight:700;color:#7A5B41;
   box-shadow:0 2px 6px rgba(150,100,60,.07);
 }
 .chip.on{color:#fff;background:linear-gradient(180deg,#B0713F,#8F5528);border-color:#8F5528}
 .chip.static{cursor:default}
-.style-chip{padding:4px 6px 4px 12px;gap:7px}
-.style-chip .ico{flex:0 0 auto;font-size:14px;line-height:1}
+.style-chip{padding:3px 5px 3px 11px;gap:7px;font-size:11.5px}
 .seg{display:inline-flex;background:#FCEEDD;border:1px solid #F0DCC4;border-radius:999px;padding:3px;gap:2px}
 .seg button{
-  border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#97785B;
+  border:0;background:transparent;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#97785B;
   line-height:1.3;
 }
 .seg button.on{background:#fff;color:#8F5528;box-shadow:0 2px 5px rgba(150,100,60,.16)}
@@ -209,11 +200,33 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 }
 .actor[data-who="haru"] .state{background:#D07C3B}
 .motion-on .actor[data-who="boss"] .actor-inner{animation-delay:-2.1s;animation-duration:3.4s}
+.motion-on .actor[data-who="gemini"] .actor-inner{animation-delay:-.7s;animation-duration:3.3s}
 .actor[data-who="boss"]{width:15%;min-width:52px;max-width:102px;z-index:6}
 .actor[data-who="boss"] .who{background:#FFF6DE;color:#8A5A11;box-shadow:0 0 0 1.5px #EBCC8A,0 2px 5px rgba(80,45,15,.2)}
+.actor[data-who="gemini"]{width:13%;min-width:46px;max-width:92px}
+.actor[data-who="gemini"] .who{background:#F2F1FF;color:#4E4E9E;box-shadow:0 0 0 1.5px #DEDCFA,0 2px 5px rgba(80,45,15,.2)}
 .actor.sel .actor-inner{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 6px 8px rgba(80,45,15,.45))}
 .actor.sel .who{background:#FFF0DC;color:#8F4F1F;box-shadow:0 0 0 2px #E8A75E,0 2px 5px rgba(80,45,15,.2)}
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
+
+/* 말풍선 */
+.actor .say{
+  position:absolute;left:50%;bottom:calc(100% - 2px);transform:translate(-50%,6px) scale(.96);
+  max-width:172px;width:max-content;
+  background:rgba(255,255,255,.97);border:1px solid #F0DCC2;border-radius:12px;
+  padding:5px 9px 6px;font-size:9.5px;line-height:1.4;font-weight:700;color:#5F4430;
+  box-shadow:0 6px 16px rgba(80,45,15,.22);
+  opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;
+  text-align:left;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.actor .say:after{
+  content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
+  width:9px;height:9px;background:inherit;border-right:1px solid #F0DCC2;border-bottom:1px solid #F0DCC2;
+  rotate:45deg;border-radius:0 0 2px 0;
+}
+.actor.has-say{z-index:9}
+.actor.has-say .say{opacity:1;transform:translate(-50%,0) scale(1)}
 
 /* ---------- 라운지 산책 · 상태 배지 ---------- */
 .actor.roam{transition:left 2.2s ease-in-out, top 2.2s ease-in-out}
@@ -247,15 +260,18 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .motion-on .actor[data-room="work"] .actor-inner{animation:typing 1.15s ease-in-out infinite}
 .motion-on .actor[data-room="work"][data-who="bada"] .actor-inner{animation-delay:-.35s}
 .motion-on .actor[data-room="work"][data-who="haru"] .actor-inner{animation-duration:1.3s;animation-delay:-.7s}
+.motion-on .actor[data-room="work"][data-who="gemini"] .actor-inner{animation-duration:1.22s;animation-delay:-.9s}
 .motion-on .actor[data-room="meeting"] .actor-inner{animation:nod 2.8s ease-in-out infinite;transform-origin:50% 90%}
 .motion-on .actor[data-room="meeting"][data-who="bada"] .actor-inner{animation-delay:-.9s;animation-duration:3.2s}
 .motion-on .actor[data-room="meeting"][data-who="haru"] .actor-inner{animation-delay:-1.7s;animation-duration:2.6s}
+.motion-on .actor[data-room="meeting"][data-who="gemini"] .actor-inner{animation-delay:-.4s;animation-duration:3s}
 .motion-on .actor[data-room="lounge"] .actor-inner{animation:sway 3.8s ease-in-out infinite}
 .motion-on .actor[data-room="lounge"][data-who="haru"] .actor-inner{animation-duration:4.4s;animation-delay:-1.1s}
 .motion-on .actor[data-room="lounge"][data-who="boss"] .actor-inner{animation-duration:4.8s;animation-delay:-2.2s}
+.motion-on .actor[data-room="lounge"][data-who="gemini"] .actor-inner{animation-duration:4.1s;animation-delay:-1.6s}
 
 .actor-sheet{
-  position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(14px);
+  position:fixed;left:50%;bottom:18px;
   width:min(92vw,360px);opacity:0;visibility:hidden;pointer-events:none;transition:.22s;transform:translateX(-50%) translateY(8px);
   background:rgba(255,255,255,.97);border:1px solid #F0DEC8;border-radius:18px;
   box-shadow:0 14px 34px rgba(90,50,20,.28);padding:11px 12px;z-index:90;
@@ -276,64 +292,125 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
   position:absolute;right:8px;top:8px;border:0;background:transparent;color:#B09A86;font-size:15px;line-height:1;
 }
 
-/* ---------- chat ---------- */
-.meeting-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.meet-people{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 12px;font-size:11px;color:#8A6A50}
-.meet-people .mp-label{font-weight:800;color:#A87A52;margin-right:1px}
-.meet-people .mp{
-  display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #F0E2D1;
-  border-radius:999px;padding:3px 10px 3px 4px;font-weight:800;font-size:11px;color:#6B4A2E;
-  box-shadow:0 2px 6px rgba(150,100,60,.07);
+/* ---------- 방별 현황 ---------- */
+.room-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.room-row{
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #F2E4D3;
+  border-radius:14px;padding:8px 11px;box-shadow:0 2px 6px rgba(150,100,60,.06);
 }
-.meet-people .mp img{width:20px;height:20px;object-fit:contain}
-.meet-people .mp-empty{color:#B39C87;font-size:11.5px}
-.meeting-head h3{font-size:15px;font-weight:800}
-.meeting-head .live{margin-left:auto;font-size:11px;color:var(--muted)}
-.chat-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.room-row .rname{font-size:11.5px;font-weight:800;color:#7A5230;min-width:74px}
+.room-row .rpeople{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11px;color:#8A6A50}
+.room-row .rp{display:inline-flex;align-items:center;gap:4px;background:#FFF8EF;border:1px solid #F4E6D5;border-radius:999px;padding:2px 8px 2px 3px;font-weight:800;font-size:10.5px;color:#6B4A2E}
+.room-row .rp img{width:18px;height:18px;object-fit:contain}
+.room-row .empty{font-size:10.5px;color:#B39C87;padding:0}
+.style-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- chat (카톡형) ---------- */
+.chat-card{
+  display:flex;flex-direction:column;min-height:0;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-soft);overflow:hidden;
+}
+body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#F2E3D1}
+.chat-head{
+  display:flex;align-items:center;gap:8px;padding:11px 13px;
+  border-bottom:1px solid #F2E4D3;background:linear-gradient(180deg,#FFFDFA,#FFF8EF);
+}
+.chat-head h3{font-size:14.5px;font-weight:800;white-space:nowrap}
+.chat-people{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
+.chat-people .cp{width:22px;height:22px;object-fit:contain;border-radius:50%;background:#FFF3E2;border:1px solid #F3E1CB;padding:1px}
+.chat-people .cp-emoji{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#FFF3E2;border:1px solid #F3E1CB}
+.chat-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.gem-dot{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px}
+.gem-dot.on{color:#4F58B8;background:var(--gem-bg);border:1px solid var(--gem-line)}
+.gem-dot.off{color:#9A8A7A;background:#F6EFE6;border:1px solid #EBDCC9}
+
 .chat-log{
-  height:min(46vh,400px);min-height:230px;overflow-y:auto;padding:14px 12px 6px;
+  height:clamp(360px, calc(100dvh - 330px), 680px);
+  overflow-y:auto;padding:16px 14px 10px;
   background:
-    radial-gradient(circle at 20% 0%, #FFF6EA, rgba(255,246,234,0)),
-    #FFFDFA;
-  display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;
+    radial-gradient(circle at 18% 0%, #FFF7EC, rgba(255,247,236,0)),
+    linear-gradient(180deg,#FFFDFA,#FFFBF5);
+  display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth;
 }
-.msg{display:flex;gap:7px;align-items:flex-end;max-width:88%}
-.msg.you{align-self:flex-end;flex-direction:row-reverse}
+.day{display:flex;justify-content:center;margin:14px 0 8px}
+.day:first-child{margin-top:2px}
+.day span{font-size:10.5px;font-weight:800;color:#A58A72;background:#F6E9DA;border-radius:999px;padding:4px 12px}
+.msg{display:flex;gap:8px;align-items:flex-start;margin:9px 0;max-width:100%}
+.msg.compact{margin-top:2px}
+.msg.mine{flex-direction:row-reverse}
 .msg .ava{
-  width:28px;height:28px;flex:0 0 28px;border-radius:50%;object-fit:contain;
-  background:#FFF1DF;border:1px solid #F2DEC4;padding:1px;
+  width:34px;height:34px;flex:0 0 34px;border-radius:12px;object-fit:contain;
+  background:#FFF3E2;border:1px solid #F2E1CC;padding:1px;
 }
+.msg .ava.emoji{display:grid;place-items:center;font-size:16px;background:#F7F1E8}
+.msg .ava.ghost{visibility:hidden}
+.msg .stack{max-width:min(80%,540px);min-width:0}
+.msg .name{font-size:10.5px;font-weight:800;color:#9A7B5F;margin:0 0 3px 2px}
+.msg .line{display:flex;align-items:flex-end;gap:6px}
+.msg.mine .line{flex-direction:row-reverse}
 .msg .bubble{
-  background:#fff;border:1px solid #F0E2D1;border-radius:14px 14px 14px 4px;
-  padding:8px 11px;font-size:13px;color:#4A3527;box-shadow:0 2px 6px rgba(150,100,60,.07);
+  border:1px solid #F0E2D1;background:#fff;border-radius:15px;
+  padding:9px 12px;font-size:13.5px;line-height:1.55;color:#40301F;
+  white-space:pre-wrap;word-break:break-word;
+  box-shadow:0 1px 2px rgba(150,100,60,.06);
 }
-.msg.you .bubble{
-  background:linear-gradient(180deg,#B0713F,#8F5528);color:#fff;border-color:#8F5528;
-  border-radius:14px 14px 4px 14px;
+.msg .bubble .mention{color:#A9601F;font-weight:800}
+.msg .time{font-size:9.5px;color:#B7A492;white-space:nowrap;margin-bottom:2px}
+.msg[data-who="bada"] .bubble{background:#EDF8F0;border-color:#D7EEDF}
+.msg[data-who="haru"] .bubble{background:#FFF2E4;border-color:#F6E0C8}
+.msg[data-who="gemini"] .bubble{background:#F2F1FF;border-color:#DFDFFA}
+.msg.mine .bubble{background:#FFE9A9;border-color:#F6D97F;color:#4A3416}
+.msg .tools{display:flex;gap:6px;margin-top:4px;opacity:0;transition:opacity .15s}
+.msg:hover .tools,.msg:focus-within .tools{opacity:1}
+.msg .tools button{
+  border:1px solid #EEDFC9;background:#fff;border-radius:9px;font-size:10.5px;font-weight:800;
+  color:#9A7B5F;padding:3px 8px;
 }
-.msg .meta{font-size:9.5px;color:#B29C88;margin-top:4px}
-.msg.you .meta{text-align:right;color:#C4A98E}
-.msg-name{font-size:10px;font-weight:800;color:#A87A52;margin-bottom:2px}
-.msg.you .msg-name{color:#B4886A;text-align:right}
-.chat-empty{text-align:center;color:#B39C87;font-size:12px;padding:26px 10px}
-.chat-form{
-  display:flex;gap:7px;padding:10px;border-top:1px solid #F2E4D3;background:#FFF9F1;
+.msg .tools button:active{background:#FBEEDD}
+@media (hover:none){ .msg .tools{opacity:.9} }
+.chat-empty{text-align:center;color:#B39C87;font-size:12px;padding:40px 10px;line-height:1.9}
+.notice{
+  align-self:center;max-width:92%;text-align:center;margin:8px 0;
+  font-size:11px;color:#93744F;background:#FFF6E9;border:1px dashed #EDD3B0;
+  border-radius:14px;padding:7px 12px;
 }
-.chat-form input{
-  flex:1;min-width:0;border:1px solid #EEDCC7;border-radius:13px;padding:11px 13px;background:#fff;
-  outline:none;
+.typing{display:flex;align-items:center;gap:7px;margin:8px 0 4px 42px;font-size:11px;color:#8E7A69}
+.typing .dots{display:inline-flex;gap:3px}
+.typing .dots i{width:5px;height:5px;border-radius:50%;background:#C6AE95;animation:blink 1.1s infinite}
+.typing .dots i:nth-child(2){animation-delay:.18s}
+.typing .dots i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+.mentions{
+  display:flex;gap:6px;padding:9px 12px 0;background:#FFF9F1;
+  overflow-x:auto;scrollbar-width:none;
 }
-.chat-form input:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.18)}
-.send{
-  border:0;border-radius:13px;padding:0 15px;font-weight:800;font-size:13px;color:#fff;
+.mentions::-webkit-scrollbar{display:none}
+.mentions button{
+  flex:0 0 auto;border:1px solid #EDD8BE;background:#fff;border-radius:999px;
+  padding:6px 11px;font-size:11.5px;font-weight:800;color:#8A5A31;white-space:nowrap;
+}
+.mentions button:active{background:#FCEEDD}
+.mentions button.gem{border-color:#DEE0FA;color:#4F58B8;background:#F6F6FF}
+.mentions button.relay{border-style:dashed;color:#A9751A}
+.mentions .sep{flex:0 0 auto;width:1px;background:#EEDFC9;margin:4px 2px}
+.composer{display:flex;gap:7px;padding:9px 12px 11px;background:#FFF9F1;align-items:flex-end}
+.composer textarea{
+  flex:1;min-width:0;border:1px solid #EEDCC7;border-radius:14px;padding:10px 13px;background:#fff;
+  outline:none;resize:none;line-height:1.45;font-size:14px;max-height:132px;
+}
+.composer textarea:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.18)}
+.composer .tool-btn{
+  flex:0 0 auto;width:40px;height:40px;border-radius:13px;border:1px solid #EDD8BE;background:#fff;
+  font-size:15px;color:#8A5A31;
+}
+.composer .send{
+  flex:0 0 auto;border:0;border-radius:13px;padding:0 16px;height:40px;font-weight:800;font-size:13px;color:#fff;
   background:linear-gradient(180deg,#B0713F,#8F5528);box-shadow:0 3px 9px rgba(140,85,40,.28);
 }
-.quick{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap;background:#FFF9F1}
-.quick button{
-  border:1px solid #EDD8BE;background:#fff;border-radius:999px;padding:6px 11px;
-  font-size:11.5px;font-weight:800;color:#8A5A31;
-}
-.quick button:active{background:#FCEEDD}
+.composer .send:disabled{opacity:.55;box-shadow:none}
+.hint-line{padding:0 12px 10px;background:#FFF9F1;font-size:10.5px;color:#B29C88;line-height:1.5}
 
 /* ---------- tasks ---------- */
 .row{display:flex;gap:8px;align-items:center}
@@ -365,7 +442,7 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .empty{color:#B39C87;font-size:12px;text-align:center;padding:18px 8px}
 
 /* ---------- status cards ---------- */
-.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cards-3{display:grid;grid-template-columns:1fr;gap:10px}
 .who-card.leader{background:linear-gradient(180deg,#FFFDF6,#FFF4DE);border-color:#F0DCB8}
 .who-card.leader .top img{width:54px;height:54px}
 .who-card.leader h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -423,11 +500,11 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
 }
 .modal.open{display:flex;align-items:center;justify-content:center}
 .sheet{
-  width:100%;max-width:460px;background:#FFFDFA;border-radius:24px;border:1px solid #F1DFC9;
+  width:100%;max-width:480px;background:#FFFDFA;border-radius:24px;border:1px solid #F1DFC9;
   box-shadow:0 24px 60px rgba(60,35,15,.35);padding:18px;max-height:92vh;overflow-y:auto;
 }
 .sheet h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px}
-.sheet .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sheet .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
 .field{margin-top:14px}
 .field label{display:block;font-size:11.5px;font-weight:800;color:#7A5B41;margin-bottom:5px}
 .field input{
@@ -435,12 +512,20 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
 }
 .field input:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.16)}
 .field .hint{font-size:10.5px;color:#A9957F;margin-top:5px;line-height:1.5}
+.field .check{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:#7A5B41;margin-top:8px;line-height:1.5}
+.field .check input{width:16px;height:16px;margin-top:2px;accent-color:#B0713F}
 .sheet .actions{display:flex;gap:8px;margin-top:18px}
 .sheet .actions .btn{flex:1;text-align:center}
 .test-out{font-size:11.5px;margin-top:8px;padding:8px 10px;border-radius:10px;display:none}
 .test-out.ok{display:block;background:#E8F6EC;color:#2F8B55}
 .test-out.bad{display:block;background:#FDEDEA;color:#B0473B}
 .divider{height:1px;background:#F2E5D5;margin:18px 0 0}
+.who-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.who-pick button{
+  border:1px solid #EDD8BE;background:#fff;border-radius:999px;padding:7px 12px;
+  font-size:11.5px;font-weight:800;color:#8A5A31;
+}
+.who-pick button.on{background:#8F5528;border-color:#8F5528;color:#fff}
 
 /* ---------- lock ---------- */
 .lock{position:fixed;inset:0;z-index:120;display:none;background:#FFF6EC;padding:20px}
@@ -453,7 +538,7 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
   width:100%;margin-top:16px;text-align:center;letter-spacing:.6em;font-size:20px;font-weight:800;
   border:1px solid #EEDCC7;border-radius:14px;padding:13px;background:#fff;outline:none;
 }
-.lock .err{color:#C4574B;font-size:11.5px;height:16px;margin-top:8px}
+.lock .err{color:var(--red);font-size:11.5px;height:16px;margin-top:8px}
 
 /* ---------- toast ---------- */
 .toast{
@@ -471,9 +556,8 @@ body:not(.clay) .icon-btn{border-radius:10px;box-shadow:none}
 body:not(.clay) .tabs{background:#F4EFE8;border-color:#E6DFD5;border-radius:14px;padding:5px}
 body:not(.clay) .tab{border-radius:10px}
 body:not(.clay) .tab.active{background:#8F5528;box-shadow:none}
-body:not(.clay) .banner{background:#FFF4E6;border-radius:14px}
-body:not(.clay) .banner:before{display:none}
 body:not(.clay) .card{border-radius:14px;box-shadow:0 1px 3px rgba(120,90,60,.07)}
+body:not(.clay) .chat-card{border-radius:14px;box-shadow:0 1px 3px rgba(120,90,60,.07)}
 body:not(.clay) .chip{border-radius:10px;box-shadow:none}
 body:not(.clay) .seg{border-radius:10px}
 body:not(.clay) .seg button{border-radius:8px}
@@ -481,16 +565,24 @@ body:not(.clay) .map-card{background:#F1E9DC;border-radius:16px;box-shadow:0 1px
 body:not(.clay) .map-wrap{border-radius:12px}
 body:not(.clay) .who-card{border-radius:14px;box-shadow:none}
 body:not(.clay) .actor-sheet{border-radius:14px}
+body:not(.clay) .msg .bubble{border-radius:10px}
+body:not(.clay) .room-row{border-radius:10px;box-shadow:none}
+body:not(.clay) .composer textarea{border-radius:10px}
+body:not(.clay) .composer .send{border-radius:10px}
 
 @media (min-width:720px){
-  .app{max-width:960px;padding:18px 22px 50px}
+  .app{max-width:1180px;padding:16px 22px 50px}
   .tabs{grid-template-columns:repeat(6,1fr)}
   .brand h1{font-size:21px}
-  .banner h2{font-size:22px}
   .map-card{padding:12px}
-  .actor .state{font-size:9px}
   .pin{font-size:11px;padding:5px 11px}
-  .chat-log{height:min(52vh,460px)}
+  .cards-3{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1024px){
+  .app{max-width:1340px}
+  .workspace{grid-template-columns:minmax(380px,42%) minmax(0,1fr);gap:16px}
+  .workspace .pane{display:block}
+  .chat-log{height:clamp(430px, calc(100dvh - 250px), 760px)}
 }
 @media (max-width:520px){
   .brand h1{font-size:16px;white-space:nowrap}
@@ -505,15 +597,20 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   .actor .who{font-size:7.5px;padding:1px 6px;bottom:-3px}
   .actor .state{width:8px;height:8px;border-width:1.5px}
   .actor .mood{font-size:10px;padding:1px 2px;right:-2px;top:-3px}
+  .actor .say{max-width:124px;font-size:8.5px;padding:4px 7px 5px}
   .map-card{padding:8px;border-radius:20px}
   .pin[data-room="work"]{left:77% !important;top:31% !important}
   .pin[data-room="jihwi"]{left:40% !important;top:15% !important}
   .pin[data-room="lounge"]{left:51% !important;top:52% !important}
+  .msg .stack{max-width:84%}
+  .msg .ava{width:30px;height:30px;flex:0 0 30px;border-radius:10px}
+  .chat-log{height:calc(100dvh - 300px);min-height:340px}
 }
 @media (max-width:360px){
-  .tab{font-size:11.5px;padding:9px 3px}
+  .tab{font-size:11px;padding:9px 3px}
   .tab span{font-size:13px}
-  .brand h1{font-size:17px}
+  .brand h1{font-size:16px}
+  .mentions button{font-size:11px;padding:5px 9px}
 }
 </style>
 </head>
@@ -524,7 +621,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     <div class="logo">🐧</div>
     <div class="brand">
       <h1>바다·하루 비서실</h1>
-      <p id="brandSub">AI 비서 2명이 함께 일하는 미니 오피스</p>
+      <p id="brandSub">🐧 바다 · 🐿️ 하루 · ✨ 제미나이 — AI 비서 3명과 함께하는 미니 오피스</p>
     </div>
     <div class="top-actions">
       <span class="badge demo" id="connBadge"><span class="dot"></span>데모 모드</span>
@@ -533,8 +630,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   </header>
 
   <nav class="tabs" role="tablist" aria-label="메뉴">
-    <button class="tab active" role="tab" data-tab="office" aria-selected="true"><span>🗺️</span>오피스 맵</button>
-    <button class="tab" role="tab" data-tab="meeting" aria-selected="false"><span>💬</span>회의실</button>
+    <button class="tab active" role="tab" data-tab="chat" aria-selected="true"><span>💬</span>채팅방</button>
+    <button class="tab" role="tab" data-tab="office" aria-selected="false"><span>🏢</span>오피스 맵</button>
     <button class="tab" role="tab" data-tab="work" aria-selected="false"><span>📋</span>작업실</button>
     <button class="tab" role="tab" data-tab="status" aria-selected="false"><span>📊</span>비서현황</button>
     <button class="tab" role="tab" data-tab="limit" aria-selected="false"><span>⚡</span>AI한도</button>
@@ -542,88 +639,122 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   </nav>
 
   <main>
-    <!-- ============ 오피스 맵 ============ -->
-    <section class="panel active" id="panel-office" role="tabpanel">
-      <div class="banner">
-        <span class="kicker">🐯 예지님 · 🐧 바다·하루 비서실</span>
-        <h2 id="bannerTitle">비서 2명이 대기 중이에요</h2>
-        <p id="bannerDesc">방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
-      </div>
+    <!-- ============ 오피스 맵 + 채팅방 (데스크톱은 나란히 / 모바일은 탭) ============ -->
+    <div class="workspace ws-chat" id="workspace">
 
-      <div class="chips">
-        <div class="chip static style-chip"><span class="ico">🎨</span>
-          <span class="seg" role="group" aria-label="스타일">
-            <button data-style="plain" class="on">기본</button>
-            <button data-style="clay">클레이</button>
-          </span>
+      <!-- ---------- 왼쪽: 오피스 맵 ---------- -->
+      <section class="pane pane-map" id="paneMap" aria-label="오피스 맵">
+        <div class="pane-head">
+          <h3>🏢 오피스 맵</h3>
+          <div class="side">
+            <button class="chip on" id="motionChip">✨ 움직임 ON</button>
+            <span class="chip static" id="roomChip">🟢 4개 방 가동</span>
+          </div>
         </div>
-        <button class="chip on" id="motionChip">✨ 움직임 ON</button>
-        <span class="chip static" id="roomChip">🟢 2개 방 가동</span>
-        <span class="chip static" id="onChip">👥 ON 2명</span>
-      </div>
 
-      <div class="map-card">
-        <div class="map-wrap" id="mapWrap">
-          <img class="map-img" src="assets/office-map.jpg?v=20261129b" srcset="assets/office-map-small.jpg?v=20261129b 900w, assets/office-map.jpg?v=20261129b 1402w" sizes="(max-width: 720px) 92vw, 880px" alt="바다·하루 비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
-          <button class="pin" data-room="jihwi"  style="left:41%;top:19%">🎯 지휘실</button>
-          <button class="pin" data-room="meeting" style="left:38%;top:33%">🪑 대회의실</button>
-          <button class="pin" data-room="work"   style="left:77%;top:30%">🖥️ 작업실</button>
-          <button class="pin" data-room="lounge" style="left:51%;top:54%">☕ 라운지</button>
+        <div class="map-card">
+          <div class="map-wrap" id="mapWrap">
+            <img class="map-img" src="assets/office-map.jpg?v=20261129b" srcset="assets/office-map-small.jpg?v=20261129b 900w, assets/office-map.jpg?v=20261129b 1402w" sizes="(max-width: 720px) 92vw, 560px" alt="비서실 오피스 맵 (지휘실·대회의실·작업실·라운지·탕비실)" fetchpriority="high">
+            <button class="pin" data-room="jihwi"  style="left:41%;top:19%">🎯 지휘실</button>
+            <button class="pin" data-room="meeting" style="left:38%;top:33%">🪑 대회의실</button>
+            <button class="pin" data-room="work"   style="left:77%;top:30%">🖥️ 작업실</button>
+            <button class="pin" data-room="lounge" style="left:51%;top:54%">☕ 라운지</button>
 
-          <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
-            <span class="actor-inner">
-              <img src="assets/boss.png" alt="예지님">
-              <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
-              <span class="who">예지님</span>
-              <span class="mood" data-role="mood" aria-hidden="true"></span>
-            </span>
-          </button>
+            <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
+              <span class="actor-inner">
+                <img src="assets/boss.png" alt="예지님">
+                <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
+                <span class="who">예지님</span>
+                <span class="mood" data-role="mood" aria-hidden="true"></span>
+                <span class="say" data-role="say" aria-hidden="true"></span>
+              </span>
+            </button>
 
-          <button class="actor" id="actorBada" data-who="bada" style="left:55%;top:43%" aria-label="바다">
-            <span class="actor-inner">
-              <img src="assets/bada.png" alt="바다">
-              <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
-              <span class="who">바다</span>
-              <span class="mood" data-role="mood" aria-hidden="true"></span>
-            </span>
-          </button>
-          <button class="actor" id="actorHaru" data-who="haru" style="left:83%;top:58%" aria-label="하루">
-            <span class="actor-inner">
-              <img src="assets/haru.png" alt="하루">
-              <span class="state" data-role="state" title="작업 중" aria-label="작업 중"></span>
-              <span class="who">하루</span>
-              <span class="mood" data-role="mood" aria-hidden="true"></span>
-            </span>
-          </button>
+            <button class="actor" id="actorBada" data-who="bada" style="left:55%;top:43%" aria-label="바다">
+              <span class="actor-inner">
+                <img src="assets/bada.png" alt="바다">
+                <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
+                <span class="who">바다</span>
+                <span class="mood" data-role="mood" aria-hidden="true"></span>
+                <span class="say" data-role="say" aria-hidden="true"></span>
+              </span>
+            </button>
 
+            <button class="actor" id="actorHaru" data-who="haru" style="left:83%;top:58%" aria-label="하루">
+              <span class="actor-inner">
+                <img src="assets/haru.png" alt="하루">
+                <span class="state" data-role="state" title="작업 중" aria-label="작업 중"></span>
+                <span class="who">하루</span>
+                <span class="mood" data-role="mood" aria-hidden="true"></span>
+                <span class="say" data-role="say" aria-hidden="true"></span>
+              </span>
+            </button>
+
+            <button class="actor" id="actorGemini" data-who="gemini" style="left:88%;top:33%" aria-label="제미나이">
+              <span class="actor-inner">
+                <img src="assets/gemini.png" alt="제미나이">
+                <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
+                <span class="who">제미나이</span>
+                <span class="mood" data-role="mood" aria-hidden="true"></span>
+                <span class="say" data-role="say" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ============ 회의실 ============ -->
-    <section class="panel" id="panel-meeting" role="tabpanel">
-      <div class="meeting-head">
-        <h3>💬 회의실</h3>
-        <span class="live" id="chatMode">데모 모드 · 이 브라우저에만 저장</span>
-      </div>
-      <div class="meet-people" id="meetPeople"></div>
-      <div class="card chat-card">
-        <div class="chat-log" id="chatLog" aria-live="polite"></div>
-        <div class="quick">
-          <button data-mention="바다">@바다</button>
-          <button data-mention="하루">@하루</button>
-          <button data-mention="전체">@전체</button>
+        <div class="room-list" id="roomList"></div>
+
+        <div class="style-line">
+          <div class="chip static style-chip"><span class="ico">🎨</span>
+            <span class="seg" role="group" aria-label="스타일">
+              <button data-style="plain">기본</button>
+              <button data-style="clay" class="on">클레이</button>
+            </span>
+          </div>
+          <span class="chip static" id="onChip">👥 ON 3명</span>
         </div>
-        <form class="chat-form" id="chatForm">
-          <input id="chatInput" type="text" placeholder="비서들에게 말 걸기 (@바다 @하루 @전체)" autocomplete="off">
-          <button class="send" type="submit">보내기</button>
-        </form>
-      </div>
-    </section>
+      </section>
+
+      <!-- ---------- 오른쪽: 카톡형 채팅방 ---------- -->
+      <section class="pane pane-chat show" id="paneChat" aria-label="채팅방">
+        <div class="chat-head">
+          <h3>💬 채팅방</h3>
+          <div class="chat-people" id="chatPeople"></div>
+          <div class="chat-status">
+            <span class="gem-dot off" id="gemBadge">✨ 미연결</span>
+          </div>
+        </div>
+
+        <div class="chat-card">
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+          <div class="mentions" id="mentionBar">
+            <button data-insert="@바다 ">@바다</button>
+            <button data-insert="@하루 ">@하루</button>
+            <button class="gem" data-insert="@제미나이 ">@제미나이</button>
+            <button data-insert="다들 ">다들</button>
+            <span class="sep"></span>
+            <button class="relay" data-insert="바다 → 하루 → 제미나이 ">바다 → 하루 → 제미나이</button>
+            <button class="relay" data-insert="하루 → 제미나이 ">하루 → 제미나이</button>
+            <button class="relay" data-insert="→ 제미나이 ">→ 제미나이</button>
+          </div>
+
+          <form class="composer" id="chatForm">
+            <button type="button" class="tool-btn" id="btnCopyOpen" title="답 옮기기" aria-label="답 옮기기">📋</button>
+            <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기 — @바다 @하루 @제미나이 / 다들" enterkeyhint="send" autocomplete="off"></textarea>
+            <button class="send" type="submit" id="chatSend">전송</button>
+          </form>
+          <div class="hint-line">
+            <b>@이름</b> 부르기 · <b>다들</b> = 셋 다 · <b>→</b> 순서대로 시키기 · 📋 = 다른 AI 답을 원하는 이름으로 올리기
+            <span id="chatMode">데모 모드 · 이 브라우저에만 저장</span>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- ============ 작업실 ============ -->
     <section class="panel" id="panel-work" role="tabpanel">
-      <div class="meeting-head"><h3>📋 작업실</h3><span class="live" id="taskCount">0개 남음</span></div>
+      <div class="pane-head"><h3>📋 작업실</h3><span class="side" id="taskCount">0개 남음</span></div>
       <div class="card">
         <form class="row" id="taskForm">
           <input class="input" id="taskInput" type="text" placeholder="새 작업을 적어 두세요" autocomplete="off">
@@ -631,12 +762,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         </form>
         <ul class="task-list" id="taskList"></ul>
       </div>
-      <div class="note" style="margin-top:12px">💡 완료한 작업은 체크하면 아래로 내려가고, 오른쪽 <b>누가</b> 맡을지 정할 수 있어요.</div>
+      <div class="note" style="margin-top:12px">💡 완료한 작업은 체크하면 아래로 내려가고, 가운데 <b>이름</b>을 누르면 담당이 바뀌어요.</div>
     </section>
 
     <!-- ============ 비서현황 ============ -->
     <section class="panel" id="panel-status" role="tabpanel">
-      <div class="meeting-head"><h3>📊 비서현황</h3><span class="live" id="statusUpdated">방금 확인</span></div>
+      <div class="pane-head"><h3>📊 비서현황</h3><span class="side" id="statusUpdated">방금 확인</span></div>
       <div class="who-card leader">
         <div class="top">
           <img src="assets/boss.png" alt="예지님">
@@ -654,7 +785,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
           <option value="자리 비움">자리 비움</option>
         </select>
       </div>
-      <div class="cards-2" style="margin-top:10px">
+      <div class="cards-3" style="margin-top:10px">
         <div class="who-card">
           <div class="top">
             <img src="assets/bada.png" alt="바다">
@@ -689,21 +820,39 @@ body:not(.clay) .actor-sheet{border-radius:14px}
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
+        <div class="who-card">
+          <div class="top">
+            <img src="assets/gemini.png" alt="제미나이">
+            <div>
+              <h4>제미나이 <span class="pill" id="pillGemini">대기 중</span></h4>
+              <div class="role">아이디어·번역·요약 담당 (제미나이 API)</div>
+            </div>
+          </div>
+          <div class="line">📍 위치 <b id="locGemini">작업실</b></div>
+          <div class="line">🗂️ 하는 일 <b id="noteGemini">번역·아이디어 준비 중</b></div>
+          <select data-status-who="gemini" aria-label="제미나이 상태">
+            <option value="대기 중">대기 중</option>
+            <option value="작업 중">작업 중</option>
+            <option value="회의 중">회의 중</option>
+            <option value="자리 비움">자리 비움</option>
+          </select>
+        </div>
       </div>
       <div class="card" style="margin-top:12px">
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 셋이 나눠 맡는 일</div>
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 넷이 나눠 맡는 일</div>
         <div style="font-size:12px;color:#7A5B41;line-height:1.8">
           · <b>예지님</b> — 방향 지시, 최종 결정, 큰일 날 때 부르기<br>
           · <b>바다</b> — 일정 정리, 자료 조사, 예약·주문 실행<br>
           · <b>하루</b> — 글 초안, 요약·정리, 아이디어 브레인스토밍<br>
-          · <b>함께</b> — 회의실에서 같은 안건을 여러 각도로 검토
+          · <b>제미나이</b> — 긴 자료 요약, 번역, 새로운 관점의 아이디어 (중계 서버 연결 시)<br>
+          · <b>함께</b> — 채팅방에서 같은 안건을 <b>바다 → 하루 → 제미나이</b> 순서로 검토
         </div>
       </div>
     </section>
 
     <!-- ============ AI한도 ============ -->
     <section class="panel" id="panel-limit" role="tabpanel">
-      <div class="meeting-head"><h3>⚡ AI한도</h3><span class="live">매일 오전 4시 초기화</span></div>
+      <div class="pane-head"><h3>⚡ AI한도</h3><span class="side">매일 오전 4시 초기화</span></div>
       <div class="card">
         <div class="limit">
           <div class="top"><img src="assets/bada.png" alt=""><b>바다</b><span class="val" id="valBada">0 / 50</span></div>
@@ -721,29 +870,37 @@ body:not(.clay) .actor-sheet{border-radius:14px}
             <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capHaru" aria-label="하루 한도"></label>
           </div>
         </div>
+        <div class="limit">
+          <div class="top"><img src="assets/gemini.png" alt=""><b>제미나이</b><span class="val" id="valGemini">0 / 30</span></div>
+          <div class="bar" id="barGemini"><i style="width:0%"></i></div>
+          <div class="nums">
+            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedGemini" aria-label="제미나이 사용량"></label>
+            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capGemini" aria-label="제미나이 한도"></label>
+          </div>
+        </div>
         <div class="row" style="margin-top:6px">
           <button class="btn ghost" id="btnResetLimits" type="button">오늘 사용량 초기화</button>
         </div>
         <div class="field" style="margin-top:14px">
           <label for="limitMemo">한도 메모</label>
-          <textarea class="memo" id="limitMemo" style="min-height:88px" placeholder="예) 바다는 조사 위주, 하루는 글쓰기 위주로 나눠 쓰기"></textarea>
+          <textarea class="memo" id="limitMemo" style="min-height:88px" placeholder="예) 제미나이는 긴 요약·번역에만 부르기"></textarea>
         </div>
-        <div class="note">⏰ 한도와 사용량은 <b>매일 오전 4시</b>에 새로 시작하는 기준이에요. 숫자는 직접 적어 두는 메모용이에요.</div>
+        <div class="note">⏰ 한도와 사용량은 <b>매일 오전 4시</b>에 새로 시작하는 기준이에요. 제미나이 사용량은 중계 서버로 답장을 받을 때마다 1씩 자동으로 올라가요.</div>
       </div>
     </section>
 
     <!-- ============ 메모 ============ -->
     <section class="panel" id="panel-memo" role="tabpanel">
-      <div class="meeting-head"><h3>📝 공유 메모</h3><span class="live" id="memoSaved">저장됨</span></div>
+      <div class="pane-head"><h3>📝 공유 메모</h3><span class="side" id="memoSaved">저장됨</span></div>
       <div class="card">
-        <textarea class="memo" id="memoBox" placeholder="바다와 하루가 같이 보는 메모장이에요.&#10;적는 대로 자동 저장돼요."></textarea>
+        <textarea class="memo" id="memoBox" placeholder="바다·하루·제미나이가 같이 보는 메모장이에요.&#10;적는 대로 자동 저장돼요."></textarea>
       </div>
       <div class="note" style="margin-top:12px">🔒 DB를 연결하지 않으면 이 브라우저에만 저장돼요. 연결하면 두 기기에서 같은 메모를 봐요.</div>
     </section>
   </main>
 
   <div class="foot">
-    🐧 바다·하루 비서실 · 정적 페이지 + Firebase Realtime Database(선택)<br>
+    🐧 바다·하루·제미나이 비서실 · 정적 페이지 + Firebase Realtime Database(선택) + Cloudflare Worker(선택)<br>
     <span id="footMode">지금은 데모 모드예요 — 설정에서 DB 주소를 넣으면 실시간으로 연결돼요.</span>
   </div>
 </div>
@@ -752,7 +909,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="sheet">
     <h3 id="settingsTitle">⚙️ 설정</h3>
-    <p class="sub">DB 주소와 잠금은 이 브라우저에만 저장돼요.</p>
+    <p class="sub">DB 주소·중계 서버·잠금은 이 브라우저에만 저장돼요.</p>
 
     <div class="field">
       <label for="dbUrl">Firebase Realtime Database URL</label>
@@ -763,6 +920,29 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         <button class="btn ghost" id="btnDisconnect" type="button">데모로 돌리기</button>
       </div>
       <div class="test-out" id="testOut"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label for="workerUrl">✨ 제미나이 중계 서버(Worker) 주소</label>
+      <input id="workerUrl" type="url" placeholder="https://bada-haru-gemini.내이름.workers.dev" autocomplete="off" spellcheck="false">
+      <div class="hint">
+        주소를 넣으면 채팅방에서 <b>@제미나이</b> · <b>다들</b> · <b>→ 제미나이</b>로 말을 걸 때 제미나이가 자동으로 답해요.<br>
+        워커 만드는 방법은 저장소의 <b>worker/README.md</b>를 보고 그대로 따라 하면 돼요. (구글 API 키는 워커 안에만 넣어요)
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="btnTestWorker" type="button">중계 서버 테스트</button>
+        <button class="btn ghost" id="btnClearWorker" type="button">지우기</button>
+      </div>
+      <div class="test-out" id="workerOut"></div>
+      <div class="field" style="margin-top:10px">
+        <label for="workerToken">중계 서버 토큰 (선택)</label>
+        <input id="workerToken" type="text" placeholder="워커에 OFFICE_TOKEN을 넣었을 때만 적어요" autocomplete="off" spellcheck="false">
+        <div class="hint">비워 두면 토큰 없이 불러요. 워커에 <b>OFFICE_TOKEN</b>을 설정했다면 같은 값을 적어 주세요.</div>
+      </div>
+      <label class="check"><input type="checkbox" id="sendHistory" checked> 최근 대화 8개를 함께 보내서 제미나이가 맥락을 이어 받게 하기</label>
+      <div class="hint">이 대화 내용은 중계 서버를 거쳐 구글 제미나이로 전달돼요. 개인정보는 원래 이 채팅방에 남기지 않는 규칙이라 함께 가지 않아요.</div>
     </div>
 
     <div class="divider"></div>
@@ -780,6 +960,33 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   </div>
 </div>
 
+<!-- 답 옮기기 모달 -->
+<div class="modal" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <div class="sheet">
+    <h3 id="copyTitle">📋 답 옮기기</h3>
+    <p class="sub">다른 AI(GPT·클로드 등)가 써 준 답을 그대로 붙여 넣고, 채팅방에 올릴 이름을 골라요.</p>
+    <div class="field">
+      <label>누구의 답으로 올릴까요?</label>
+      <div class="who-pick" id="copyWho">
+        <button type="button" data-who="bada" class="on">🐧 바다</button>
+        <button type="button" data-who="haru">🐿️ 하루</button>
+        <button type="button" data-who="gemini">✨ 제미나이</button>
+        <button type="button" data-who="gpt">🤖 GPT</button>
+        <button type="button" data-who="claude">📙 클로드</button>
+      </div>
+      <input id="copyCustom" placeholder="다른 이름으로 올리려면 여기에 (예: 코파일럿)" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="copyText">답 내용</label>
+      <textarea class="memo" id="copyText" style="min-height:150px" placeholder="복사해 온 답을 그대로 붙여 넣으세요"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="copyCancel" type="button">취소</button>
+      <button class="btn" id="copySend" type="button">올리기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 잠금 화면 -->
 <div class="lock" id="lockScreen">
   <div class="box">
@@ -791,16 +998,16 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   </div>
 </div>
 
-    <div class="actor-sheet" id="actorSheet">
-      <button class="close" id="sheetClose" aria-label="닫기">✕</button>
-      <div class="head">
-        <img id="sheetImg" src="assets/bada.png" alt="">
-        <b id="sheetName">바다</b>
-        <span id="sheetState">대기 중</span>
-      </div>
-      <p id="sheetDesc">지휘실에서 대기 중이에요.</p>
-      <div class="rooms" id="sheetRooms"></div>
-    </div>
+<div class="actor-sheet" id="actorSheet">
+  <button class="close" id="sheetClose" aria-label="닫기">✕</button>
+  <div class="head">
+    <img id="sheetImg" src="assets/bada.png" alt="">
+    <b id="sheetName">바다</b>
+    <span id="sheetState">대기 중</span>
+  </div>
+  <p id="sheetDesc">지휘실에서 대기 중이에요.</p>
+  <div class="rooms" id="sheetRooms"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -813,22 +1020,29 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
     // 좌표는 assets/office-map.jpg(1402×1122)의 실제 가구 위치 기준 (%)
-    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:53, y:26.5},{x:44.5, y:40},{x:57.5, y:40}]},   // 크림 패브릭 의자 · 책상 앞 좌/우
-    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:25.1, y:42.8},{x:17.3, y:51.2},{x:32.1, y:50.4}]}, // 원형 테이블 의자 3개
-    work:   {name:"작업실", emoji:"🖥️", spots:[{x:64.8, y:51.5},{x:74.4, y:60},{x:87, y:60}]},   // 모니터 책상 의자 2개 + 옆 보조 자리
-    lounge: {name:"라운지", emoji:"☕", spots:[{x:48.8, y:77.2},{x:60.5, y:86.5},{x:71, y:85}]}      // 소파 · 티테이블 · 트리 (움직임 OFF 기본 자리)
+    jihwi:  {name:"지휘실", emoji:"🎯", spots:[{x:53, y:26.5},{x:44.5, y:40},{x:57.5, y:40},{x:47.5, y:46}]},
+    meeting:{name:"대회의실", emoji:"🪑", spots:[{x:25.1, y:42.8},{x:17.3, y:51.2},{x:32.1, y:50.4},{x:25.5, y:58}]},
+    work:   {name:"작업실", emoji:"🖥️", spots:[{x:64.8, y:51.5},{x:74.4, y:60},{x:87, y:60},{x:88, y:33}]},
+    lounge: {name:"라운지", emoji:"☕", spots:[{x:48.8, y:77.2},{x:60.5, y:86.5},{x:71, y:85},{x:40, y:77.5}]}
   };
   var PEOPLE = {
-    boss:{name:"예지님", emoji:"🐯", img:"assets/boss.png", sit:"assets/boss-sit.png", coffee:"assets/boss-coffee.png", role:"총괄 지휘 담당"},
-    bada:{name:"바다", emoji:"🐧", img:"assets/bada.png", sit:"assets/bada-sit.png", coffee:"assets/bada-coffee.png", role:"일정·조사·실행 담당"},
-    haru:{name:"하루", emoji:"🐿️", img:"assets/haru.png", sit:"assets/haru-sit.png", coffee:"assets/haru-coffee.png", role:"글쓰기·요약·아이디어 담당"}
+    boss:  {name:"예지님",   emoji:"🐯", img:"assets/boss.png",   sit:"assets/boss-sit.png",   coffee:"assets/boss-coffee.png",   role:"총괄 지휘 담당"},
+    bada:  {name:"바다",     emoji:"🐧", img:"assets/bada.png",   sit:"assets/bada-sit.png",   coffee:"assets/bada-coffee.png",   role:"일정·조사·실행 담당"},
+    haru:  {name:"하루",     emoji:"🐿️", img:"assets/haru.png",   sit:"assets/haru-sit.png",   coffee:"assets/haru-coffee.png",   role:"글쓰기·요약·아이디어 담당"},
+    gemini:{name:"제미나이", emoji:"✨", img:"assets/gemini.png", sit:"assets/gemini-sit.png", coffee:"assets/gemini-coffee.png", role:"아이디어·번역·요약 담당"}
+  };
+  // 답 옮기기로 들어오는 다른 AI들 (이미지 없이 이모지 아바타)
+  var EXTRA = {
+    you:   {name:"예지님", emoji:"🐯", img:"assets/boss.png"},
+    gpt:   {name:"GPT",   emoji:"🤖", img:""},
+    claude:{name:"클로드", emoji:"📙", img:""}
   };
   var SIT_ROOMS = {jihwi:true, work:true, meeting:true};   // 자리에 앉아 일하는 방
   var COFFEE_IDX = {1:true, 2:true};                      // 라운지 티테이블 · 탕비실 자리
-  var ALL_PEOPLE = ["boss", "bada", "haru"];
-  var SECRETARIES = ["bada", "haru"];
-  var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru"};
-  var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru"};
+  var ALL_PEOPLE = ["boss", "bada", "haru", "gemini"];
+  var SECRETARIES = ["bada", "haru", "gemini"];
+  var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru", gemini:"#actorGemini"};
+  var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru", gemini:"Gemini"};
   var DB_PATHS = {messages:"/messages", status:"/status", tasks:"/tasks", memos:"/memos"};
 
   /* ================= 기본 상태 ================= */
@@ -837,7 +1051,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     return {
       messages:[
         {id:"m1", who:"bada", text:"비서실 준비 끝났어요. 오늘 할 일은 작업실에 정리해 뒀어요.", ts:now-5400000},
-        {id:"m2", who:"haru", text:"나는 작업실에서 초안 잡고 있을게! 급한 건 @하루 로 불러 줘.", ts:now-5220000}
+        {id:"m2", who:"haru", text:"나는 작업실에서 초안 잡고 있을게! 급한 건 @하루 로 불러 줘.", ts:now-5220000},
+        {id:"m3", who:"gemini", text:"✨ 나는 창가 자리에서 기다릴게. 긴 자료 요약이나 번역은 @제미나이 로 불러 줘.", ts:now-5100000}
       ],
       tasks:[
         {id:"t1", text:"이번 주 일정 한눈에 정리하기", who:"bada", done:false},
@@ -847,11 +1062,13 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       status:{
         boss:{state:"대기 중", room:"jihwi", note:"전체를 살피는 중"},
         bada:{state:"작업 중", room:"work", note:"일정 정리 중"},
-        haru:{state:"작업 중", room:"work", note:"초안 정리 중"}
+        haru:{state:"작업 중", room:"work", note:"초안 정리 중"},
+        gemini:{state:"대기 중", room:"work", note:"번역·아이디어 준비 중"}
       },
       limits:{
         bada:{used:0, cap:50},
         haru:{used:0, cap:50},
+        gemini:{used:0, cap:30},
         memo:""
       },
       memo:{text:"", ts:0}
@@ -861,12 +1078,15 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   /* ================= 상태 ================= */
   var state = defaults();
   var settings = loadSettings();
-  var ui = {tab:"office", selected:null, style:"clay", motion:true};
+  var ui = {tab:"chat", selected:null, style:"clay", motion:true};
   var conn = {mode:"demo", url:"", lastOk:0, timer:null, busy:false};
+  var chatSig = "";
+  var lastMsgTs = 0;
+  var gemBusy = false;
 
   function loadSettings(){
-    try{ return Object.assign({dbUrl:"", pin:""}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
-    catch(e){ return {dbUrl:"", pin:""}; }
+    try{ return Object.assign({dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true, pin:""}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
+    catch(e){ return {dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true, pin:""}; }
   }
   function saveSettings(){
     try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
@@ -875,8 +1095,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     try{
       var raw = localStorage.getItem(LS_KEY);
       if(!raw) return null;
-      var d = JSON.parse(raw);
-      return d;
+      return JSON.parse(raw);
     }catch(e){ return null; }
   }
   function saveLocal(){
@@ -899,11 +1118,24 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     h = h % 12; if(h === 0) h = 12;
     return ampm + " " + h + ":" + (m<10?"0":"") + m;
   }
+  var WEEK = ["일","월","화","수","목","금","토"];
+  function dayKey(ts){
+    var d = new Date(ts||Date.now());
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+  function dayLabel(ts){
+    var d = new Date(ts||Date.now());
+    if(dayKey(ts) === dayKey(Date.now())) return "오늘";
+    var y = new Date(Date.now()-86400000);
+    if(dayKey(ts) === dayKey(y.getTime())) return "어제";
+    return d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 " + WEEK[d.getDay()] + "요일";
+  }
+
   var booting = true;
   var UI_KEY = "bada-haru-office:ui";
   function loadUiPrefs(){
-    try{ return Object.assign({style:"clay", motion:true, tab:"office"}, JSON.parse(localStorage.getItem(UI_KEY)||"{}")); }
-    catch(e){ return {style:"clay", motion:true, tab:"office"}; }
+    try{ return Object.assign({style:"clay", motion:true, tab:"chat"}, JSON.parse(localStorage.getItem(UI_KEY)||"{}")); }
+    catch(e){ return {style:"clay", motion:true, tab:"chat"}; }
   }
   function saveUiPrefs(){
     try{ localStorage.setItem(UI_KEY, JSON.stringify({style:ui.style, motion:ui.motion, tab:ui.tab})); }catch(e){}
@@ -916,7 +1148,29 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+  }
+
+  /* ================= 사람 이름 ================= */
+  function normWho(w){
+    w = String(w||"").trim();
+    if(!w) return "you";
+    var low = w.toLowerCase();
+    if(PEOPLE[low]) return low;
+    if(EXTRA[low]) return low;
+    // GPT·클로드·코파일럿처럼 직접 붙인 이름도 그대로 살려요 (HTML은 나중에 이스케이프)
+    if(/^[가-힣a-zA-Z0-9 _-]{1,16}$/.test(w)) return low;
+    return "you";
+  }
+  function personOf(who){
+    if(PEOPLE[who]) return PEOPLE[who];
+    if(EXTRA[who]) return EXTRA[who];
+    return {name: who === "you" ? "예지님" : String(who||"?"), emoji:"💬", img:"", role:""};
+  }
+  function avatarHtml(who, cls){
+    var p = personOf(who);
+    if(p.img) return '<img class="' + (cls||"ava") + '" src="' + p.img + '" alt="">';
+    return '<span class="' + (cls||"ava") + ' emoji">' + esc(p.emoji||"💬") + '</span>';
   }
 
   /* ================= Firebase REST ================= */
@@ -926,9 +1180,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     if(!/^https?:\/\//i.test(u)) u = "https://" + u;
     return u.replace(/\/+$/,"");
   }
-  function dbUrl(path){
-    return conn.url + path + ".json";
-  }
+  function dbUrl(path){ return conn.url + path + ".json"; }
   function dbGet(path){
     return fetch(dbUrl(path), {cache:"no-store"}).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
@@ -968,10 +1220,10 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       Object.keys(data.messages).forEach(function(k){
         var m = data.messages[k];
         if(!m || typeof m !== "object" || !m.text) return;
-        arr.push({id:m.id||k, who:(["bada","haru","boss","you"].indexOf(m.who)>=0 ? m.who : "you"), text:String(m.text).slice(0,800), ts:Number(m.ts)||0});
+        arr.push({id:String(m.id||k), who:normWho(m.who), text:String(m.text).slice(0,800), ts:Number(m.ts)||0});
       });
       arr.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
-      state.messages = arr.slice(-200);
+      state.messages = arr.slice(-300);
     }
     if(data.status && typeof data.status === "object"){
       ALL_PEOPLE.forEach(function(w){
@@ -987,14 +1239,14 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(data.status.limits && typeof data.status.limits === "object"){
         var L = data.status.limits;
         SECRETARIES.forEach(function(w){
-          if(L[w]) state.limits[w] = {used:Number(L[w].used)||0, cap:Number(L[w].cap)||50};
+          if(L[w]) state.limits[w] = {used:Number(L[w].used)||0, cap:Number(L[w].cap)||state.limits[w].cap};
         });
         if(typeof L.memo === "string") state.limits.memo = L.memo.slice(0,600);
       }
     }
     if(Array.isArray(data.tasks)){
       state.tasks = data.tasks.filter(function(t){ return t && t.text; }).map(function(t){
-        return {id:String(t.id||uid()), text:String(t.text).slice(0,200), who:(["bada","haru","boss","you"].indexOf(t.who)>=0 ? t.who : "bada"), done:!!t.done};
+        return {id:String(t.id||uid()), text:String(t.text).slice(0,200), who:normWho(t.who)==="you"?"bada":normWho(t.who), done:!!t.done};
       });
     }
     if(data.memos && typeof data.memos === "object" && typeof data.memos.text === "string"){
@@ -1029,10 +1281,10 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         ? '<span class="dot"></span>연결 지연'
         : '<span class="dot"></span>데모 모드';
     $("#chatMode").textContent = mode === "live"
-      ? "실시간 연결 · 모든 기기와 동기화"
+      ? " · 실시간 연결 · 모든 기기와 같은 대화"
       : mode === "err"
-        ? "DB 응답 없음 · 잠시 후 다시 시도"
-        : "데모 모드 · 이 브라우저에만 저장";
+        ? " · DB 응답 없음 · 잠시 후 다시 시도"
+        : " · 데모 모드 · 이 브라우저에만 저장";
     $("#footMode").textContent = mode === "live"
       ? "실시간 연결 중이에요 — 다른 기기에서 연 화면과 같은 내용을 봐요."
       : mode === "err"
@@ -1052,20 +1304,18 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 
   /* ================= 저장 ================= */
   function persist(){
-    if(isLive()){
-      // 개별 경로에 기록 (호출부에서 직접 PUT)
-      return;
-    }
+    if(isLive()) return;   // 실시간 모드는 각 동작에서 직접 PUT
     saveLocal();
   }
   function pushStatus(){
     if(!isLive()) return;
-    dbPut(DB_PATHS.status, {
-      boss: state.status.boss,
-      bada: state.status.bada,
-      haru: state.status.haru,
-      limits: state.limits
-    }).catch(function(){ toast("상태를 DB에 저장하지 못했어요"); });
+    var payload = {limits: state.limits};
+    ALL_PEOPLE.forEach(function(w){ payload[w] = state.status[w]; });
+    dbPut(DB_PATHS.status, payload).catch(function(){ toast("상태를 DB에 저장하지 못했어요"); });
+  }
+  function pushPerson(who){
+    if(!isLive()) return;
+    dbPut(DB_PATHS.status + "/" + who, state.status[who]).catch(function(){});
   }
   function pushTasks(){
     if(!isLive()) return;
@@ -1080,13 +1330,15 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   function renderAll(){
     renderMap();
     syncRoam();
+    renderRooms();
+    renderChatPeople();
     renderStatusCards();
     renderChat();
     renderTasks();
     renderLimits();
     renderMemo();
     renderChips();
-    renderMeet();
+    renderGemBadge();
   }
 
   function renderChips(){
@@ -1094,12 +1346,26 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     ALL_PEOPLE.forEach(function(w){ rooms[state.status[w].room] = true; });
     var roomCount = Object.keys(rooms).length;
     var on = ALL_PEOPLE.filter(function(w){ return state.status[w].state !== "자리 비움"; }).length;
-    var secOn = SECRETARIES.filter(function(w){ return state.status[w].state !== "자리 비움"; }).length;
     $("#roomChip").textContent = "🟢 " + roomCount + "개 방 가동";
     $("#onChip").textContent = "👥 ON " + on + "명";
-    $("#bannerTitle").textContent = secOn > 0
-      ? "비서 " + secOn + "명이 대기 중이에요"
-      : "비서 2명이 잠시 자리를 비웠어요";
+  }
+
+  function renderGemBadge(){
+    var on = !!normUrl(settings.workerUrl);
+    var el = $("#gemBadge");
+    if(!el) return;
+    el.className = "gem-dot " + (on ? "on" : "off");
+    el.textContent = on ? "✨ 제미나이 연결됨" : "✨ 미연결";
+    el.title = on ? "⚙️ 설정에 중계 서버 주소가 저장돼 있어요" : "⚙️ 설정에서 제미나이 중계 서버 주소를 넣어 주세요";
+  }
+
+  function renderChatPeople(){
+    var box = $("#chatPeople");
+    if(!box) return;
+    box.innerHTML = ["boss","bada","haru","gemini"].map(function(w){
+      var p = PEOPLE[w];
+      return '<img class="cp" src="' + p.img + '" alt="' + esc(p.name) + '" title="' + esc(p.name) + '">';
+    }).join("");
   }
 
   function spotFor(who, room){
@@ -1116,7 +1382,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         if(!PEOPLE[w][p]) return;
         var im = new Image();
         im.decoding = "async";
-        im.src = PEOPLE[w][p];      // 포즈가 바뀔 때 바로 보이게 미리 받아 둬요
+        im.src = PEOPLE[w][p];
       });
     });
   }
@@ -1124,12 +1390,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   function actorPoseOf(w){
     var s = state.status[w];
     var room = ROOMS[s.room] ? s.room : "jihwi";
-    if(SIT_ROOMS[room]) return "sit";          // 지휘실·작업실·대회의실에 자리 잡으면 앉은 자세
+    if(SIT_ROOMS[room]) return "sit";
     if(room === "lounge"){
       var r = roam[w];
       if(ui.motion && r){
-        if(r.walking) return "base";            // 걸어가는 동안은 서 있는 기본 자세
-        return COFFEE_IDX[r.at] ? "coffee" : "base";   // 티테이블·탕비실이면 커피 자세
+        if(r.walking) return "base";
+        return COFFEE_IDX[r.at] ? "coffee" : "base";
       }
       return COFFEE_IDX[nearestLoungeIdx(spotFor(w, "lounge"))] ? "coffee" : "base";
     }
@@ -1142,7 +1408,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var img = $("img", el);
     if(!img) return;
     var pose = actorPoseOf(w);
-    if(el.getAttribute("data-pose") === pose) return;    // 실제로 바뀔 때만 교체해 깜빡임을 막아요
+    if(el.getAttribute("data-pose") === pose) return;
     el.setAttribute("data-pose", pose);
     img.src = (pose === "base") ? PEOPLE[w].img : PEOPLE[w][pose];
   }
@@ -1154,11 +1420,11 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     {x:23.0, y:82.0, opts:[{e:"☕", t:"커피 내리는 중"}, {e:"🍪", t:"간식 고르는 중"}]},
     {x:71.0, y:85.0, opts:[{e:"🎄", t:"트리 구경"}]}
   ];
-  var PANTRY_IDX = 2;                     // 탕비실(커피머신·간식 바구니) 앞
-  var LOUNGE_LANE = {x:34, y:88};         // 탕비실 ↔ 라운지 사이 계단/벽을 피해 도는 바닥 길
-  var ROAM_GAP_MIN = 18000, ROAM_GAP_MAX = 28000;   // 천천히 어슬렁대도록 이동 간격을 넉넉하게
-  var ROAM_LEG_MS = 2300;                 // 2.2s 걷기 transition이 끝난 뒤 자세·이모지를 바꾸는 여유
-  var roam = {};                          // who -> {idx(가려는 자리), at(서 있는 자리), pos, mood, timer, leg}
+  var PANTRY_IDX = 2;
+  var LOUNGE_LANE = {x:34, y:88};
+  var ROAM_GAP_MIN = 18000, ROAM_GAP_MAX = 28000;
+  var ROAM_LEG_MS = 2300;
+  var roam = {};
 
   function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
@@ -1227,7 +1493,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     if(!r) return;
     var taken = {};
     ALL_PEOPLE.forEach(function(o){
-      if(o !== w && roam[o] && roam[o].idx >= 0) taken[roam[o].idx] = true;  // 가는 중인 자리도 겹치지 않게 예약
+      if(o !== w && roam[o] && roam[o].idx >= 0) taken[roam[o].idx] = true;
     });
     var free = [], used = [];
     for(var i=0;i<LOUNGE_POINTS.length;i++){
@@ -1237,7 +1503,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var pool = free.length ? free : used;
     if(!pool.length) return;
     var idx = pickOne(pool);
-    r.idx = idx;          // 걸어가기 전에 자리를 먼저 잡아 두기
+    r.idx = idx;
     roamWalk(w, idx);
   }
 
@@ -1249,20 +1515,19 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var fromPantry = (r.at === PANTRY_IDX) || (r.at < 0 && r.pos && r.pos.x < 30);
     var toPantry = (idx === PANTRY_IDX);
     el.classList.add("roam");
-    el.classList.remove("show-mood");   // 걷는 동안은 도착지 이모지를 잠시 숨겨요
+    el.classList.remove("show-mood");
     r.walking = true;
-    applyPose(w);                       // 걷는 동안은 기본 자세로
+    applyPose(w);
     if(r.leg) clearTimeout(r.leg);
     function settle(){
       if(!roam[w] || roam[w] !== r) return;
       r.at = idx;
       r.walking = false;
-      roamMood(w, idx);                 // 도착한 순간에 자세 이모지를 보여 줘요
-      applyPose(w);                     // 커피 자리면 커피 든 자세로
+      roamMood(w, idx);
+      applyPose(w);
       roamSchedule(w);
     }
     if(fromPantry !== toPantry){
-      // 탕비실에 들르거나 나올 때는 바닥 길을 한 번 거쳐 걸어가요
       roamPlace(w, LOUNGE_LANE, null);
       r.leg = setTimeout(function(){
         if(!roam[w] || roam[w] !== r) return;
@@ -1283,7 +1548,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
           var base = spotFor(w, "lounge");
           var r = {idx:-1, at:nearestLoungeIdx(base), pos:{x:base.x, y:base.y}, mood:"", walking:false, timer:null, leg:null};
           roam[w] = r;
-          roamMood(w, r.at);   // 기본 자리에 도착한 순간부터 상태 이모지를 보여 줘요
+          roamMood(w, r.at);
           applyPose(w);
           r.timer = setTimeout(function(){
             if(!roam[w] || roam[w] !== r) return;
@@ -1303,10 +1568,10 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       var room = ROOMS[s.room] ? s.room : "jihwi";
       var spot = spotFor(w, room);
       var el = $(ACTOR_ID[w]);
+      if(!el) return;
       el.setAttribute("data-room", room);
       var r = roam[w];
       if(room === "lounge" && ui.motion && r && r.pos){
-        // 산책 중에는 마지막으로 걸어간 자리를 그대로 유지해요
         el.style.left = r.pos.x + "%";
         el.style.top = r.pos.y + "%";
         el.style.zIndex = 5 + Math.round(r.pos.y);
@@ -1314,19 +1579,20 @@ body:not(.clay) .actor-sheet{border-radius:14px}
         el.classList.remove("roam");
         el.style.left = spot.x + "%";
         el.style.top = spot.y + "%";
-        el.style.zIndex = 5 + Math.round(spot.y);   // 뒤쪽 캐릭터가 앞쪽에 가리지 않게
+        el.style.zIndex = 5 + Math.round(spot.y);
       }
       applyPose(w);
       var st = $("[data-role=state]", el);
-      st.title = s.state;
-      st.setAttribute("aria-label", s.state);
-      st.style.background = s.state === "작업 중" ? "#D07C3B"
-        : s.state === "회의 중" ? "#5B7FC7"
-        : s.state === "자리 비움" ? "#A2938A"
-        : "#3FA46A";
+      if(st){
+        st.title = s.state;
+        st.setAttribute("aria-label", s.state);
+        st.style.background = s.state === "작업 중" ? "#D07C3B"
+          : s.state === "회의 중" ? "#5B7FC7"
+          : s.state === "자리 비움" ? "#A2938A"
+          : "#3FA46A";
+      }
       el.classList.toggle("sel", ui.selected === w);
     });
-    // 방 핀에 인원 표시
     $$(".pin").forEach(function(pin){
       var r = pin.getAttribute("data-room");
       var who = ALL_PEOPLE.filter(function(w){ return state.status[w].room === r; });
@@ -1337,16 +1603,34 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     if(ui.selected) fillSheet(ui.selected);
   }
 
-  function renderMeet(){
-    var box = $("#meetPeople");
+  /* 말풍선: 방금 온 메시지를 캐릭터 머리 위에 잠깐 보여 줘요 */
+  var sayTimers = {};
+  function showSay(who, text){
+    var el = $(ACTOR_ID[who]);
+    if(!el) return;
+    var say = $("[data-role=say]", el);
+    if(!say) return;
+    var t = String(text||"").replace(/\s+/g," ").trim();
+    if(!t) return;
+    if(t.length > 46) t = t.slice(0,46) + "…";
+    say.textContent = t;
+    el.classList.add("has-say");
+    clearTimeout(sayTimers[who]);
+    sayTimers[who] = setTimeout(function(){ el.classList.remove("has-say"); }, 11000);
+  }
+
+  function renderRooms(){
+    var box = $("#roomList");
     if(!box) return;
-    var here = ALL_PEOPLE.filter(function(w){ return state.status[w].room === "meeting"; });
-    if(!here.length){
-      box.innerHTML = '<span class="mp-empty">지금은 회의실이 비어 있어요. 맵에서 캐릭터를 눌러 불러 보세요.</span>';
-      return;
-    }
-    box.innerHTML = '<span class="mp-label">회의실 참석</span>' + here.map(function(w){
-      return '<span class="mp"><img src="' + PEOPLE[w].img + '" alt="">' + esc(PEOPLE[w].name) + '</span>';
+    var order = ["jihwi","meeting","work","lounge"];
+    box.innerHTML = order.map(function(r){
+      var who = ALL_PEOPLE.filter(function(w){ return state.status[w].room === r; });
+      var people = who.length
+        ? who.map(function(w){
+            return '<span class="rp"><img src="' + PEOPLE[w].img + '" alt="" style="width:18px;height:18px;object-fit:contain">' + esc(PEOPLE[w].name) + '</span>';
+          }).join("")
+        : '<span class="empty">지금은 비어 있어요</span>';
+      return '<div class="room-row"><span class="rname">' + ROOMS[r].emoji + " " + ROOMS[r].name + '</span><span class="rpeople">' + people + '</span></div>';
     }).join("");
   }
 
@@ -1401,6 +1685,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       var key = CARD_KEY[w];
       var s = state.status[w];
       var pill = $("#pill" + key);
+      if(!pill) return;
       pill.textContent = s.state;
       pill.className = "pill" + (s.state === "작업 중" || s.state === "회의 중" ? " busy" : s.state === "자리 비움" ? " away" : "");
       $("#loc" + key).textContent = ROOMS[s.room] ? ROOMS[s.room].name : "지휘실";
@@ -1410,37 +1695,16 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     });
   }
 
-  function renderChat(){
-    var log = $("#chatLog");
-    var msgs = state.messages.slice(-120);
-    if(!msgs.length){
-      log.innerHTML = '<div class="chat-empty">아직 대화가 없어요.<br>아래에서 @바다 나 @하루 를 불러 보세요.</div>';
-      return;
-    }
-    var nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    log.innerHTML = msgs.map(function(m){
-      var mine = m.who === "you" || m.who === "boss";
-      var who = mine ? PEOPLE.boss : (PEOPLE[m.who] || PEOPLE.bada);
-      return '<div class="msg' + (mine ? " you" : "") + '">' +
-        '<img class="ava" src="' + who.img + '" alt="' + esc(who.name) + '">' +
-        '<div>' +
-          '<div class="msg-name">' + esc(who.name) + '</div>' +
-          '<div class="bubble">' + esc(m.text).replace(/\n/g,"<br>") + '</div>' +
-          '<div class="meta">' + timeOf(m.ts) + '</div>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-    if(nearBottom) log.scrollTop = log.scrollHeight;
-  }
-
   function renderTasks(){
     var list = $("#taskList");
+    if(!list) return;
     if(!state.tasks.length){
       list.innerHTML = '<li class="empty">작업이 없어요. 위에서 새 작업을 추가해 보세요.</li>';
       $("#taskCount").textContent = "0개 남음";
       return;
     }
     var order = state.tasks.slice().sort(function(a,b){ return (a.done?1:0) - (b.done?1:0); });
+    var cycle = ["bada","haru","gemini"];
     list.innerHTML = "";
     order.forEach(function(t){
       var li = document.createElement("li");
@@ -1448,14 +1712,15 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       li.innerHTML =
         '<button class="box" aria-label="완료">' + (t.done ? "✓" : "") + '</button>' +
         '<span class="txt">' + esc(t.text) + '</span>' +
-        '<span class="who">' + esc(PEOPLE[t.who] ? PEOPLE[t.who].name : "바다") + '</span>' +
+        '<span class="who">' + esc(personOf(t.who).name) + '</span>' +
         '<button class="del" aria-label="삭제">✕</button>';
       $(".box", li).onclick = function(){
         t.done = !t.done;
         persist(); pushTasks(); renderTasks();
       };
       $(".who", li).onclick = function(){
-        t.who = t.who === "bada" ? "haru" : "bada";
+        var i = cycle.indexOf(t.who);
+        t.who = cycle[(i + 1) % cycle.length];
         persist(); pushTasks(); renderTasks();
       };
       $(".del", li).onclick = function(){
@@ -1469,11 +1734,13 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   }
 
   function renderLimits(){
-    ["bada","haru"].forEach(function(w){
-      var key = w === "bada" ? "Bada" : "Haru";
-      var L = state.limits[w] || {used:0, cap:50};
+    SECRETARIES.forEach(function(w){
+      var key = CARD_KEY[w];
+      var L = state.limits[w] || {used:0, cap:30};
       var pct = L.cap > 0 ? Math.min(100, Math.round(L.used / L.cap * 100)) : 0;
-      $("#val" + key).textContent = L.used + " / " + L.cap;
+      var val = $("#val" + key);
+      if(!val) return;
+      val.textContent = L.used + " / " + L.cap;
       var bar = $("#bar" + key);
       bar.className = "bar" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : "");
       $("i", bar).style.width = pct + "%";
@@ -1482,35 +1749,303 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(document.activeElement !== c) c.value = L.cap;
     });
     var mm = $("#limitMemo");
-    if(document.activeElement !== mm) mm.value = state.limits.memo || "";
+    if(mm && document.activeElement !== mm) mm.value = state.limits.memo || "";
   }
 
   function renderMemo(){
     var box = $("#memoBox");
+    if(!box) return;
     if(document.activeElement !== box) box.value = state.memo.text || "";
     $("#memoSaved").textContent = state.memo.ts ? "저장됨 · " + timeOf(state.memo.ts) : "아직 비어 있어요";
   }
 
-  /* ================= 이벤트 ================= */
-  // 탭
-  $$(".tab").forEach(function(btn){
-    btn.onclick = function(){
-      var name = btn.getAttribute("data-tab");
-      ui.tab = name;
-      $$(".tab").forEach(function(b){
-        var on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      $$(".panel").forEach(function(p){
-        p.classList.toggle("active", p.id === "panel-" + name);
-      });
-      closeSheet();
-      saveUiPrefs();
-      if(name === "meeting"){
-        setTimeout(function(){ var l = $("#chatLog"); l.scrollTop = l.scrollHeight; }, 30);
+  /* ================= 채팅 ================= */
+  function bubbleText(text){
+    var t = esc(text).replace(/\n/g, "<br>");
+    return t.replace(/@(바다|하루|제미나이|전체|다들|모두)/g, '<b class="mention">@$1</b>');
+  }
+
+  function renderChat(force){
+    var log = $("#chatLog");
+    if(!log) return;
+    var msgs = state.messages.slice(-150);
+    var sig = msgs.length + "|" + (msgs.length ? (msgs[msgs.length-1].id + "|" + msgs[msgs.length-1].ts) : "");
+    if(!force && sig === chatSig) return;
+    chatSig = sig;
+
+    if(!msgs.length){
+      log.innerHTML = '<div class="chat-empty">아직 대화가 없어요.<br>아래에서 @바다 · @하루 · @제미나이 를 불러 보세요.</div>';
+      lastMsgTs = 0;
+      return;
+    }
+
+    var nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 120;
+    var html = "", lastDay = "", lastWho = "";
+    msgs.forEach(function(m){
+      var day = dayKey(m.ts);
+      if(day !== lastDay){
+        html += '<div class="day"><span>' + esc(dayLabel(m.ts)) + '</span></div>';
+        lastDay = day; lastWho = "";
       }
+      var mine = (m.who === "you");
+      var compact = (lastWho === m.who);
+      var p = personOf(m.who);
+      var ava = mine ? "" : (compact ? '<span class="ava ghost"></span>' : avatarHtml(m.who, "ava"));
+      var name = (mine || compact) ? "" : '<div class="name">' + esc(p.name) + '</div>';
+      var tools = mine ? "" : '<div class="tools"><button type="button" data-copy="' + esc(m.id) + '">📋 답 옮기기</button></div>';
+      html += '<div class="msg' + (mine ? " mine" : "") + (compact ? " compact" : "") + '" data-who="' + esc(m.who) + '" data-id="' + esc(m.id) + '">'
+        + ava
+        + '<div class="stack">' + name
+        + '<div class="line"><div class="bubble">' + bubbleText(m.text) + '</div><span class="time">' + timeOf(m.ts) + '</span></div>'
+        + tools
+        + '</div></div>';
+      lastWho = m.who;
+    });
+    log.innerHTML = html;
+
+    // 새로 온 메시지는 캐릭터 말풍선으로도 보여 줘요
+    var newest = 0;
+    msgs.forEach(function(m){
+      if(m.ts > newest) newest = m.ts;
+      if(m.ts > lastMsgTs && m.who !== "you" && PEOPLE[m.who]){
+        showSay(m.who, m.text);
+      }
+    });
+    lastMsgTs = newest;
+    if(nearBottom || force) log.scrollTop = log.scrollHeight;
+  }
+
+  function addNotice(text){
+    var log = $("#chatLog");
+    if(!log) return;
+    var d = document.createElement("div");
+    d.className = "notice";
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 12000);
+  }
+
+  var typingEl = null;
+  function showTyping(label){
+    hideTyping();
+    var log = $("#chatLog");
+    if(!log) return;
+    typingEl = document.createElement("div");
+    typingEl.className = "typing";
+    typingEl.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span>' + esc(label || "답장 쓰는 중") + '</span>';
+    log.appendChild(typingEl);
+    log.scrollTop = log.scrollHeight;
+  }
+  function hideTyping(){
+    if(typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+    typingEl = null;
+  }
+
+  function addMessage(who, text){
+    var m = {id:uid(), who:normWho(who), text:String(text||"").slice(0,800), ts:Date.now()};
+    state.messages.push(m);
+    state.messages = state.messages.slice(-300);
+    if(isLive()){
+      dbPost(DB_PATHS.messages, m).catch(function(){ toast("메시지를 보내지 못했어요"); });
+    } else {
+      saveLocal();
+    }
+    renderChat();
+    var log = $("#chatLog");
+    if(log) log.scrollTop = log.scrollHeight;
+    return m;
+  }
+
+  /* ---------- 누구를 부르는지 읽기 (@이름 · 다들 · → 순서) ---------- */
+  function whoInSegment(seg){
+    var s = String(seg||"");
+    if(/제미나이|gemini/i.test(s)) return "gemini";
+    if(/바다|bada/i.test(s)) return "bada";
+    if(/하루|haru/i.test(s)) return "haru";
+    return "";
+  }
+  function parseSpeech(text){
+    var t = String(text||"");
+    var all = /다들|@\s*(전체|모두)|모두\s*(불러|에게|한테)|셋\s*다/.test(t);
+    var order = [];
+    if(/→|->|›|»|=>/.test(t)){
+      t.split(/→|->|›|»|=>/).forEach(function(seg){
+        var w = whoInSegment(seg);
+        if(w && order.indexOf(w) < 0) order.push(w);
+      });
+    }
+    var direct = [];
+    ["bada","haru","gemini"].forEach(function(w){
+      var re = w === "gemini" ? /제미나이|gemini/i : (w === "bada" ? /바다|bada/i : /하루|haru/i);
+      if(re.test(t) && direct.indexOf(w) < 0) direct.push(w);
+    });
+    var targets = all ? ["bada","haru","gemini"] : order.slice();
+    direct.forEach(function(w){ if(targets.indexOf(w) < 0) targets.push(w); });
+    return {all:all, order:order, direct:direct, targets:targets};
+  }
+
+  function demoReply(info){
+    var lines = {
+      bada:[
+        "확인했어요. 바로 정리해서 작업실에 올려 둘게요.",
+        "일정 쪽은 내가 볼게요. 마감 언제였죠?",
+        "좋아요. 필요한 자료 먼저 찾아볼게요.",
+        "그 건은 내가 맡을게요. 10분쯤 뒤에 정리해 드릴게요."
+      ],
+      haru:[
+        "오케이! 초안 먼저 잡아 볼게요.",
+        "그거라면 문장 다듬어서 보여 줄 수 있어요.",
+        "아이디어 두 개 떠올랐어요. 곧 채팅방에 적어 둘게요.",
+        "좋아요, 작업실 목록에 올려 둘게요."
+      ],
+      gemini:[
+        "✨ (데모) 지금은 흉내만 내고 있어요. 설정에서 중계 서버 주소를 넣으면 진짜로 답할게요.",
+        "✨ (데모) 긴 글 요약이나 번역은 중계 서버를 연결하면 바로 도와드릴 수 있어요.",
+        "✨ (데모) 저는 별빛 자리에서 대기 중이에요. 워커만 연결해 주세요!"
+      ]
     };
+    var picks = info.order.length ? info.order : info.targets;
+    picks.forEach(function(w, i){
+      if(!lines[w]) return;
+      if(w === "gemini" && normUrl(settings.workerUrl)) return;   // 진짜 제미나이가 답할 차례
+      var text = lines[w][Math.floor(Math.random()*lines[w].length)];
+      setTimeout(function(){ addMessage(w, text); }, 700 + i*800 + Math.random()*400);
+    });
+  }
+
+  /* ---------- 제미나이 중계 서버 호출 ---------- */
+  function workerPath(){
+    return normUrl(settings.workerUrl);
+  }
+  function askGemini(prompt){
+    var url = workerPath();
+    if(!url){
+      addNotice("제미나이를 부르려면 ⚙️ 설정 → 제미나이 중계 서버(Worker) 주소를 넣어 주세요. 준비 방법은 worker/README.md 에 있어요.");
+      toast("제미나이 중계 서버 주소가 아직 없어요");
+      return;
+    }
+    if(gemBusy){
+      addNotice("제미나이가 아직 앞의 답장을 쓰고 있어요. 조금만 기다려 주세요.");
+      return;
+    }
+    gemBusy = true;
+    var before = {state: state.status.gemini.state, room: state.status.gemini.room, note: state.status.gemini.note};
+    state.status.gemini = {state:"회의 중", room:"meeting", note:"답장 쓰는 중"};
+    pushPerson("gemini");
+    renderMap(); renderStatusCards();
+    showTyping("제미나이가 답장을 쓰고 있어요");
+
+    var history = [];
+    if(settings.sendHistory !== false){
+      history = state.messages.slice(-9, -1).map(function(m){
+        return {who: m.who, name: personOf(m.who).name, text: String(m.text).slice(0,300)};
+      });
+    }
+    var headers = {"Content-Type":"application/json"};
+    if(settings.workerToken) headers["x-office-token"] = settings.workerToken;
+
+    fetch(url, {
+      method:"POST",
+      headers: headers,
+      body: JSON.stringify({message: prompt, history: history, user: "예지님", assistant: "제미나이"})
+    })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, status: r.status, data: j}; });
+      })
+      .then(function(res){
+        hideTyping();
+        gemBusy = false;
+        state.status.gemini = {state:"대기 중", room:"work", note:"답장 마침"};
+        if(res.ok && res.data && res.data.text){
+          addMessage("gemini", String(res.data.text).slice(0,800));
+          state.limits.gemini.used = (Number(state.limits.gemini.used)||0) + 1;
+          if(isLive()) pushStatus(); else saveLocal();
+          renderLimits();
+        } else {
+          var msg = (res.data && (res.data.error || res.data.message)) || ("HTTP " + res.status);
+          addNotice("제미나이 답장을 받지 못했어요 · " + msg);
+          state.status.gemini.note = "연결 확인 필요";
+        }
+        pushPerson("gemini"); renderMap(); renderStatusCards();
+      })
+      .catch(function(err){
+        hideTyping();
+        gemBusy = false;
+        state.status.gemini = before;
+        pushPerson("gemini"); renderMap(); renderStatusCards();
+        addNotice("중계 서버에 연결하지 못했어요 · " + (err && err.message ? err.message : "네트워크 오류"));
+        toast("제미나이 중계 서버에 연결하지 못했어요");
+      });
+  }
+
+  function sendMessage(text){
+    addMessage("you", text);
+    var info = parseSpeech(text);
+    if(!isLive()) demoReply(info);
+    if(info.targets.indexOf("gemini") >= 0) askGemini(text);
+  }
+
+  /* ---------- 답 옮기기 ---------- */
+  var copyWho = "bada";
+  function openCopy(text, who){
+    copyWho = who || copyWho || "bada";
+    $("#copyText").value = text || "";
+    $("#copyCustom").value = "";
+    $$("#copyWho button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-who") === copyWho);
+    });
+    $("#copyModal").classList.add("open");
+    setTimeout(function(){ $("#copyText").focus(); }, 120);
+  }
+  function closeCopy(){ $("#copyModal").classList.remove("open"); }
+  $$("#copyWho button").forEach(function(b){
+    b.onclick = function(){
+      copyWho = b.getAttribute("data-who");
+      $("#copyCustom").value = "";
+      $$("#copyWho button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    };
+  });
+  $("#copyCancel").onclick = closeCopy;
+  $("#copyModal").onclick = function(e){ if(e.target === this) closeCopy(); };
+  $("#copySend").onclick = function(){
+    var text = $("#copyText").value.trim();
+    var custom = $("#copyCustom").value.trim();
+    if(!text){ toast("옮길 답 내용을 먼저 붙여 넣어 주세요"); return; }
+    var who = custom ? custom : copyWho;
+    addMessage(who, text);
+    closeCopy();
+    toast(personOf(normWho(who)).name + "의 답으로 올렸어요");
+  };
+  $("#btnCopyOpen").onclick = function(){ openCopy("", "bada"); };
+
+  /* ================= 탭 ================= */
+  var WORKSPACE_TABS = {chat:true, office:true};
+  function setTab(name){
+    ui.tab = name;
+    $$(".tab").forEach(function(b){
+      var on = b.getAttribute("data-tab") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var ws = $("#workspace");
+    var isWs = !!WORKSPACE_TABS[name];
+    ws.hidden = !isWs;
+    ws.classList.toggle("ws-chat", name === "chat");
+    ws.classList.toggle("ws-office", name === "office");
+    $("#paneChat").classList.toggle("show", name === "chat");
+    $("#paneMap").classList.toggle("show", name === "office");
+    $$(".panel").forEach(function(p){
+      p.classList.toggle("active", p.id === "panel-" + name);
+    });
+    closeSheet();
+    saveUiPrefs();
+    if(name === "chat"){
+      setTimeout(function(){ var l = $("#chatLog"); if(l) l.scrollTop = l.scrollHeight; }, 30);
+    }
+  }
+  $$(".tab").forEach(function(btn){
+    btn.onclick = function(){ setTab(btn.getAttribute("data-tab")); };
   });
 
   // 스타일 토글
@@ -1541,6 +2076,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   // 캐릭터 / 방 핀
   ALL_PEOPLE.forEach(function(w){
     var el = $(ACTOR_ID[w]);
+    if(!el) return;
     el.onclick = function(e){
       e.stopPropagation();
       if(ui.selected === w){ closeSheet(); } else { openSheet(w); }
@@ -1561,65 +2097,44 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     };
   });
 
-  // 채팅
-  function addMessage(who, text){
-    var m = {id:uid(), who:who, text:text, ts:Date.now()};
-    state.messages.push(m);
-    state.messages = state.messages.slice(-200);
-    if(isLive()){
-      dbPost(DB_PATHS.messages, m).catch(function(){ toast("메시지를 보내지 못했어요"); });
-    } else {
-      saveLocal();
-    }
-    renderChat();
-    var log = $("#chatLog"); log.scrollTop = log.scrollHeight;
-    return m;
+  /* ================= 채팅 입력 ================= */
+  var chatInput = $("#chatInput");
+  function autoGrow(){
+    chatInput.style.height = "auto";
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 132) + "px";
   }
-
-  function demoReply(userText){
-    var t = userText.toLowerCase();
-    var target = /@하루|하루/.test(userText) ? "haru"
-      : /@바다|바다/.test(userText) ? "bada"
-      : "both";
-    var lines = {
-      bada:[
-        "확인했어요. 바로 정리해서 작업실에 올려 둘게요.",
-        "일정 쪽은 내가 볼게요. 마감 언제였죠?",
-        "좋아요. 필요한 자료 먼저 찾아볼게요.",
-        "그 건은 내가 맡을게요. 10분쯤 뒤에 정리해 드릴게요."
-      ],
-      haru:[
-        "오케이! 초안 먼저 잡아 볼게요.",
-        "그거라면 문장 다듬어서 보여 줄 수 있어요.",
-        "아이디어 두 개 떠올랐어요. 곧 회의실에 적어 둘게요.",
-        "좋아요, 작업실 목록에 올려 둘게요."
-      ]
-    };
-    var pick = function(arr){ return arr[Math.floor(Math.random()*arr.length)]; };
-    if(target === "both"){
-      setTimeout(function(){ addMessage("bada", pick(lines.bada)); }, 900 + Math.random()*600);
-      setTimeout(function(){ addMessage("haru", pick(lines.haru)); }, 1700 + Math.random()*900);
-    } else {
-      setTimeout(function(){ addMessage(target, pick(lines[target])); }, 900 + Math.random()*700);
+  chatInput.addEventListener("input", autoGrow);
+  chatInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
+      e.preventDefault();
+      $("#chatForm").requestSubmit ? $("#chatForm").requestSubmit() : $("#chatForm").dispatchEvent(new Event("submit"));
     }
-  }
-
+  });
   $("#chatForm").onsubmit = function(e){
     e.preventDefault();
-    var input = $("#chatInput");
-    var text = input.value.trim();
+    var text = chatInput.value.trim();
     if(!text) return;
-    addMessage("you", text);
-    input.value = "";
-    if(!isLive()) demoReply(text);
+    chatInput.value = "";
+    autoGrow();
+    sendMessage(text);
+    chatInput.focus();
   };
-  $$(".quick button").forEach(function(b){
-    b.onclick = function(){
-      var m = b.getAttribute("data-mention");
-      var input = $("#chatInput");
-      input.value = "@" + m + " ";
-      input.focus();
-    };
+  $("#mentionBar").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-insert]");
+    if(!b) return;
+    var insert = b.getAttribute("data-insert");
+    var v = chatInput.value;
+    chatInput.value = v && !/\s$/.test(v) ? v + " " + insert : v + insert;
+    chatInput.focus();
+    autoGrow();
+  });
+  $("#chatLog").addEventListener("click", function(e){
+    var b = e.target.closest("[data-copy]");
+    if(!b) return;
+    var id = b.getAttribute("data-copy");
+    var m = null;
+    state.messages.forEach(function(x){ if(x.id === id) m = x; });
+    openCopy(m ? m.text : "", "bada");
   });
 
   // 작업
@@ -1640,15 +2155,16 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       var w = sel.getAttribute("data-status-who");
       state.status[w].state = sel.value;
       state.status[w].note = sel.value;
-      persist(); pushStatus(); renderAll();
+      persist(); pushPerson(w); renderAll();
       toast(PEOPLE[w].name + " 상태: " + sel.value);
     };
   });
 
   // AI한도
-  ["bada","haru"].forEach(function(w){
-    var key = w === "bada" ? "Bada" : "Haru";
+  SECRETARIES.forEach(function(w){
+    var key = CARD_KEY[w];
     var u = $("#used" + key), c = $("#cap" + key);
+    if(!u || !c) return;
     var commit = function(){
       var used = Math.max(0, parseInt(u.value,10) || 0);
       var cap = Math.max(1, parseInt(c.value,10) || 50);
@@ -1658,8 +2174,7 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     u.onchange = commit; c.onchange = commit;
   });
   $("#btnResetLimits").onclick = function(){
-    state.limits.bada.used = 0;
-    state.limits.haru.used = 0;
+    SECRETARIES.forEach(function(w){ state.limits[w].used = 0; });
     persist(); pushStatus(); renderLimits();
     toast("오늘 사용량을 0으로 되돌렸어요");
   };
@@ -1685,9 +2200,14 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   var modal = $("#settingsModal");
   function openSettings(){
     $("#dbUrl").value = settings.dbUrl || "";
+    $("#workerUrl").value = settings.workerUrl || "";
+    $("#workerToken").value = settings.workerToken || "";
+    $("#sendHistory").checked = settings.sendHistory !== false;
     $("#pinInput").value = settings.pin || "";
     $("#testOut").className = "test-out";
     $("#testOut").textContent = "";
+    $("#workerOut").className = "test-out";
+    $("#workerOut").textContent = "";
     modal.classList.add("open");
   }
   $("#btnSettings").onclick = openSettings;
@@ -1696,8 +2216,8 @@ body:not(.clay) .actor-sheet{border-radius:14px}
   $("#connBadge").title = "DB 연결 설정";
   $("#btnCloseSettings").onclick = function(){ modal.classList.remove("open"); };
   modal.onclick = function(e){ if(e.target === modal) modal.classList.remove("open"); };
-  $("body").addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ modal.classList.remove("open"); closeSheet(); }
+  document.body.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ modal.classList.remove("open"); $("#copyModal").classList.remove("open"); closeSheet(); }
   });
 
   $("#btnTest").onclick = function(){
@@ -1722,6 +2242,47 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       });
   };
 
+  $("#btnTestWorker").onclick = function(){
+    var url = normUrl($("#workerUrl").value);
+    var out = $("#workerOut");
+    if(!url){
+      out.className = "test-out bad";
+      out.textContent = "먼저 중계 서버(Worker) 주소를 넣어 주세요.";
+      return;
+    }
+    out.className = "test-out";
+    out.textContent = "확인 중…";
+    var headers = {};
+    if($("#workerToken").value.trim()) headers["x-office-token"] = $("#workerToken").value.trim();
+    fetch(url, {method:"GET", headers:headers, cache:"no-store"})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, status:r.status, data:j}; });
+      })
+      .then(function(res){
+        if(res.ok && res.data && res.data.ok){
+          out.className = "test-out ok";
+          out.textContent = "중계 서버 연결 성공! 모델: " + (res.data.model || "gemini") + " · 이제 @제미나이가 답해요.";
+        } else {
+          out.className = "test-out bad";
+          out.textContent = "응답이 이상해요 (" + ((res.data && res.data.error) || ("HTTP " + res.status)) + ").";
+        }
+      })
+      .catch(function(err){
+        out.className = "test-out bad";
+        out.textContent = "연결 실패 (" + (err.message||"오류") + "). 주소와 워커 설정을 확인해 주세요.";
+      });
+  };
+
+  $("#btnClearWorker").onclick = function(){
+    settings.workerUrl = "";
+    settings.workerToken = "";
+    saveSettings();
+    $("#workerUrl").value = "";
+    $("#workerToken").value = "";
+    renderGemBadge();
+    toast("중계 서버 주소를 지웠어요");
+  };
+
   $("#btnDisconnect").onclick = function(){
     settings.dbUrl = "";
     saveSettings();
@@ -1734,15 +2295,23 @@ body:not(.clay) .actor-sheet{border-radius:14px}
 
   $("#btnSaveSettings").onclick = function(){
     var url = normUrl($("#dbUrl").value);
+    var wurl = normUrl($("#workerUrl").value);
     var pin = ($("#pinInput").value || "").replace(/\D/g,"").slice(0,4);
     settings.dbUrl = url;
+    settings.workerUrl = wurl;
+    settings.workerToken = $("#workerToken").value.trim();
+    settings.sendHistory = $("#sendHistory").checked;
     settings.pin = pin;
     saveSettings();
     conn.url = url;
     conn.mode = url ? "live" : "demo";
     startSync();
+    renderGemBadge();
     modal.classList.remove("open");
-    toast(url ? "DB 주소를 저장했어요. 동기화 시작!" : "데모 모드로 저장했어요");
+    if(url && wurl) toast("DB·중계 서버 주소를 저장했어요");
+    else if(url) toast("DB 주소를 저장했어요. 동기화 시작!");
+    else if(wurl) toast("중계 서버 주소를 저장했어요 (DB는 데모 모드)");
+    else toast("데모 모드로 저장했어요");
   };
 
   /* ================= 잠금 ================= */
@@ -1774,7 +2343,6 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var saved = loadLocal();
     if(saved){
       state = Object.assign(defaults(), saved);
-      // 방/상태 정합성 보정
       ALL_PEOPLE.forEach(function(w){
         if(!state.status[w]) state.status[w] = defaults().status[w];
         if(!ROOMS[state.status[w].room]) state.status[w].room = defaults().status[w].room;
@@ -1782,9 +2350,12 @@ body:not(.clay) .actor-sheet{border-radius:14px}
       if(!Array.isArray(state.tasks)) state.tasks = defaults().tasks;
       if(!Array.isArray(state.messages)) state.messages = defaults().messages;
       if(!state.limits || !state.limits.bada) state.limits = defaults().limits;
+      if(!state.limits.gemini) state.limits.gemini = {used:0, cap:30};
       if(typeof state.limits.memo !== "string") state.limits.memo = "";
       if(!state.memo || typeof state.memo.text !== "string") state.memo = {text:"", ts:0};
     }
+    // 예전 저장본에 제미나이가 없으면 기본값을 채워요
+    if(!state.status.gemini) state.status.gemini = defaults().status.gemini;
     conn.url = normUrl(settings.dbUrl);
     conn.mode = conn.url ? "live" : "demo";
     var prefs = loadUiPrefs();
@@ -1796,12 +2367,10 @@ body:not(.clay) .actor-sheet{border-radius:14px}
     var mc = $("#motionChip");
     mc.classList.toggle("on", ui.motion);
     mc.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
-    if(prefs.tab && prefs.tab !== "office"){
-      var tb = $('.tab[data-tab="' + prefs.tab + '"]');
-      if(tb) tb.click();
-    }
+    setTab(prefs.tab === "office" ? "office" : (WORKSPACE_TABS[prefs.tab] ? prefs.tab : (prefs.tab || "chat")));
     setConnBadge(conn.mode);
     preloadPoses();
+    lastMsgTs = state.messages.reduce(function(a,m){ return Math.max(a, m.ts||0); }, 0);
     renderAll();
     startSync();
     checkLock();
