@@ -2566,6 +2566,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           state.status[id].note = "연결 확인 필요";
         }
         pushPerson(id); renderMap(); renderStatusCards();
+        return (res.ok && res.data && res.data.text) ? {id: id, name: member.name, text: String(res.data.text).slice(0,800)} : null;
       })
       .catch(function(err){
         hideTyping();
@@ -2574,6 +2575,7 @@ body:not(.clay) .composer .send{border-radius:10px}
         pushPerson(id); renderMap(); renderStatusCards();
         addNotice("중계 서버에 연결하지 못했어요 · " + (err && err.message ? err.message : "네트워크 오류"));
         toast("AI 중계 서버에 연결하지 못했어요");
+        return null;
       });
   }
 
@@ -2590,9 +2592,9 @@ body:not(.clay) .composer .send{border-radius:10px}
       return;
     }
 
-    /* 다들·@전체: 제미나이·지피티가 먼저 의견을 내고,
-       그 답이 올라온 뒤 마지막에 클로드가 앞선 의견을 종합해 최종 정리를 맡아요. */
-    var claudeLast = aiTargets.indexOf("claude") >= 0 && aiTargets.length > 1;
+    /* 다들·@전체: 가벼운 출석/인사면 각자 인사만, 토의면 제미나이·지피티 의견을 모아서 마지막에 클로드가 최종 정리해요. */
+    var isGreeting = text.length < 30 && /출석|안녕|왔니|있어|확인|하이|굿모닝|잘\s*자/i.test(text);
+    var claudeLast = !isGreeting && aiTargets.indexOf("claude") >= 0 && aiTargets.length > 1;
     var first = aiTargets.filter(function(w){ return w !== "claude"; });
     var ctx = mine ? {excludeId: mine.id} : {};
     var jobs = first.map(function(w){ return askAI(w, text, ctx); });
@@ -2601,8 +2603,10 @@ body:not(.clay) .composer .send{border-radius:10px}
       askAI("claude", text, ctx);
       return;
     }
-    Promise.all(jobs).then(function(){
-      askAI("claude", text + SYNTH_SUFFIX, ctx);
+    Promise.all(jobs).then(function(replies){
+      var list = (replies || []).filter(Boolean).map(function(r){ return "- " + r.name + ": " + r.text; }).join("\n");
+      var promptForClaude = list ? (text + "\n\n[앞서 나온 의견]\n" + list + SYNTH_SUFFIX) : (text + SYNTH_SUFFIX);
+      askAI("claude", promptForClaude, ctx);
     });
   }
 
