@@ -881,6 +881,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           <option value="대기 중">대기 중</option>
           <option value="작업 중">작업 중</option>
           <option value="회의 중">회의 중</option>
+          <option value="대화 중">대화 중</option>
           <option value="자리 비움">자리 비움</option>
         </select>
       </div>
@@ -899,6 +900,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="대기 중">대기 중</option>
             <option value="작업 중">작업 중</option>
             <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
@@ -916,6 +918,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="대기 중">대기 중</option>
             <option value="작업 중">작업 중</option>
             <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
@@ -933,6 +936,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="대기 중">대기 중</option>
             <option value="작업 중">작업 중</option>
             <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
@@ -950,6 +954,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="대기 중">대기 중</option>
             <option value="작업 중">작업 중</option>
             <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
@@ -967,6 +972,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="대기 중">대기 중</option>
             <option value="작업 중">작업 중</option>
             <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
@@ -1261,6 +1267,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   function activeAIs(){ return AI_MEMBERS.filter(function(m){ return m.enabled; }); }
   // 다들·@전체로 토의할 때 마지막 클로드에게 붙이는 정리 요청
   var SYNTH_SUFFIX = "\n\n(토의 정리: 앞서 제미나이와 지피티가 낸 의견을 종합해 주세요. 핵심·공통점·차이점을 짧게 짚고, 예지님이 결정하기 좋게 최종 의견을 정리해 주세요.)";
+  var GREETING_SUFFIX = "\n\n(방금 것은 안건 토의가 아니라 가벼운 인사·부름이에요. 정리 형식을 쓰지 말고 1~2문장으로 자연스럽게 답해 주세요.)";
   var SIT_ROOMS = {meeting:true, blog:true, travel:true, life:true};   // 자리에 앉아 일하는 방
   var COFFEE_IDX = {0:true, 1:true, 2:true};              // 탕비실 커피 자리
   var ALL_PEOPLE = ["boss", "bada", "haru", "gemini", "gpt", "claude"];
@@ -1646,6 +1653,16 @@ body:not(.clay) .composer .send{border-radius:10px}
       return r.json();
     });
   }
+  function dbPatch(path, value){
+    return fetch(dbUrl(path), {
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(value)
+    }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
   function dbPost(path, value){
     return fetch(dbUrl(path), {
       method:"POST",
@@ -1783,6 +1800,19 @@ body:not(.clay) .composer .send{border-radius:10px}
   function pushPerson(who){
     if(!isLive()) return;
     dbPut(DB_PATHS.status + "/" + who, state.status[who]).catch(function(){});
+  }
+  /* 방·상태만 콕 집어 고쳐요(다른 칸은 건드리지 않아요). */
+  function pushPersonRoom(who, room, stateText, note){
+    var now = Date.now();
+    state.status[who] = {state: stateText, room: room, note: note, updatedAt: now};
+    if(!isLive()){ saveLocal(); return; }
+    dbPatch(DB_PATHS.status + "/" + who, {room: room, state: stateText, note: note, updatedAt: now})
+      .catch(function(){ pushPerson(who); });
+  }
+  /* 답장 한 번 쓴 사용량만 따로 적어요(다른 사람 상태를 건드리지 않게). */
+  function pushLimit(who){
+    if(!isLive() || !state.limits[who]) return;
+    dbPatch(DB_PATHS.status + "/limits/" + who, state.limits[who]).catch(function(){});
   }
   function pushTasks(){
     if(!isLive()) return;
@@ -2142,6 +2172,7 @@ body:not(.clay) .composer .send{border-radius:10px}
         st.setAttribute("aria-label", s.state);
         st.style.background = s.state === "작업 중" ? "#D07C3B"
           : s.state === "회의 중" ? "#5B7FC7"
+          : s.state === "대화 중" ? "#8A6FBF"
           : s.state === "자리 비움" ? "#A2938A"
           : "#3FA46A";
       }
@@ -2250,7 +2281,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       var pill = $("#pill" + key);
       if(!pill) return;
       pill.textContent = s.state;
-      pill.className = "pill" + (s.state === "작업 중" || s.state === "회의 중" ? " busy" : s.state === "자리 비움" ? " away" : "");
+      pill.className = "pill" + (s.state === "작업 중" || s.state === "회의 중" || s.state === "대화 중" ? " busy" : s.state === "자리 비움" ? " away" : "");
       $("#loc" + key).textContent = ROOMS[s.room] ? ROOMS[s.room].name : "회의실";
       $("#note" + key).textContent = s.note || "—";
       var sel = $('[data-status-who="' + w + '"]');
@@ -2582,20 +2613,23 @@ body:not(.clay) .composer .send{border-radius:10px}
       .then(function(res){
         hideTyping();
         aiBusy[id] = false;
-        state.status[id] = {state:"대기 중", room:home, note:"답장 마침"};
         if(res.ok && res.data && res.data.text){
           addMessage(id, String(res.data.text).slice(0,800), room);
           if(!state.limits[id]) state.limits[id] = {used:0, cap:30};
           state.limits[id].used = (Number(state.limits[id].used)||0) + 1;
           if(res.data.usage && COST_RATES[id]) recordUsage(id, res.data.usage);
-          if(isLive()) pushStatus(); else saveLocal();
+          // 답장을 올렸으니 그 방에 남아 '대화 중' — 오피스 맵에서도 부른 방으로 모여요.
+          pushPersonRoom(id, room, "대화 중", ROOMS[room].name + "에서 대화 중");
+          pushLimit(id);
           renderLimits(); renderAiCost();
         } else {
+          state.status[id] = {state:"대기 중", room:home, note:"답장 마침"};
           var msg = (res.data && (res.data.error || res.data.message)) || ("HTTP " + res.status);
           addNotice(member.name + " 답장을 받지 못했어요 · " + msg);
           state.status[id].note = "연결 확인 필요";
+          pushPerson(id);
         }
-        pushPerson(id); renderMap(); renderStatusCards();
+        renderMap(); renderStatusCards();
         return (res.ok && res.data && res.data.text) ? {id: id, name: member.name, text: String(res.data.text).slice(0,800)} : null;
       })
       .catch(function(err){
@@ -2655,9 +2689,12 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
   function isGreetingText(t){
     t = String(t||"").trim();
-    var g = /출석|안녕|왔니|왔어|있어|있니|하이|굿모닝|잘\s*자|접속|다들\s*확인/;
-    var d = /어때|어떻게|볼까|할까|괜찮|추천|계획|의견|정리|비교|골라|정해|생각|아이디어|도와|알려|분석/;
-    return t.length <= 40 && g.test(t) && !d.test(t);
+    // 가벼운 인사·부름·잡담 (모여·와봐·집합 같은 부름도 포함)
+    var g = /출석|안녕|왔니|왔어|있어|있니|하이|굿모닝|잘\s*자|접속|다들\s*확인|모여|모이|와봐|와라|여기|집합|들어와|나와|수고|고마워|땡큐|ㅋㅋ|ㅎㅎ/;
+    // 실제 안건·질문
+    var d = /어때|어떻게|볼까|할까|괜찮|추천|계획|기획|의견|정리|비교|골라|정해|생각|아이디어|도와|알려|분석|고민|방향|방법|왜|무엇|뭐가|어느|장단점|할지|\?/;
+    // 안건 낱말이 하나도 없고 짧으면 토의를 열지 않고 각자 한 번씩만 답해요
+    return t.length <= 50 && g.test(t) && !d.test(t);
   }
   function flowPut(f){
     flowState[f.room] = f;
@@ -2827,7 +2864,10 @@ body:not(.clay) .composer .send{border-radius:10px}
       var greeting = isGreetingText(text);
       startFlow(room, greeting ? "greeting" : "discussion", mine ? mine.id : "");
       if(greeting){
-        aiTargets.forEach(function(w){ askAI(w, text, {excludeId: ctx.excludeId, room: room}); });
+        // 정리 틀 없이 각자 한 번씩만 가볍게 답해요(클로드에게도 가벼운 답이라고 알려 줍니다).
+        aiTargets.forEach(function(w){
+          askAI(w, w === "claude" ? text + GREETING_SUFFIX : text, {excludeId: ctx.excludeId, room: room});
+        });
         return;
       }
       var first = aiTargets.filter(function(w){ return w !== "claude"; });
@@ -2848,6 +2888,11 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(aiTargets.indexOf("claude") < 0) return;
     if(!claudeLast){
       askAI("claude", text, {excludeId: ctx.excludeId, room: room});
+      return;
+    }
+    if(isGreetingText(text)){
+      // 가벼운 부름·인사에는 종합 정리 틀을 쓰지 않고 클로드도 한 번만 자연스럽게 답해요.
+      askAI("claude", text + GREETING_SUFFIX, {excludeId: ctx.excludeId, room: room});
       return;
     }
     Promise.all(jobs2).then(function(replies){
