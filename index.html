@@ -528,17 +528,24 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
 .who-pick button.on{background:#8F5528;border-color:#8F5528;color:#fff}
 
 /* ---------- lock ---------- */
-.lock{position:fixed;inset:0;z-index:120;display:none;background:#FFF6EC;padding:20px}
+.lock{position:fixed;inset:0;z-index:140;display:none;background:
+  radial-gradient(700px 420px at 50% -10%, #FFEBD3 0%, rgba(255,235,211,0) 65%), #FFF6EC;padding:20px}
 .lock.show{display:grid;place-items:center}
-.lock .box{width:100%;max-width:330px;text-align:center}
-.lock .box .logo{width:66px;height:66px;font-size:34px;margin:0 auto 12px}
-.lock h2{font-size:17px;font-weight:800}
-.lock p{font-size:12px;color:var(--muted);margin-top:4px}
+.lock .box{width:100%;max-width:340px;text-align:center}
+.lock .box .logo{width:66px;height:66px;font-size:32px;margin:0 auto 12px}
+.lock h2{font-size:18px;font-weight:800}
+.lock p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
 .lock input{
-  width:100%;margin-top:16px;text-align:center;letter-spacing:.6em;font-size:20px;font-weight:800;
-  border:1px solid #EEDCC7;border-radius:14px;padding:13px;background:#fff;outline:none;
+  width:100%;margin-top:16px;text-align:center;font-size:16px;font-weight:700;
+  border:1px solid #EEDCC7;border-radius:14px;padding:13px;background:#fff;outline:none;letter-spacing:.02em;
 }
-.lock .err{color:var(--red);font-size:11.5px;height:16px;margin-top:8px}
+.lock input:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.18)}
+.lock .btn{width:100%;margin-top:10px}
+.lock .err{color:var(--red);font-size:11.5px;min-height:18px;margin-top:8px}
+.lock .tiny{font-size:10.5px;color:#B29C88;margin-top:14px;line-height:1.7}
+.lock .spinner{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #E6D3BC;border-top-color:#8F5528;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lockedmsg{opacity:.55;font-style:italic;font-size:12px}
 
 /* ---------- toast ---------- */
 .toast{
@@ -937,20 +944,30 @@ body:not(.clay) .composer .send{border-radius:10px}
       </div>
       <div class="test-out" id="workerOut"></div>
       <div class="field" style="margin-top:10px">
-        <label for="workerToken">중계 서버 토큰 (선택)</label>
-        <input id="workerToken" type="text" placeholder="워커에 OFFICE_TOKEN을 넣었을 때만 적어요" autocomplete="off" spellcheck="false">
-        <div class="hint">비워 두면 토큰 없이 불러요. 워커에 <b>OFFICE_TOKEN</b>을 설정했다면 같은 값을 적어 주세요.</div>
+        <label for="workerToken">워커 접근 토큰 (ACCESS_TOKEN)</label>
+        <input id="workerToken" type="text" placeholder="비워 두고 저장하면 자동으로 만들어 드려요" autocomplete="off" spellcheck="false">
+        <div class="hint">
+          이 값을 워커의 <b>ACCESS_TOKEN</b> 환경변수와 똑같이 넣으면, 주소를 아는 사람도 토큰 없이는 부를 수 없어요.<br>
+          비워 둔 채 저장하면 여기서 자동으로 하나 만들어 드려요 — 그 값을 복사해 Cloudflare에 넣어 주세요.
+        </div>
       </div>
       <label class="check"><input type="checkbox" id="sendHistory" checked> 최근 대화 8개를 함께 보내서 제미나이가 맥락을 이어 받게 하기</label>
-      <div class="hint">이 대화 내용은 중계 서버를 거쳐 구글 제미나이로 전달돼요. 개인정보는 원래 이 채팅방에 남기지 않는 규칙이라 함께 가지 않아요.</div>
+      <div class="hint">이 대화 내용은 중계 서버를 거쳐 구글 제미나이로 전달돼요. 제미나이 답장은 받은 뒤 이 방의 열쇠로 다시 암호화해서 저장합니다.</div>
     </div>
 
     <div class="divider"></div>
 
     <div class="field">
-      <label for="pinInput">간단 잠금 (숫자 4자리)</label>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="비워 두면 잠금 없음">
-      <div class="hint">같은 브라우저에서 열 때 한 번 물어봐요. 화면을 가리는 용도이고, 실제 보안 장치는 아니에요.</div>
+      <label>🔐 비밀방 (대화 암호화)</label>
+      <div class="hint">
+        대화는 방 비밀번호에서 만든 열쇠로 <b>AES-256-GCM</b> 암호화해 저장해요. 비밀번호 자체는 어디에도 저장되지 않고,<br>
+        이 브라우저에는 '열쇠'만 남겨서 다음에 다시 묻지 않아요.
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="btnLockNow" type="button">🔒 지금 화면 잠그기</button>
+        <button class="btn ghost" id="btnChangePw" type="button">🔑 비밀번호 변경</button>
+      </div>
+      <div class="test-out" id="pwOut"></div>
     </div>
 
     <div class="actions">
@@ -987,14 +1004,37 @@ body:not(.clay) .composer .send{border-radius:10px}
   </div>
 </div>
 
-<!-- 잠금 화면 -->
-<div class="lock" id="lockScreen">
+<!-- 비밀방 잠금 화면 -->
+<div class="lock" id="roomLock">
   <div class="box">
-    <div class="logo">🐧</div>
-    <h2>바다·하루 비서실</h2>
-    <p>간단 잠금이 걸려 있어요. 숫자 4자리를 넣어 주세요.</p>
-    <input id="lockInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
-    <div class="err" id="lockErr"></div>
+    <div class="logo">🔐</div>
+    <h2>비밀방</h2>
+    <p>방 비밀번호를 넣어 주세요.<br>대화는 이 비밀번호로만 열려요.</p>
+    <input id="roomPw" type="password" autocomplete="current-password" placeholder="방 비밀번호">
+    <button class="btn" id="roomUnlock" type="button">잠금 풀기</button>
+    <div class="err" id="roomErr"></div>
+    <p class="tiny">한 번 풀면 이 브라우저에서는 다시 묻지 않아요.<br>비밀번호를 잊으면 대화를 되살릴 수 없으니 안전한 곳에 적어 두세요.</p>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 모달 -->
+<div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <div class="sheet">
+    <h3 id="pwTitle">🔑 방 비밀번호 변경</h3>
+    <p class="sub">새 비밀번호로 바꾸면 <b>지금 있는 암호화된 대화도 새 열쇠로 다시 잠급니다.</b> 다른 기기에서는 새 비밀번호를 한 번 더 넣어야 해요.</p>
+    <div class="field">
+      <label for="newPw">새 비밀번호 (8자 이상)</label>
+      <input id="newPw" type="password" autocomplete="new-password" placeholder="새 비밀번호">
+    </div>
+    <div class="field">
+      <label for="newPw2">새 비밀번호 한 번 더</label>
+      <input id="newPw2" type="password" autocomplete="new-password" placeholder="같은 비밀번호">
+    </div>
+    <div class="test-out" id="pwChangeOut"></div>
+    <div class="actions">
+      <button class="btn ghost" id="pwCancel" type="button">취소</button>
+      <button class="btn" id="pwConfirm" type="button">바꾸기</button>
+    </div>
   </div>
 </div>
 
@@ -1084,9 +1124,108 @@ body:not(.clay) .composer .send{border-radius:10px}
   var lastMsgTs = 0;
   var gemBusy = false;
 
+  /* ================= 🔐 비밀방 (AES-256-GCM) =================
+     비밀번호 --PBKDF2-HMAC-SHA256(150,000회)--> 32바이트 열쇠
+     메시지   --AES-256-GCM(메시지마다 새 IV)--> {enc:true, iv, ct}
+     ※ scheduled-actions/🐳-비서실-회의실-감지/crypto_helper.py 와 같은 값이어야 해요 */
+  var CRYPTO = {
+    salt: "bada-haru-office:v1:salt",
+    iterations: 150000,
+    ivLen: 12,
+    check: "bada-haru-office:unlocked:v1"
+  };
+  var ROOM_LS = "bada-haru-office:room";       // {v, k(열쇠), iv, ct(검증본), at}
+  var roomKey = null;                          // CryptoKey
+  var decCache = {};                           // ct -> {text, at}
+
+  function b64e(buf){
+    var bytes = new Uint8Array(buf), s = "";
+    for(var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function b64d(text){
+    var s = atob(String(text||"")), bytes = new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++) bytes[i] = s.charCodeAt(i);
+    return bytes;
+  }
+  function deriveRoomKey(password){
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(String(password||"")), "PBKDF2", false, ["deriveKey"])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          {name:"PBKDF2", salt: enc.encode(CRYPTO.salt), iterations: CRYPTO.iterations, hash:"SHA-256"},
+          base, {name:"AES-GCM", length:256}, true, ["encrypt","decrypt"]
+        );
+      });
+  }
+  function importRoomKey(b64){
+    return crypto.subtle.importKey("raw", b64d(b64), {name:"AES-GCM"}, true, ["encrypt","decrypt"]);
+  }
+  function exportRoomKey(key){ return crypto.subtle.exportKey("raw", key).then(b64e); }
+  function encryptWith(key, text){
+    var iv = crypto.getRandomValues(new Uint8Array(CRYPTO.ivLen));
+    return crypto.subtle.encrypt({name:"AES-GCM", iv:iv}, key, new TextEncoder().encode(String(text)))
+      .then(function(ct){ return {iv:b64e(iv), ct:b64e(ct)}; });
+  }
+  function decryptWith(key, ivB64, ctB64){
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(ivB64)}, key, b64d(ctB64))
+      .then(function(buf){ return new TextDecoder().decode(buf); });
+  }
+  function encryptText(text){ return encryptWith(roomKey, text); }
+  function decryptText(iv, ct){ return decryptWith(roomKey, iv, ct); }
+
+  function makeVerifier(key){ return encryptWith(key, CRYPTO.check); }
+  function verifyKey(key, ver){
+    if(!ver || !ver.iv || !ver.ct) return Promise.resolve(false);
+    return decryptWith(key, ver.iv, ver.ct).then(function(t){ return t === CRYPTO.check; }).catch(function(){ return false; });
+  }
+
+  function loadRoomRecord(){
+    try{ return JSON.parse(localStorage.getItem(ROOM_LS) || "null"); }catch(e){ return null; }
+  }
+  function saveRoomRecord(rec){
+    try{ localStorage.setItem(ROOM_LS, JSON.stringify(rec)); }catch(e){}
+  }
+  function clearRoomRecord(){
+    try{ localStorage.removeItem(ROOM_LS); }catch(e){}
+  }
+
+  function pruneDecCache(){
+    var keys = Object.keys(decCache);
+    if(keys.length <= 700) return;
+    keys.sort(function(a,b){ return (decCache[a].at||0) - (decCache[b].at||0); });
+    keys.slice(0, keys.length - 600).forEach(function(k){ delete decCache[k]; });
+  }
+
+  function textOf(m){
+    if(!roomKey) return "";                                  // 잠긴 동안은 아무것도 보여 주지 않아요
+    if(typeof m.text === "string" && m.text) return m.text;   // 옛 평문 메시지
+    var c = m.ct ? decCache[m.ct] : null;
+    return c && c.text ? c.text : "";
+  }
+
+  function decryptPending(){
+    if(!roomKey) return Promise.resolve(false);
+    var seen = {}, todo = [];
+    state.messages.forEach(function(m){
+      if(!m.enc || !m.iv || !m.ct) return;
+      if(decCache[m.ct] || seen[m.ct]) return;
+      seen[m.ct] = true;
+      todo.push(m);
+    });
+    if(!todo.length) return Promise.resolve(false);
+    return Promise.all(todo.map(function(m){
+      return decryptText(m.iv, m.ct).then(function(t){
+        decCache[m.ct] = {text:t, at:Date.now()};
+      }).catch(function(){
+        decCache[m.ct] = {text:"", fail:true, at:Date.now()};
+      });
+    })).then(function(){ pruneDecCache(); return true; });
+  }
+
   function loadSettings(){
-    try{ return Object.assign({dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true, pin:""}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
-    catch(e){ return {dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true, pin:""}; }
+    try{ return Object.assign({dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
+    catch(e){ return {dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true}; }
   }
   function saveSettings(){
     try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
@@ -1219,8 +1358,13 @@ body:not(.clay) .composer .send{border-radius:10px}
       var arr = [];
       Object.keys(data.messages).forEach(function(k){
         var m = data.messages[k];
-        if(!m || typeof m !== "object" || !m.text) return;
-        arr.push({id:String(m.id||k), who:normWho(m.who), text:String(m.text).slice(0,800), ts:Number(m.ts)||0});
+        if(!m || typeof m !== "object") return;
+        var id = String(m.id||k), who = normWho(m.who), ts = Number(m.ts)||0;
+        if(typeof m.text === "string" && m.text){
+          arr.push({id:id, who:who, text:String(m.text).slice(0,800), ts:ts});      // 옛 평문 메시지
+        } else if(m.enc && m.iv && m.ct){
+          arr.push({id:id, who:who, enc:true, iv:String(m.iv), ct:String(m.ct), ts:ts});
+        }
       });
       arr.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
       state.messages = arr.slice(-300);
@@ -1263,7 +1407,10 @@ body:not(.clay) .composer .send{border-radius:10px}
         applyRemote({messages:res[0], status:res[1], tasks:res[2], memos:res[3]}, true);
         conn.lastOk = Date.now();
         setConnBadge("live");
-        renderAll();
+        decryptPending().then(function(changed){
+          renderAll();
+          if(changed) renderChat(true);
+        });
       })
       .catch(function(err){
         setConnBadge("err");
@@ -1765,6 +1912,13 @@ body:not(.clay) .composer .send{border-radius:10px}
     return t.replace(/@(바다|하루|제미나이|전체|다들|모두)/g, '<b class="mention">@$1</b>');
   }
 
+  function bubbleHtml(m){
+    var t = textOf(m);
+    if(t) return bubbleText(t);
+    if(m.enc) return '<span class="lockedmsg">🔒 잠긴 메시지</span>';
+    return '<span class="lockedmsg">—</span>';
+  }
+
   function renderChat(force){
     var log = $("#chatLog");
     if(!log) return;
@@ -1796,7 +1950,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       html += '<div class="msg' + (mine ? " mine" : "") + (compact ? " compact" : "") + '" data-who="' + esc(m.who) + '" data-id="' + esc(m.id) + '">'
         + ava
         + '<div class="stack">' + name
-        + '<div class="line"><div class="bubble">' + bubbleText(m.text) + '</div><span class="time">' + timeOf(m.ts) + '</span></div>'
+        + '<div class="line"><div class="bubble">' + bubbleHtml(m) + '</div><span class="time">' + timeOf(m.ts) + '</span></div>'
         + tools
         + '</div></div>';
       lastWho = m.who;
@@ -1808,7 +1962,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     msgs.forEach(function(m){
       if(m.ts > newest) newest = m.ts;
       if(m.ts > lastMsgTs && m.who !== "you" && PEOPLE[m.who]){
-        showSay(m.who, m.text);
+        showSay(m.who, textOf(m));
       }
     });
     lastMsgTs = newest;
@@ -1843,17 +1997,29 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
 
   function addMessage(who, text){
-    var m = {id:uid(), who:normWho(who), text:String(text||"").slice(0,800), ts:Date.now()};
-    state.messages.push(m);
-    state.messages = state.messages.slice(-300);
-    if(isLive()){
-      dbPost(DB_PATHS.messages, m).catch(function(){ toast("메시지를 보내지 못했어요"); });
-    } else {
-      saveLocal();
+    if(!roomKey){
+      toast("먼저 방 비밀번호로 잠금을 풀어 주세요");
+      return null;
     }
-    renderChat();
-    var log = $("#chatLog");
-    if(log) log.scrollTop = log.scrollHeight;
+    var clean = String(text||"").slice(0,800);
+    var m = {id:uid(), who:normWho(who), enc:true, iv:"", ct:"", ts:Date.now()};
+    encryptText(clean).then(function(enc){
+      m.iv = enc.iv; m.ct = enc.ct;
+      decCache[m.ct] = {text:clean, at:Date.now()};
+      state.messages.push(m);
+      state.messages = state.messages.slice(-300);
+      if(isLive()){
+        dbPost(DB_PATHS.messages, {id:m.id, who:m.who, enc:true, iv:m.iv, ct:m.ct, ts:m.ts})
+          .catch(function(){ toast("메시지를 보내지 못했어요"); });
+      } else {
+        saveLocal();
+      }
+      renderChat(true);
+      var log = $("#chatLog");
+      if(log) log.scrollTop = log.scrollHeight;
+    }).catch(function(){
+      toast("메시지를 암호화하지 못했어요");
+    });
     return m;
   }
 
@@ -1939,11 +2105,11 @@ body:not(.clay) .composer .send{border-radius:10px}
     var history = [];
     if(settings.sendHistory !== false){
       history = state.messages.slice(-9, -1).map(function(m){
-        return {who: m.who, name: personOf(m.who).name, text: String(m.text).slice(0,300)};
-      });
+        return {who: m.who, name: personOf(m.who).name, text: String(textOf(m)).slice(0,300)};
+      }).filter(function(h){ return h.text; });
     }
     var headers = {"Content-Type":"application/json"};
-    if(settings.workerToken) headers["x-office-token"] = settings.workerToken;
+    if(settings.workerToken) headers["x-access-token"] = settings.workerToken;
 
     fetch(url, {
       method:"POST",
@@ -2134,7 +2300,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var id = b.getAttribute("data-copy");
     var m = null;
     state.messages.forEach(function(x){ if(x.id === id) m = x; });
-    openCopy(m ? m.text : "", "bada");
+    openCopy(m ? textOf(m) : "", "bada");
   });
 
   // 작업
@@ -2203,11 +2369,12 @@ body:not(.clay) .composer .send{border-radius:10px}
     $("#workerUrl").value = settings.workerUrl || "";
     $("#workerToken").value = settings.workerToken || "";
     $("#sendHistory").checked = settings.sendHistory !== false;
-    $("#pinInput").value = settings.pin || "";
     $("#testOut").className = "test-out";
     $("#testOut").textContent = "";
     $("#workerOut").className = "test-out";
     $("#workerOut").textContent = "";
+    $("#pwOut").className = "test-out";
+    $("#pwOut").textContent = "";
     modal.classList.add("open");
   }
   $("#btnSettings").onclick = openSettings;
@@ -2253,7 +2420,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     out.className = "test-out";
     out.textContent = "확인 중…";
     var headers = {};
-    if($("#workerToken").value.trim()) headers["x-office-token"] = $("#workerToken").value.trim();
+    if($("#workerToken").value.trim()) headers["x-access-token"] = $("#workerToken").value.trim();
     fetch(url, {method:"GET", headers:headers, cache:"no-store"})
       .then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, status:r.status, data:j}; });
@@ -2296,12 +2463,16 @@ body:not(.clay) .composer .send{border-radius:10px}
   $("#btnSaveSettings").onclick = function(){
     var url = normUrl($("#dbUrl").value);
     var wurl = normUrl($("#workerUrl").value);
-    var pin = ($("#pinInput").value || "").replace(/\D/g,"").slice(0,4);
+    var token = $("#workerToken").value.trim();
+    if(wurl && !token){
+      token = randomToken();
+      $("#workerToken").value = token;
+      toast("접근 토큰을 새로 만들었어요 — 워커의 ACCESS_TOKEN에도 같은 값을 넣어 주세요");
+    }
     settings.dbUrl = url;
     settings.workerUrl = wurl;
-    settings.workerToken = $("#workerToken").value.trim();
+    settings.workerToken = token;
     settings.sendHistory = $("#sendHistory").checked;
-    settings.pin = pin;
     saveSettings();
     conn.url = url;
     conn.mode = url ? "live" : "demo";
@@ -2314,32 +2485,229 @@ body:not(.clay) .composer .send{border-radius:10px}
     else toast("데모 모드로 저장했어요");
   };
 
-  /* ================= 잠금 ================= */
-  function checkLock(){
-    if(!settings.pin) return;
-    if(sessionStorage.getItem("bada-haru-unlocked") === "1") return;
-    $("#lockScreen").classList.add("show");
-    setTimeout(function(){ $("#lockInput").focus(); }, 120);
+  function randomToken(){
+    var bytes = crypto.getRandomValues(new Uint8Array(18));
+    return b64e(bytes).replace(/\+/g,"A").replace(/\//g,"B").replace(/=/g,"").slice(0,24);
   }
-  function tryUnlock(){
-    var v = ($("#lockInput").value || "").replace(/\D/g,"");
-    if(v === settings.pin){
-      sessionStorage.setItem("bada-haru-unlocked","1");
-      $("#lockScreen").classList.remove("show");
-    } else {
-      $("#lockErr").textContent = "숫자가 맞지 않아요.";
-      $("#lockInput").value = "";
-    }
+
+  /* ================= 🔐 잠금 / 비밀번호 ================= */
+  var roomLock = $("#roomLock");
+
+  function showRoomLock(msg){
+    $("#roomErr").textContent = msg || "";
+    roomLock.classList.add("show");
+    setTimeout(function(){ $("#roomPw").focus(); }, 150);
   }
-  $("#lockInput").addEventListener("input", function(){
-    if(this.value.length >= 4) tryUnlock();
-  });
-  $("#lockInput").addEventListener("keydown", function(e){
-    if(e.key === "Enter") tryUnlock();
+  function hideRoomLock(){
+    roomLock.classList.remove("show");
+    $("#roomPw").value = "";
+    $("#roomErr").textContent = "";
+  }
+
+  function afterUnlock(){
+    hideRoomLock();
+    decryptPending().then(function(){
+      renderAll();
+      renderChat(true);
+    });
+    toast("비밀방 잠금을 풀었어요");
+  }
+
+  function unlockWithPassword(password){
+    var btn = $("#roomUnlock");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>확인 중';
+    $("#roomErr").textContent = "";
+
+    deriveRoomKey(password).then(function(key){
+      var remote = isLive()
+        ? fetch(dbUrl("/room/keycheck"), {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+        : Promise.resolve(null);
+      return remote.then(function(ver){
+        if(ver && ver.iv && ver.ct){
+          return verifyKey(key, ver).then(function(ok){
+            if(!ok) throw new Error("비밀번호가 맞지 않아요");
+            return {key:key, ver:ver};
+          });
+        }
+        // 이 방에서 처음 쓰는 비밀번호 → 검증본을 만들어 둡니다
+        return makeVerifier(key).then(function(made){
+          if(isLive()) dbPut("/room/keycheck", {v:1, iv:made.iv, ct:made.ct}).catch(function(){});
+          return {key:key, ver:made};
+        });
+      });
+    }).then(function(res){
+      roomKey = res.key;
+      return exportRoomKey(res.key).then(function(raw){
+        saveRoomRecord({v:1, k:raw, iv:res.ver.iv, ct:res.ver.ct, at:Date.now()});
+      });
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "잠금 풀기";
+      afterUnlock();
+    }).catch(function(err){
+      btn.disabled = false;
+      btn.textContent = "잠금 풀기";
+      $("#roomErr").textContent = (err && err.message) || "비밀번호를 확인해 주세요";
+      $("#roomPw").value = "";
+      $("#roomPw").focus();
+    });
+  }
+
+  $("#roomUnlock").onclick = function(){
+    var pw = $("#roomPw").value;
+    if(!pw){ $("#roomErr").textContent = "비밀번호를 넣어 주세요"; return; }
+    unlockWithPassword(pw);
+  };
+  $("#roomPw").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("#roomUnlock").click(); }
   });
 
+  // 이 브라우저에 저장된 열쇠로 조용히 열기
+  function autoUnlock(){
+    var rec = loadRoomRecord();
+    if(!rec || !rec.k) return Promise.resolve(false);
+    return importRoomKey(rec.k).then(function(key){
+      if(!rec.iv || !rec.ct) return false;
+      return verifyKey(key, {iv:rec.iv, ct:rec.ct}).then(function(ok){
+        if(!ok) return false;
+        roomKey = key;
+        return true;
+      });
+    }).catch(function(){ return false; });
+  }
+
+  $("#btnLockNow").onclick = function(){
+    clearRoomRecord();
+    roomKey = null;
+    decCache = {};
+    modal.classList.remove("open");
+    renderChat(true);
+    showRoomLock("잠갔어요. 비밀번호를 넣으면 다시 열려요.");
+  };
+
+  var pwModal = $("#pwModal");
+  $("#btnChangePw").onclick = function(){
+    $("#newPw").value = "";
+    $("#newPw2").value = "";
+    $("#pwChangeOut").className = "test-out";
+    $("#pwChangeOut").textContent = "";
+    modal.classList.remove("open");
+    pwModal.classList.add("open");
+    setTimeout(function(){ $("#newPw").focus(); }, 120);
+  };
+  $("#pwCancel").onclick = function(){ pwModal.classList.remove("open"); };
+  pwModal.onclick = function(e){ if(e.target === pwModal) pwModal.classList.remove("open"); };
+
+  $("#pwConfirm").onclick = function(){
+    var a = $("#newPw").value, b = $("#newPw2").value;
+    var out = $("#pwChangeOut");
+    var btn = $("#pwConfirm");
+    if(a.length < 8){ out.className = "test-out bad"; out.textContent = "8자 이상으로 정해 주세요."; return; }
+    if(a !== b){ out.className = "test-out bad"; out.textContent = "두 비밀번호가 달라요."; return; }
+    if(!roomKey){ out.className = "test-out bad"; out.textContent = "먼저 방 잠금을 풀어 주세요."; return; }
+    btn.disabled = true;
+    out.className = "test-out";
+    out.textContent = "암호화된 대화를 새 열쇠로 다시 잠그는 중…";
+    changeRoomPassword(a).then(function(n){
+      btn.disabled = false;
+      out.className = "test-out ok";
+      out.textContent = "비밀번호를 바꿨어요" + (n ? " (대화 " + n + "개를 다시 잠갔어요)" : "") + ". 다른 기기에서는 새 비밀번호를 넣어 주세요.";
+    }).catch(function(err){
+      btn.disabled = false;
+      out.className = "test-out bad";
+      out.textContent = "바꾸지 못했어요 · " + ((err && err.message) || "오류");
+    });
+  };
+
+  function changeRoomPassword(newPassword){
+    var oldKey = roomKey;
+    return deriveRoomKey(newPassword).then(function(newKey){
+      var source = isLive()
+        ? dbGet(DB_PATHS.messages).then(function(d){ return d && typeof d === "object" ? d : {}; })
+        : Promise.resolve(null);
+      return source.then(function(raw){
+        var count = 0;
+        var jobs = [];
+        var rebuild = {};
+        if(raw){
+          Object.keys(raw).forEach(function(k){
+            var m = raw[k];
+            if(!m || typeof m !== "object"){ rebuild[k] = m; return; }
+            if(m.enc && m.iv && m.ct){
+              jobs.push(decryptWith(oldKey, m.iv, m.ct).then(function(t){
+                return encryptWith(newKey, t).then(function(enc){
+                  rebuild[k] = {id:m.id, who:m.who, enc:true, iv:enc.iv, ct:enc.ct, ts:m.ts};
+                  count++;
+                });
+              }).catch(function(){ rebuild[k] = m; }));
+            } else {
+              rebuild[k] = m;   // 옛 평문 메시지는 그대로 둡니다
+            }
+          });
+        }
+        return Promise.all(jobs).then(function(){
+          if(raw && isLive()) return dbPut(DB_PATHS.messages, rebuild).then(function(){ return count; });
+          // 데모 모드: 이 브라우저 저장본을 새 열쇠로
+          state.messages.forEach(function(m){
+            if(!m.enc || !m.iv || !m.ct) return;
+            jobs.push(decryptWith(oldKey, m.iv, m.ct).then(function(t){
+              return encryptWith(newKey, t).then(function(enc){ m.iv = enc.iv; m.ct = enc.ct; count++; });
+            }).catch(function(){}));
+          });
+          return Promise.all(jobs).then(function(){
+            decCache = {};
+            state.messages.forEach(function(m){ if(m.ct) delete decCache[m.ct]; });
+            saveLocal();
+            return count;
+          });
+        });
+      }).then(function(count){
+        return makeVerifier(newKey).then(function(ver){
+          if(isLive()) return dbPut("/room/keycheck", {v:1, iv:ver.iv, ct:ver.ct}).then(function(){ return {count:count, ver:ver}; });
+          return {count:count, ver:ver};
+        });
+      }).then(function(res){
+        roomKey = newKey;
+        decCache = {};
+        return exportRoomKey(newKey).then(function(raw){
+          saveRoomRecord({v:1, k:raw, iv:res.ver.iv, ct:res.ver.ct, at:Date.now()});
+          return decryptPending().then(function(){ renderChat(true); return res.count; });
+        });
+      });
+    });
+  }
+
   /* ================= 시작 ================= */
+  function runSelfTest(){
+    var out = document.createElement("div");
+    out.style.cssText = "position:fixed;inset:0;z-index:300;background:#fff;color:#222;padding:22px;font:13px/1.65 ui-monospace,monospace;overflow:auto;white-space:pre-wrap";
+    document.body.appendChild(out);
+    var lines = [];
+    function log(s){ lines.push(s); out.textContent = lines.join("\n"); }
+    var V = {
+      password: "bada-haru-office selftest",
+      iv: "ABEiM0RVZneImaq7",
+      ct: "CSn10ZPhbdQN4SthBk6eCJIqAH9+jQF0+YlhDqEHZC4eTRm/dVXzROxhTWH17OGQr1heXQ==",
+      expect: "파이썬에서 만든 암호문 ✅"
+    };
+    log("비서실 암호화 자체 점검");
+    log("PBKDF2-SHA256 " + CRYPTO.iterations + "회 · salt=" + CRYPTO.salt);
+    deriveRoomKey(V.password).then(function(key){
+      return decryptWith(key, V.iv, V.ct).then(function(t){
+        log((t === V.expect ? "✅ " : "❌ ") + "Python → 브라우저 복호화: " + t);
+        return encryptWith(key, "자바스크립트에서 만든 암호문");
+      }).then(function(enc){
+        log("");
+        log("브라우저 → Python 확인용");
+        log("  iv: " + enc.iv);
+        log("  ct: " + enc.ct);
+      });
+    }).catch(function(e){ log("❌ 오류: " + (e && e.message)); });
+  }
+
   function boot(){
+    if(/[?&]selftest=1/.test(location.search)){ runSelfTest(); return; }
     var saved = loadLocal();
     if(saved){
       state = Object.assign(defaults(), saved);
@@ -2373,7 +2741,16 @@ body:not(.clay) .composer .send{border-radius:10px}
     lastMsgTs = state.messages.reduce(function(a,m){ return Math.max(a, m.ts||0); }, 0);
     renderAll();
     startSync();
-    checkLock();
+    autoUnlock().then(function(ok){
+      if(ok){
+        decryptPending().then(function(){
+          renderAll();
+          renderChat(true);
+        });
+      } else {
+        showRoomLock("");
+      }
+    });
     booting = false;
   }
 

@@ -10,7 +10,8 @@
  *   MODEL            (선택) 기본값 gemini-3.8-flash  ·  가벼운 모델: gemini-3.5-flash-lite
  *   ALLOWED_ORIGINS  (선택) 쉼표로 구분한 허용 주소. 기본값 https://ysy1230.github.io
  *                           "*" 로 두면 어디서나 호출할 수 있어요(권장하지 않음).
- *   OFFICE_TOKEN     (선택) 비서실 ⚙️ 설정의 '중계 서버 토큰'과 같은 값을 넣으면 그 토큰이 있어야만 답해요.
+ *   ACCESS_TOKEN     (권장) 비서실 ⚙️ 설정의 '워커 접근 토큰'과 같은 값을 넣으면 그 토큰이 있어야만 답해요.
+ *                           (예전 이름 OFFICE_TOKEN 도 그대로 인정합니다)
  *
  * API
  *   GET  /        → { ok:true, service, model }  (설정 확인용)
@@ -51,9 +52,18 @@ export default {
       return json({ ok: false, error: "허용되지 않은 사이트에서 부른 요청이에요." }, 403, {});
     }
 
+    // 접근 토큰검사 (ACCESS_TOKEN 또는 예전 이름 OFFICE_TOKEN)
+    const needToken = String(env.ACCESS_TOKEN || env.OFFICE_TOKEN || "").trim();
+    if (needToken) {
+      const sent = (request.headers.get("x-access-token") || request.headers.get("x-office-token") || "").trim();
+      if (sent !== needToken) {
+        return json({ ok: false, error: "접근 토큰이 맞지 않아요. ⚙️ 설정의 '워커 접근 토큰'을 확인해 주세요." }, 401, cors.headers);
+      }
+    }
+
     if (request.method === "GET") {
       return json(
-        { ok: true, service: "bada-haru-office-gemini", model: modelOf(env), hasKey: !!env.GEMINI_API_KEY },
+        { ok: true, service: "bada-haru-office-gemini", model: modelOf(env), hasKey: !!env.GEMINI_API_KEY, tokenRequired: !!needToken },
         200,
         cors.headers
       );
@@ -61,13 +71,6 @@ export default {
 
     if (request.method !== "POST") {
       return json({ ok: false, error: "POST로만 불러 주세요." }, 405, cors.headers);
-    }
-
-    if (env.OFFICE_TOKEN) {
-      const token = request.headers.get("x-office-token") || "";
-      if (token !== env.OFFICE_TOKEN) {
-        return json({ ok: false, error: "중계 서버 토큰이 맞지 않아요." }, 401, cors.headers);
-      }
     }
 
     if (!env.GEMINI_API_KEY) {
@@ -123,7 +126,7 @@ function corsFor(origin, env) {
 
   const headers = {
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type,x-office-token",
+    "Access-Control-Allow-Headers": "Content-Type,x-access-token,x-office-token",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
     "Cache-Control": "no-store"
