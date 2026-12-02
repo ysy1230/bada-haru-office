@@ -1766,7 +1766,9 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!say) return;
     var t = String(text||"").replace(/\s+/g," ").trim();
     if(!t) return;
-    if(t.length > 46) t = t.slice(0,46) + "…";
+    if(t.length > 34) t = t.slice(0,34) + "…";
+    // 한 번에 한 명만 말해요(여러 개가 엄키지 않게)
+    ALL_PEOPLE.forEach(function(o){ if(o !== who){ var oel = $(ACTOR_ID[o]); if(oel) oel.classList.remove("has-say"); } });
     say.textContent = t;
     el.classList.add("has-say");
     clearTimeout(sayTimers[who]);
