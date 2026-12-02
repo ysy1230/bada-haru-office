@@ -1767,14 +1767,19 @@ body:not(.clay) .composer .send{border-radius:10px}
     }
   }
 
+  var pollTick = 0;
   function poll(){
     if(!isLive() || conn.busy) return;
     if(document.hidden) return;          // 화면이 꺼져 있으면 쉬었다가, 다시 보이면 바로 확인
     conn.busy = true;
-    var paths = [DB_PATHS.messages, DB_PATHS.status, DB_PATHS.tasks, DB_PATHS.memos, DB_PATHS.flow];
+    var full = !conn.workerDb || (pollTick++ % 3 === 0);   // 워커 모드는 메시지를 2.5초마다, 나머지는 7.5초마다
+    var paths = full
+      ? [DB_PATHS.messages, DB_PATHS.status, DB_PATHS.tasks, DB_PATHS.memos, DB_PATHS.flow]
+      : [DB_PATHS.messages];
     Promise.all(paths.map(function(p){ return dbGet(p); }))
       .then(function(res){
-        applyRemote({messages:res[0], status:res[1], tasks:res[2], memos:res[3], flow:res[4]}, true);
+        if(full) applyRemote({messages:res[0], status:res[1], tasks:res[2], memos:res[3], flow:res[4]}, true);
+        else applyRemote({messages:res[0]}, false);
         conn.lastOk = Date.now();
         setConnBadge("live");
         decryptPending().then(function(changed){
