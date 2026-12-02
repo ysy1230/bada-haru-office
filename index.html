@@ -2760,6 +2760,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     mc.classList.toggle("on", ui.motion);
     mc.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
     setTab(prefs.tab === "office" ? "office" : (WORKSPACE_TABS[prefs.tab] ? prefs.tab : (prefs.tab || "chat")));
+    var urlTab = (location.search.match(/[?&]tab=([a-z]+)/) || [])[1];
+    if(urlTab && (WORKSPACE_TABS[urlTab] || ["work","status","limit","memo"].indexOf(urlTab) >= 0)) setTab(urlTab);
     setConnBadge(conn.mode);
     preloadPoses();
     lastMsgTs = state.messages.reduce(function(a,m){ return Math.max(a, m.ts||0); }, 0);
