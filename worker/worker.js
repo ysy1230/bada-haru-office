@@ -93,8 +93,8 @@ export default {
     const firstModel = modelOf(env);
 
     let result = await callGemini(firstModel, contents, env);
-    // 모델 이름이 바뀌었거나 아직 열리지 않은 경우, 가벼운 모델로 한 번 더 시도
-    if (!result.ok && !env.MODEL && result.status === 404) {
+    // 모델 이름이 바뀌었거나 일시 과부하(503/429)인 경우, 가벼운 모델로 한 번 더 시도
+    if (!result.ok && !env.MODEL && (result.status === 404 || result.status === 503 || result.status === 429)) {
       result = await callGemini(FALLBACK_MODEL, contents, env);
     }
 
@@ -168,8 +168,16 @@ function buildContents(message, history) {
   return cleaned;
 }
 
+function geminiEndpoint(model, env) {
+  const gw = String((env && env.AI_GATEWAY_URL) || "").trim().replace(/\/+$/, "");
+  const suffix = "/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+  if (!gw) return "https://generativelanguage.googleapis.com" + suffix;
+  if (gw.endsWith("/google-ai-studio")) return gw + suffix;
+  return gw + "/google-ai-studio" + suffix;
+}
+
 async function callGemini(model, contents, env) {
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+  const url = geminiEndpoint(model, env);
   const payload = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: contents,
