@@ -184,14 +184,19 @@ async function callGemini(model, contents, env) {
     generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS }
   };
 
+  const headers = {
+    "Content-Type": "application/json",
+    "x-goog-api-key": env.GEMINI_API_KEY
+  };
+  if (env.AI_GATEWAY_TOKEN) {
+    headers["cf-aig-authorization"] = "Bearer " + String(env.AI_GATEWAY_TOKEN).trim();
+  }
+
   let res;
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY
-      },
+      headers: headers,
       body: JSON.stringify(payload)
     });
   } catch (e) {
