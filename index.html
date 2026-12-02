@@ -1809,6 +1809,23 @@ body:not(.clay) .composer .send{border-radius:10px}
     dbPatch(DB_PATHS.status + "/" + who, {room: room, state: stateText, note: note, updatedAt: now})
       .catch(function(){ pushPerson(who); });
   }
+  /* 예지님(🐯)은 지금 보고 있는 방·글을 보낸 방으로 함께 옮겨요.
+     방(room) 칸만 콕 집어 고치고, 상태(state)·메모(note)는 그대로 둬요. */
+  function bossGoTo(room){
+    room = roomIdOf(room);
+    var b = state.status.boss;
+    if(!b || b.room === room) return false;
+    b.room = room;
+    b.updatedAt = Date.now();
+    if(!isLive()){
+      saveLocal();
+    } else {
+      dbPatch(DB_PATHS.status + "/boss", {room: room, updatedAt: b.updatedAt})
+        .catch(function(){ pushPerson("boss"); });
+    }
+    renderMap(); renderRooms(); renderStatusCards(); renderChips();
+    return true;
+  }
   /* 답장 한 번 쓴 사용량만 따로 적어요(다른 사람 상태를 건드리지 않게). */
   function pushLimit(who){
     if(!isLive() || !state.limits[who]) return;
@@ -1897,6 +1914,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var same = (ui.room === room);
     ui.room = room;
     markRead(room);
+    bossGoTo(room);          // 예지님 캐릭터도 보고 있는 방으로 함께
     if(!same){
       chatSig = "";
       lastMsgTs = state.messages.filter(function(m){ return roomIdOf(m.room) === room; })
@@ -2847,6 +2865,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   function sendMessage(text){
     var room = ui.room;
+    bossGoTo(room);          // 글을 보낸 방으로 예지님도 함께
     var mine = addMessage("you", text, room);
     var info = parseSpeech(text);
     if(!isLive()) demoReply(info, room);
