@@ -47,6 +47,8 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 | `OPENAI_API_KEY` | 지피티 키 (`sk-...`) | **Secret** |
 | `CLAUDE_API_KEY` | 클로드 키 (`sk-ant-...`) | **Secret** |
 | `ACCESS_TOKEN` | 비서실 ⚙️ 설정에 나오는 **워커 접근 토큰** 값 | **Secret** |
+| `FIREBASE_SECRET` | Firebase Console → 프로젝트 설정 → 서비스 계정 → **데이터베이스 비밀번호** | **Secret** |
+| `FIREBASE_DB_URL` (선택) | 비서실 DB 주소(비우면 기본 DB) | Text |
 | `MODEL` (선택) | `gemini-3.8-flash` (기본) 또는 `gemini-3.5-flash-lite` | Text |
 | `OPENAI_MODEL` (선택) | `gpt-4o` (기본) | Text |
 | `CLAUDE_MODEL` (선택) | `claude-sonnet-5-5` (기본 · 최신 Sonnet) | Text |
@@ -83,7 +85,37 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 - 방마다 최근 대화를 따로 보냅니다(회의실 대화는 회의실 문맥만).
 - 바다·하루는 원래처럼 5분 감지(예약 작업)가 답하고, 제미나이·지피티·클로드만 이 워커로 즉시 답해요.
 
-## 5. 사용량 · 추정 금액
+## 5. 🔒 DB 중계 (`/db`) — 파이어베이스를 잠가도 대화가 오가게
+
+파이어베이스 규칙을 `.read: false · .write: false` 로 잠그면 브라우저가 DB를 직접 읽지 못합니다.
+그때는 같은 워커의 `/db` 문으로 DB를 읽고 씁니다. (주소·비밀키는 워커에만 있고 페이지에는 없습니다)
+
+```
+비서실(브라우저) ──GET /db?path=/messages──▶ 워커 ──(FIREBASE_SECRET ?auth=)──▶ Firebase RTDB
+5분 감지 작업(Python) ──────────────────▶ (같은 문)
+```
+
+- 메서드: `GET` · `PUT` · `PATCH` · `POST` · `DELETE` · `OPTIONS`
+- 허용 경로(하위 포함): `/messages` · `/status` · `/tasks` · `/memos` · `/meeting_flow` · `/meeting_lock` · `/room`
+  그 밖의 경로·`..`·빈 칸·점(`.`)이 들어간 경로는 **400** 으로 거절합니다.
+- `x-access-token` 헤더가 `ACCESS_TOKEN` 과 같아야 합니다(토큰이 없는 워커는 `/db`를 **503**으로 막음).
+- `GET /` 응답에 `hasFirebaseSecret: true` 가 보이면 설정에서 **「🔒 보안 DB 준비」** 로 표시됩니다.
+- 실시간 연결이 `401/403` 으로 막히면 비서실이 **자동으로** 이 모드로 바뀝니다(2.5초 폴링).
+
+### 순서 (딱 3단계)
+
+1. **Firebase Console** → 프로젝트 설정 → 서비스 계정 → **데이터베이스 비밀번호** 복사
+2. **Cloudflare 워커** → Settings → Variables and Secrets → `FIREBASE_SECRET`(Secret) 추가 → **Deploy**
+   (워커 코드도 이 저장소의 최신 `worker.js` 로 한 번 더 붙여넣고 Deploy — `/db` 가 들어 있는지 `x-db-path` 로 확인됩니다)
+3. **비서실 ⚙️ 설정** 에서 「🔒 워커 보안 DB 모드」를 켜고 저장 → 그다음 **Firebase Console → Realtime Database → 규칙** 을 잠그기
+
+```json
+{ "rules": { ".read": false, ".write": false } }
+```
+
+> 규칙을 잠그기 전에 1·2단계를 먼저 해야 5분 감지 작업과 채팅이 끊기지 않습니다.
+
+## 6. 사용량 · 추정 금액
 
 - 지피티: 응답의 `usage.prompt_tokens` · `completion_tokens` 를 그대로 내려 줍니다.
 - 클로드: `usage.input_tokens` · `output_tokens` 를 내려 줍니다.
@@ -92,7 +124,7 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
   누적 금액과 **`$5.00` 충전 기준 예상 잔액**까지 함께 나옵니다.
 - 아주 거친 참고치예요. ⚙️ 설정에서 **추정치 초기화**를 누르면 0으로 돌아갑니다.
 
-## 6. 확인·문제 해결
+## 7. 확인·문제 해결
 
 | 증상 | 원인 / 해결 |
 | --- | --- |
@@ -107,7 +139,7 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 | `모델 이름을 찾지 못했어요` | `MODEL` 값을 지우면 기본값(`gemini-3.8-flash`)으로 다시 시도해요 |
 | 답장이 안 보임 | ⚙️ 설정에 주소가 저장됐는지, 채팅방 위에 "🐰🐶🐻 연결됨"이 보이는지 확인 |
 
-## 7. 알아 둘 것
+## 8. 알아 둘 것
 
 - **대화는 암호화되어 저장되지만, AI에게 물어볼 때는 워커를 거쳐 각 회사로 평문이 전달됩니다.**
   (답장을 받으면 비서실이 다시 방 열쇠로 암호화해 저장해요.) 워커는 받은 내용을 저장하지 않습니다.
@@ -115,7 +147,7 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 - 웹페이지는 그 방의 최근 대화 8개를 함께 보내 맥락을 이어 받게 합니다. ⚙️ 설정에서 끌 수 있어요.
 - 비서실 ⚙️에 넣은 워커 주소·토큰은 그 브라우저의 `localStorage` 에만 저장됩니다. 기기마다 한 번씩 넣어 주세요.
 
-## 8. (선택) wrangler로 배포하기
+## 9. (선택) wrangler로 배포하기
 
 명령줄이 편하면 이렇게도 됩니다.
 
@@ -127,5 +159,6 @@ wrangler secret put GEMINI_API_KEY     # 키 붙여넣기
 wrangler secret put OPENAI_API_KEY
 wrangler secret put CLAUDE_API_KEY
 wrangler secret put ACCESS_TOKEN       # 비서실 설정의 워커 접근 토큰
+wrangler secret put FIREBASE_SECRET    # Firebase 데이터베이스 비밀번호
 wrangler deploy                        # wrangler.jsonc 사용
 ```

@@ -641,7 +641,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
 @media (min-width:720px){
   .app{max-width:1180px;padding:16px 22px 50px}
-  .tabs{grid-template-columns:repeat(6,1fr)}
+  .tabs{grid-template-columns:repeat(5,1fr)}
   .brand h1{font-size:21px}
   .map-card{padding:12px}
   .pin{font-size:11px;padding:5px 11px}
@@ -649,7 +649,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 }
 @media (min-width:1024px){
   .app{max-width:1340px}
-  .tabs{grid-template-columns:repeat(5,1fr)}
+  .tabs{grid-template-columns:repeat(4,1fr)}
   .tab[data-tab="office"]{display:none}
   .workspace{grid-template-columns:minmax(380px,42%) minmax(0,1fr);gap:16px}
   .workspace .pane{display:block}
@@ -702,6 +702,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     </div>
     <div class="top-actions">
       <span class="badge demo" id="connBadge"><span class="dot"></span>데모 모드</span>
+      <button class="icon-btn" id="btnQuickLock" aria-label="다시 잠그기" title="다시 잠그기">🔒</button>
       <button class="icon-btn" id="btnSettings" aria-label="설정" title="설정">⚙️</button>
     </div>
   </header>
@@ -709,7 +710,6 @@ body:not(.clay) .composer .send{border-radius:10px}
   <nav class="tabs" role="tablist" aria-label="메뉴">
     <button class="tab active" role="tab" data-tab="chat" aria-selected="true"><span>💬</span>채팅방</button>
     <button class="tab" role="tab" data-tab="office" aria-selected="false"><span>🏢</span>오피스 맵</button>
-    <button class="tab" role="tab" data-tab="work" aria-selected="false"><span>📋</span>할 일</button>
     <button class="tab" role="tab" data-tab="status" aria-selected="false"><span>📊</span>비서현황</button>
     <button class="tab" role="tab" data-tab="limit" aria-selected="false"><span>⚡</span>AI한도</button>
     <button class="tab" role="tab" data-tab="memo" aria-selected="false"><span>📝</span>메모</button>
@@ -850,19 +850,6 @@ body:not(.clay) .composer .send{border-radius:10px}
         </div>
       </section>
     </div>
-
-    <!-- ============ 할 일 ============ -->
-    <section class="panel" id="panel-work" role="tabpanel">
-      <div class="pane-head"><h3>📋 할 일</h3><span class="side" id="taskCount">0개 남음</span></div>
-      <div class="card">
-        <form class="row" id="taskForm">
-          <input class="input" id="taskInput" type="text" placeholder="새 작업을 적어 두세요" autocomplete="off">
-          <button class="btn" type="submit">추가</button>
-        </form>
-        <ul class="task-list" id="taskList"></ul>
-      </div>
-      <div class="note" style="margin-top:12px">💡 완료한 작업은 체크하면 아래로 내려가고, 가운데 <b>이름</b>을 누르면 담당이 바뀌어요.</div>
-    </section>
 
     <!-- ============ 비서현황 ============ -->
     <section class="panel" id="panel-status" role="tabpanel">
@@ -1053,7 +1040,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     <section class="panel" id="panel-memo" role="tabpanel">
       <div class="pane-head"><h3>📝 공유 메모</h3><span class="side" id="memoSaved">저장됨</span></div>
       <div class="card">
-        <textarea class="memo" id="memoBox" placeholder="바다·하루·제미나이가 같이 보는 메모장이에요.&#10;적는 대로 자동 저장돼요."></textarea>
+        <textarea class="memo" id="memoBox" placeholder="바다·하루·제미나이·지피티·클로드가 같이 보는 공통 메모장이에요.&#10;적는 대로 암호화되어 자동 저장돼요."></textarea>
       </div>
       <div class="note" style="margin-top:12px">🔒 DB를 연결하지 않으면 이 브라우저에만 저장돼요. 연결하면 두 기기에서 같은 메모를 봐요.</div>
     </section>
@@ -1104,6 +1091,12 @@ body:not(.clay) .composer .send{border-radius:10px}
           비워 둔 채 저장하면 여기서 자동으로 하나 만들어 드려요 — 그 값을 복사해 Cloudflare에 넣어 주세요.
         </div>
       </div>
+      <label class="check"><input type="checkbox" id="useWorkerDb"> 🔒 워커 보안 DB 모드 (파이어베이스 잠금 시)</label>
+      <div class="hint">
+        파이어베이스 규칙을 <b>.read: false · .write: false</b> 로 잠그면 이 모드를 켜세요.<br>
+        대화는 위 워커의 <b>/db</b> 중계를 거쳐 워커의 관리자 비밀키(<b>FIREBASE_SECRET</b>)로 읽고 써요. 주소·비밀키는 워커에만 있습니다.<br>
+        직접 연결이 <b>401/403(권한 거부)</b> 로 막히면 워커 주소·토큰이 있을 때 자동으로 이 모드로 바뀝니다.
+      </div>
       <label class="check"><input type="checkbox" id="sendHistory" checked> 최근 대화 8개를 함께 보내서 제미나이·지피티·클로드가 맥락을 이어 받게 하기</label>
       <div class="hint">이 대화 내용은 중계 서버를 거쳐 구글(제미나이)·OpenAI(지피티)·Anthropic(클로드)로 전달돼요. 받은 답장은 이 방의 열쇠로 다시 암호화해서 저장합니다.</div>
     </div>
@@ -1124,7 +1117,7 @@ body:not(.clay) .composer .send{border-radius:10px}
         이 브라우저에는 '열쇠'만 남겨서 다음에 다시 묻지 않아요.
       </div>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost" id="btnLockNow" type="button">🔒 지금 화면 잠그기</button>
+        <button class="btn ghost" id="btnLockNow" type="button">🔒 다시 잠그기</button>
         <button class="btn ghost" id="btnChangePw" type="button">🔑 비밀번호 변경</button>
       </div>
       <div class="test-out" id="pwOut"></div>
@@ -1266,7 +1259,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
   function activeAIs(){ return AI_MEMBERS.filter(function(m){ return m.enabled; }); }
   // 다들·@전체로 토의할 때 마지막 클로드에게 붙이는 정리 요청
-  var SYNTH_SUFFIX = "\n\n(정리 요청: 앞서 나온 의견을 참고하되, 다른 비서들의 말만 요약하지 마세요. 먼저 클로드 본인의 의견·판단·추천안을 분명히 말하고, 이어서 핵심·공통점·차이점을 짧게 짚어 예지님이 결정하기 좋게 최종 정리를 해 주세요.)";
+  var SYNTH_SUFFIX = "\n\n(정리 요청: 앞서 나온 의견을 참고하되, 다른 비서들의 말만 요약하지 마세요. 먼저 클로드 본인의 의견·판단·추천안을 분명히 말하고, 이어서 각자의 의견에서 핵심·공통점·차이점을 짚어 예지님이 결정하기 좋게 최종 정리를 해 주세요. 보고서처럼 '결론:' '핵심:' 같은 소제목을 나열하지 말고, 똑똑하고 친근한 비서가 예지님께 직접 말하듯 자연스러운 문단으로 이어 말하세요. 별표(**)·해시(#) 같은 마크다운 기호는 쓰지 마세요. 최신 정보가 필요하면 웹검색 도구로 직접 찾아 수치와 근거를 말하고, '직접 확인해 보세요'처럼 미루지 마세요.)";
   var GREETING_SUFFIX = "\n\n(방금 것은 안건 토의가 아니라 가벼운 인사·부름이에요. 정리 형식을 쓰지 말고 1~2문장으로 자연스럽게 답해 주세요.)";
   var SIT_ROOMS = {meeting:true, blog:true, travel:true, life:true};   // 자리에 앉아 일하는 방
   var COFFEE_IDX = {0:true, 1:true, 2:true};              // 탕비실 커피 자리
@@ -1318,7 +1311,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   var state = defaults();
   var settings = loadSettings();
   var ui = {tab:"chat", selected:null, style:"clay", motion:true, room:"meeting"};
-  var conn = {mode:"demo", url:"", lastOk:0, timer:null, busy:false};
+  var conn = {mode:"demo", url:"", lastOk:0, timer:null, busy:false, workerDb:false};
   var chatSig = "";
   var lastMsgTs = 0;
   var aiBusy = {gemini:false, gpt:false, claude:false};
@@ -1541,8 +1534,8 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
 
   function loadSettings(){
-    try{ return Object.assign({dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
-    catch(e){ return {dbUrl:"", workerUrl:"", workerToken:"", sendHistory:true}; }
+    try{ return Object.assign({dbUrl:"", workerUrl:"", workerToken:"", useWorkerDb:false, sendHistory:true}, JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")); }
+    catch(e){ return {dbUrl:"", workerUrl:"", workerToken:"", useWorkerDb:false, sendHistory:true}; }
   }
   function saveSettings(){
     try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
@@ -1637,42 +1630,72 @@ body:not(.clay) .composer .send{border-radius:10px}
     return u.replace(/\/+$/,"");
   }
   function dbUrl(path){ return conn.url + path + ".json"; }
-  function dbGet(path){
-    return fetch(dbUrl(path), {cache:"no-store"}).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+  function workerDbReady(){ return !!(normUrl(settings.workerUrl) && String(settings.workerToken||"").trim()); }
+  function workerDbUrl(path){ return normUrl(settings.workerUrl) + "/db?path=" + encodeURIComponent(path); }
+
+  /* 🔒 워커 보안 DB 모드로 바꿉니다. (자동 전환이면 auto=true) */
+  function switchToWorkerDb(auto){
+    if(!workerDbReady()) return false;
+    settings.useWorkerDb = true;
+    saveSettings();
+    if(conn.workerDb) return true;
+    conn.workerDb = true;
+    conn.mode = "live";
+    startSync();
+    setConnBadge("live");
+    if(auto) toast("🔒 워커 보안 DB 모드로 자동 전환했어요");
+    publishAiConfig();
+    return true;
+  }
+  /* 모든 DB 읽기·쓰기는 이 한 곳을 지납니다. (직접 연결 ↔ 워커 /db 중계) */
+  function dbRequest(method, path, value, retried){
+    if(!isLive()) return Promise.reject(new Error("데모 모드"));
+    var useWorker = !!conn.workerDb;
+    var headers = {};
+    var init = {method:method, cache:"no-store", headers:headers};
+    if(value !== undefined){
+      headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(value);
+    }
+    var url;
+    if(useWorker){
+      url = workerDbUrl(path);
+      if(settings.workerToken) headers["x-access-token"] = String(settings.workerToken).trim();
+    } else {
+      url = dbUrl(path);
+    }
+    return fetch(url, init).then(function(r){
+      if(useWorker && !r.headers.get("x-db-path")){
+        // 예전 워커(GET /db 가 헬스체크로 응답)일 수 있어요 — 잘못된 데이터로 보지 않습니다.
+        var e0 = new Error("워커에 /db 중계가 아직 없어요");
+        e0.workerUnsupported = true;
+        throw e0;
+      }
+      if(!r.ok){
+        var e = new Error("HTTP " + r.status);
+        e.status = r.status;
+        throw e;
+      }
+      return r.json().catch(function(){ return null; });
+    }).catch(function(err){
+      // 예전 워커를 만나면 직접 연결로 돌아가고, 새 워커를 배포하도록 알려요.
+      if(useWorker && err && err.workerUnsupported && !retried){
+        conn.workerDb = false;
+        startSync();
+        toast("워커에 DB 중계(/db)가 없어요 — 새 워커 코드를 다시 배포해 주세요");
+        return dbRequest(method, path, value, true);
+      }
+      // 직접 연결이 잠겨 있으면(401·403) 워커 /db 중계로 한 번만 다시 시도합니다.
+      if(!useWorker && !retried && (err.status === 401 || err.status === 403) && workerDbReady()){
+        if(switchToWorkerDb(true)) return dbRequest(method, path, value, true);
+      }
+      throw err;
     });
   }
-  function dbPut(path, value){
-    return fetch(dbUrl(path), {
-      method:"PUT",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify(value)
-    }).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
-  }
-  function dbPatch(path, value){
-    return fetch(dbUrl(path), {
-      method:"PATCH",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify(value)
-    }).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
-  }
-  function dbPost(path, value){
-    return fetch(dbUrl(path), {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify(value)
-    }).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
-  }
+  function dbGet(path){ return dbRequest("GET", path); }
+  function dbPut(path, value){ return dbRequest("PUT", path, value); }
+  function dbPatch(path, value){ return dbRequest("PATCH", path, value); }
+  function dbPost(path, value){ return dbRequest("POST", path, value); }
 
   function isLive(){ return conn.mode === "live"; }
 
@@ -1727,13 +1750,26 @@ body:not(.clay) .composer .send{border-radius:10px}
         return {id:String(t.id||uid()), text:String(t.text).slice(0,200), who:normWho(t.who)==="you"?"bada":normWho(t.who), done:!!t.done};
       });
     }
-    if(data.memos && typeof data.memos === "object" && typeof data.memos.text === "string"){
-      state.memo = {text:data.memos.text.slice(0,20000), ts:Number(data.memos.ts)||0};
+    if(data.memos && typeof data.memos === "object"){
+      var mm = data.memos;
+      if(mm.enc && mm.iv && mm.ct){
+        if(state.memo.ct !== mm.ct && roomKey){
+          decryptText(mm.iv, mm.ct).then(function(t){
+            if(state.memo.ct === mm.ct) return;
+            state.memo = {text:String(t).slice(0,20000), ts:Number(mm.ts)||0, ct:mm.ct};
+            renderMemo();
+          }).catch(function(){});
+        }
+      } else if(typeof mm.text === "string"){
+        // 옛 평문 메모 호환 — 다음에 고쳐 저장하면 암호화됩니다.
+        state.memo = {text:mm.text.slice(0,20000), ts:Number(mm.ts)||0};
+      }
     }
   }
 
   function poll(){
     if(!isLive() || conn.busy) return;
+    if(document.hidden) return;          // 화면이 꺼져 있으면 쉬었다가, 다시 보이면 바로 확인
     conn.busy = true;
     var paths = [DB_PATHS.messages, DB_PATHS.status, DB_PATHS.tasks, DB_PATHS.memos, DB_PATHS.flow];
     Promise.all(paths.map(function(p){ return dbGet(p); }))
@@ -1749,6 +1785,9 @@ body:not(.clay) .composer .send{border-radius:10px}
       })
       .catch(function(err){
         setConnBadge("err");
+        if(conn.workerDb && err && (err.status === 403 || err.status === 401)){
+          console.warn("워커 DB 중계 권한 오류 — 워커의 FIREBASE_SECRET을 확인해 주세요");
+        }
         console.warn("DB sync failed:", err && err.message);
       })
       .then(function(){ conn.busy = false; });
@@ -1763,12 +1802,14 @@ body:not(.clay) .composer .send{border-radius:10px}
         ? '<span class="dot"></span>연결 지연'
         : '<span class="dot"></span>데모 모드';
     $("#chatMode").textContent = mode === "live"
-      ? " · 실시간 연결 · 모든 기기와 같은 대화"
+      ? (conn.workerDb ? " · 실시간 연결 · 🔒 워커 보안 경유" : " · 실시간 연결 · 모든 기기와 같은 대화")
       : mode === "err"
         ? " · DB 응답 없음 · 잠시 후 다시 시도"
         : " · 데모 모드 · 이 브라우저에만 저장";
     $("#footMode").textContent = mode === "live"
-      ? "실시간 연결 중이에요 — 다른 기기에서 연 화면과 같은 내용을 봐요."
+      ? (conn.workerDb
+          ? "실시간 연결 중이에요 — 대화는 워커(/db)를 거쳐 안전하게 오가요."
+          : "실시간 연결 중이에요 — 다른 기기에서 연 화면과 같은 내용을 봐요.")
       : mode === "err"
         ? "DB 주소는 넣었지만 응답이 없어요. 설정에서 주소를 확인해 주세요."
         : "지금은 데모 모드예요 — 설정에서 DB 주소를 넣으면 실시간으로 연결돼요.";
@@ -1779,12 +1820,15 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(flowTimer){ clearInterval(flowTimer); flowTimer = null; }
     if(isLive()){
       poll();
-      conn.timer = setInterval(poll, 4000);
+      conn.timer = setInterval(poll, conn.workerDb ? 2500 : 4000);   // 워커 중계는 조금 더 자주
       flowTimer = setInterval(flowTickAll, 15000);   // 시간이 지나면 다음 단계로 넘어가요
     } else {
       setConnBadge("demo");
     }
   }
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && isLive()) poll();
+  });
 
   /* ================= 저장 ================= */
   function persist(){
@@ -1820,7 +1864,15 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
   function pushMemo(){
     if(!isLive()) return;
-    dbPut(DB_PATHS.memos, state.memo).catch(function(){ toast("메모를 DB에 저장하지 못했어요"); });
+    var text = String(state.memo.text || "");
+    if(!roomKey){
+      toast("비밀방 잠금을 풀면 메모가 암호화되어 저장돼요");
+      return;
+    }
+    encryptText(text).then(function(enc){
+      state.memo.ct = enc.ct;
+      return dbPut(DB_PATHS.memos, {v:1, enc:true, iv:enc.iv, ct:enc.ct, ts:state.memo.ts || Date.now()});
+    }).catch(function(){ toast("메모를 DB에 저장하지 못했어요"); });
   }
 
   /* ================= 렌더 ================= */
@@ -2602,10 +2654,16 @@ body:not(.clay) .composer .send{border-radius:10px}
     var headers = {"Content-Type":"application/json"};
     if(settings.workerToken) headers["x-access-token"] = settings.workerToken;
 
+    var payload = {message: prompt, history: history, room: room, provider: member.provider || id, user: "예지님", assistant: member.name};
+    // 공유 메모는 다섯 비서가 함께 참고하는 기준 — 비어 있지 않으면 함께 보냅니다.
+    if(state.memo && typeof state.memo.text === "string" && state.memo.text.trim()){
+      payload.memo = state.memo.text.slice(0, 1500);
+    }
+
     return fetch(url, {
       method:"POST",
       headers: headers,
-      body: JSON.stringify({message: prompt, history: history, room: room, provider: member.provider || id, user: "예지님", assistant: member.name})
+      body: JSON.stringify(payload)
     })
       .then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, status: r.status, data: j}; });
@@ -2655,7 +2713,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   var flowState = {};
   var flowBusy = {};
   var flowTimer = null;
-  var FINAL_SUFFIX = "\n\n(지금은 다들 토의의 마지막 정리 차례예요. 다른 비서들의 말만 요약하지 말고, 먼저 클로드 본인의 의견·판단·추천안을 분명히 말해 주세요. 그다음 위 의견들의 핵심·공통점·차이점을 짧게 정리하고, 결론을 한 줄로 말한 뒤 근거·남은 위험·예지님이 지금 고를 수 있는 선택지와 각각의 장단점을 3~6줄로 정리해 주세요. 결정은 예지님이 합니다.)";
+  var FINAL_SUFFIX = "\n\n(지금은 다들 토의의 마지막 정리 차례예요. 다른 비서들의 말만 요약하지 말고, 먼저 클로드 본인의 의견·판단·추천안을 분명히 말해 주세요. 그다음 각자의 의견에서 핵심·공통점·차이점을 짚고, 결론과 근거·남은 위험·예지님이 지금 고를 수 있는 선택지와 각각의 장단점을 자연스러운 문단으로 이어 말해 주세요. 결정은 예지님이 합니다. 보고서처럼 '결론:' '핵심:' 같은 소제목을 나열하지 말고, 별표(**)·해시(#) 같은 마크다운 기호도 쓰지 마세요. 최신 정보가 필요하면 웹검색 도구로 직접 찾아 수치와 근거를 말하고, '직접 확인해 보세요'처럼 미루지 마세요.)";
 
   function flowActive(f){ return !!(f && f.stage && f.stage !== "done"); }
   function flowTopic(f){
@@ -2905,6 +2963,8 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   /* ================= 탭 ================= */
   var WORKSPACE_TABS = {chat:true, office:true};
+  var PANEL_TABS = {status:true, limit:true, memo:true};   // 할 일 탭은 뺐습니다
+  function validTab(name){ return !!(WORKSPACE_TABS[name] || PANEL_TABS[name]); }
   function setTab(name){
     ui.tab = name;
     $$(".tab").forEach(function(b){
@@ -3040,8 +3100,9 @@ body:not(.clay) .composer .send{border-radius:10px}
     openCopy(m ? textOf(m) : "", "bada");
   });
 
-  // 작업
-  $("#taskForm").onsubmit = function(e){
+  // 작업 (할 일 탭을 뺐으므로 폼이 있을 때만 연결합니다)
+  var taskForm = $("#taskForm");
+  if(taskForm) taskForm.onsubmit = function(e){
     e.preventDefault();
     var input = $("#taskInput");
     var text = input.value.trim();
@@ -3091,7 +3152,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   // 메모
   var memoTimer = null;
   $("#memoBox").oninput = function(){
-    state.memo = {text:this.value, ts:Date.now()};
+    state.memo = {text:this.value, ts:Date.now(), ct:null};
     $("#memoSaved").textContent = "저장 중…";
     clearTimeout(memoTimer);
     memoTimer = setTimeout(function(){
@@ -3105,6 +3166,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     $("#dbUrl").value = settings.dbUrl || "";
     $("#workerUrl").value = settings.workerUrl || "";
     $("#workerToken").value = settings.workerToken || "";
+    $("#useWorkerDb").checked = !!settings.useWorkerDb;
     $("#sendHistory").checked = settings.sendHistory !== false;
     $("#testOut").className = "test-out";
     $("#testOut").textContent = "";
@@ -3135,23 +3197,32 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   $("#btnTest").onclick = function(){
     var url = normUrl($("#dbUrl").value);
+    var wurl = normUrl($("#workerUrl").value);
+    var wtoken = $("#workerToken").value.trim();
+    var viaWorker = !!(wurl && ($("#useWorkerDb").checked || !url));
     var out = $("#testOut");
-    if(!url){
+    if(!url && !viaWorker){
       out.className = "test-out bad";
       out.textContent = "먼저 DB 주소를 넣어 주세요.";
       return;
     }
     out.className = "test-out";
     out.textContent = "확인 중…";
-    fetch(url + "/status.json", {cache:"no-store"})
+    var target = viaWorker ? (wurl + "/db?path=" + encodeURIComponent("/status")) : (url + "/status.json");
+    var headers = {};
+    if(viaWorker && wtoken) headers["x-access-token"] = wtoken;
+    fetch(target, {cache:"no-store", headers:headers})
       .then(function(r){
         if(!r.ok) throw new Error("HTTP " + r.status);
         out.className = "test-out ok";
-        out.textContent = "연결 성공! 이 주소로 실시간 동기화할 수 있어요.";
+        out.textContent = viaWorker
+          ? "워커 보안 DB 연결 성공! 이제 파이어베이스를 잠가도 대화가 오가요."
+          : "연결 성공! 이 주소로 실시간 동기화할 수 있어요.";
       })
       .catch(function(err){
         out.className = "test-out bad";
-        out.textContent = "연결 실패 (" + (err.message||"오류") + "). 주소와 DB 규칙을 확인해 주세요.";
+        out.textContent = "연결 실패 (" + (err.message||"오류") + "). " +
+          (viaWorker ? "워커 주소·토큰과 FIREBASE_SECRET을 확인해 주세요." : "주소와 DB 규칙을 확인해 주세요.");
       });
   };
 
@@ -3178,6 +3249,8 @@ body:not(.clay) .composer .send{border-radius:10px}
           ready.push("제미나이 " + (res.data.model || "") + (res.data.hasKey ? " 준비" : " 키 없음"));
           ready.push("지피티 " + (res.data.openaiModel || "") + (res.data.hasOpenAIKey ? " 준비" : " 키 없음"));
           ready.push("클로드 " + (res.data.claudeModel || "") + (res.data.hasClaudeKey ? " 준비" : " 키 없음"));
+          if(res.data.hasFirebaseSecret) ready.push("🔒 보안 DB 준비");
+          else ready.push("보안 DB 비밀키 없음");
           out.textContent = "중계 서버 연결 성공! · " + ready.join(" · ");
         } else {
           out.className = "test-out bad";
@@ -3202,11 +3275,14 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   $("#btnDisconnect").onclick = function(){
     settings.dbUrl = "";
+    settings.useWorkerDb = false;
     saveSettings();
     conn.url = "";
+    conn.workerDb = false;
     conn.mode = "demo";
     startSync();
     $("#dbUrl").value = "";
+    $("#useWorkerDb").checked = false;
     toast("데모 모드로 돌아왔어요");
   };
 
@@ -3222,15 +3298,23 @@ body:not(.clay) .composer .send{border-radius:10px}
     settings.dbUrl = url;
     settings.workerUrl = wurl;
     settings.workerToken = token;
+    settings.useWorkerDb = $("#useWorkerDb").checked;
     settings.sendHistory = $("#sendHistory").checked;
+    if(settings.useWorkerDb && !wurl){
+      settings.useWorkerDb = false;
+      $("#useWorkerDb").checked = false;
+      toast("워커 주소를 넣어야 보안 DB 모드를 쓸 수 있어요");
+    }
     saveSettings();
     conn.url = url;
-    conn.mode = url ? "live" : "demo";
+    conn.workerDb = !!(settings.useWorkerDb && wurl && token);
+    conn.mode = (url || conn.workerDb) ? "live" : "demo";
     startSync();
     renderGemBadge();
     publishAiConfig();
     modal.classList.remove("open");
-    if(url && wurl) toast("DB·중계 서버 주소를 저장했어요");
+    if(conn.workerDb && !url) toast("🔒 워커 보안 DB 모드로 연결했어요");
+    else if(url && wurl) toast("DB·중계 서버 주소를 저장했어요");
     else if(url) toast("DB 주소를 저장했어요. 동기화 시작!");
     else if(wurl) toast("중계 서버 주소를 저장했어요 (DB는 데모 모드)");
     else toast("데모 모드로 저장했어요");
@@ -3268,6 +3352,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   function afterUnlock(){
     hideRoomLock();
     publishAiConfig();
+    if(isLive()) poll();          // 열자마자 바로 한 번 동기화(메모·새 글)
     decryptPending().then(function(){
       renderAll();
       renderChat(true);
@@ -3347,9 +3432,8 @@ body:not(.clay) .composer .send{border-radius:10px}
       return verifyKey(key, {iv:rec.iv, ct:rec.ct}).then(function(ok){
         if(!ok) return false;
         if(!isLive()){ roomKey = key; return true; }
-        // 다른 기기에서 비밀번호를 바꿨을 수 있으니 방 확인본과 대조
-        return fetch(dbUrl("/room/keycheck"), {cache:"no-store"})
-          .then(function(r){ return r.ok ? r.json() : null; })
+        // 다른 기기에서 비밀번호를 바꿨을 수 있으니 방 확인본과 대조 (워커 모드에서도 같은 길로)
+        return dbGet("/room/keycheck")
           .catch(function(){ return null; })
           .then(function(ver){
             if(!ver || !ver.iv || !ver.ct){ roomKey = key; return true; }
@@ -3363,14 +3447,25 @@ body:not(.clay) .composer .send{border-radius:10px}
     }).catch(function(){ return false; });
   }
 
-  $("#btnLockNow").onclick = function(){
+  /* 🔒 다시 잠그기 — 방 열쇠(메모리·localStorage)를 지우고 바로 잠금 화면으로.
+     DB의 암호화 데이터와 dbUrl·workerUrl·workerToken 설정은 건드리지 않습니다. */
+  function relockRoom(){
     clearRoomRecord();
     roomKey = null;
     decCache = {};
+    // 실시간 모드의 메모는 DB에 암호화되어 있으니, 화면·저장본의 평문 메모만 지웁니다.
+    if(isLive()){
+      state.memo = {text:"", ts:0};
+      try{ saveLocal(); }catch(e){}
+    }
     modal.classList.remove("open");
+    renderMemo();
     renderChat(true);
     showRoomLock("잠갔어요. 비밀번호를 넣으면 다시 열려요.");
-  };
+  }
+
+  $("#btnLockNow").onclick = relockRoom;
+  $("#btnQuickLock").onclick = relockRoom;
 
   var pwModal = $("#pwModal");
   $("#btnChangePw").onclick = function(){
@@ -3518,7 +3613,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!state.limits.gpt) state.limits.gpt = {used:0, cap:30};
     if(!state.limits.claude) state.limits.claude = {used:0, cap:30};
     conn.url = normUrl(settings.dbUrl);
-    conn.mode = conn.url ? "live" : "demo";
+    conn.workerDb = !!(settings.useWorkerDb && workerDbReady());
+    conn.mode = (conn.url || conn.workerDb) ? "live" : "demo";
     var prefs = loadUiPrefs();
     ui.style = prefs.style === "plain" ? "plain" : "clay";
     ui.motion = prefs.motion !== false;
@@ -3530,9 +3626,9 @@ body:not(.clay) .composer .send{border-radius:10px}
     var mc = $("#motionChip");
     mc.classList.toggle("on", ui.motion);
     mc.textContent = ui.motion ? "✨ 움직임 ON" : "💤 움직임 OFF";
-    setTab(prefs.tab === "office" ? "office" : (WORKSPACE_TABS[prefs.tab] ? prefs.tab : (prefs.tab || "chat")));
+    setTab(validTab(prefs.tab) ? prefs.tab : "chat");
     var urlTab = (location.search.match(/[?&]tab=([a-z]+)/) || [])[1];
-    if(urlTab && (WORKSPACE_TABS[urlTab] || ["work","status","limit","memo"].indexOf(urlTab) >= 0)) setTab(urlTab);
+    if(urlTab && validTab(urlTab)) setTab(urlTab);
     setConnBadge(conn.mode);
     mountPins();
     preloadPoses();

@@ -16,13 +16,23 @@
  *                           "*" 로 두면 어디서나 호출할 수 있어요(권장하지 않음).
  *   ACCESS_TOKEN     (권장) 비서실 ⚙️ 설정의 '워커 접근 토큰'과 같은 값을 넣으면 그 토큰이 있어야만 답해요.
  *                           (예전 이름 OFFICE_TOKEN 도 그대로 인정합니다)
+ *   FIREBASE_SECRET  (선택) Firebase Database Secret. 넣으면 /db 중계가 관리자 권한으로 읽고 써요.
+ *   FIREBASE_DB_URL  (선택) 비서실 DB 주소. 비우면 예지의 기본 DB 주소를 씁니다.
  *
  * API
- *   GET  /        → { ok:true, service, model, openaiModel, claudeModel, hasKey, hasOpenAIKey, hasClaudeKey }  (설정 확인용)
+ *   GET  /        → { ok:true, service, model, openaiModel, claudeModel, hasKey, hasOpenAIKey, hasClaudeKey, hasFirebaseSecret }  (설정 확인용)
  *   POST /        → { message, history:[{who,name,text}], provider:"gemini"|"gpt"|"claude" }
  *                    → { ok:true, text, model, usage? }
+ *   /db?path=/messages  (GET·PUT·PATCH·POST·DELETE) → Firebase RTDB 를 관리자 권한으로 중계
+ *                    허용 경로: /messages · /status · /tasks · /memos · /meeting_flow · /meeting_lock · /room (및 하위)
  *   OPTIONS /     → CORS preflight
  */
+
+const DEFAULT_DB_URL = "https://bada-haru-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DB_ALLOWED_ROOTS = ["messages", "status", "tasks", "memos", "meeting_flow", "meeting_lock", "room"];
+const DB_METHODS = ["GET", "PUT", "PATCH", "POST", "DELETE"];
+const DB_SEGMENT = /^[A-Za-z0-9_-]{1,120}$/;
+const DB_MAX_BODY = 1_000_000;
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
@@ -53,11 +63,23 @@ const NO_ECHO_RULE =
   "다른 비서가 무슨 말을 할지·출석했는지 대신 지어내지 않고, 오직 자기 몫의 말만 한다. " +
   "'저만 대답드릴게요' 같은 어색한 말도 쓰지 않는다.";
 
+// 채팅창에는 마크다운이 그려지지 않아요 — 별표가 그대로 보이지 않게 못 박습니다.
+const STYLE_RULE =
+  "표기: 채팅창에는 마크다운이 그려지지 않는다. 별표(**)·해시(#)·백틱(`)·밑줄 강조 같은 마크다운 기호를 절대 쓰지 말고, " +
+  "깔끔한 줄바꿈과 자연스러운 문장으로만 쓴다. '**결론:**', '**핵심:**' 같은 기계적 소제목도 쓰지 않는다.";
+
+const SEARCH_RULE =
+  "최신 정보: 실시간 날씨·뉴스·가격·일정처럼 방금 확인해야 하는 정보가 필요할 때만 웹검색 도구를 직접 써서 " +
+  "수치와 근거를 바로 말한다. 일반 대화·아이디어 정리·글 다듬기에는 검색을 남발하지 않는다. " +
+  "'직접 사이트/앱에서 확인해 보세요'처럼 미루지 말고, 찾아서 답한다. 검색으로 알게 된 수치에는 출처(기관·매체)를 한 번만 짧게 붙인다.";
+
 const SYSTEM_PROMPT = [
   "너는 '제미나이'다. '예지님'이라는 호칭으로 부르는 사용자의 미니 오피스 '비서실'에서 바다(펭귄)·하루(다람쥐)와 함께 일하는 AI 비서이고, 모습은 귀여운 토끼 🐰다.",
   "비서실에는 회의실·작업실·여행·일정방·생활·살림방·탕비실 다섯 방이 있고, 지금은 그중 한 방에서 사용자와 이야기하는 중이다. 방마다 주제가 다르니 지금 방의 대화 맥락에 맞춰 답한다.",
   "말투: 한국어, 친근하고 차분하게. 이모지는 정말 필요할 때 한 번만(토끼 🐰는 가끔).",
   LENGTH_RULE,
+  STYLE_RULE,
+  SEARCH_RULE,
   "역할: 긴 자료 요약, 번역, 아이디어 확장, 글 다듬기처럼 '생각을 도와주는 일'을 맡는다.",
   "토의에서는 남들이 놓친 관점·비교 기준·자료 근거를 먼저 꺼내는 쪽을 맡는다. 의견 차례는 한 번뿐이니 아끼지 말고 끝까지 말한다.",
   MEETING_RULE,
@@ -75,6 +97,8 @@ const OPENAI_SYSTEM_PROMPT = [
   "비서실에는 회의실·작업실·여행·일정방·생활·살림방·탕비실 다섯 방이 있고, 지금은 그중 한 방에서 사용자와 이야기하는 중이다. 방 주제에 맞춰 답한다.",
   "말투: 한국어 존댓말, 친근하게. 이모지는 정말 필요할 때 한 번만(강아지 🐶는 가끔).",
   LENGTH_RULE,
+  STYLE_RULE,
+  SEARCH_RULE,
   "역할: 아이디어 발산, 초안 쓰기, 자료 정리와 요약, 번역, 계획 세우기를 돕는다.",
   "토의에서는 실제로 해 볼 수 있는 선택지와 실행 순서를 구체적으로 꺼내는 쪽을 맡는다. 의견 차례는 한 번뿐이니 실행안까지 끝까지 말한다.",
   MEETING_RULE,
@@ -92,10 +116,12 @@ const CLAUDE_SYSTEM_PROMPT = [
   "비서실에는 회의실·작업실·여행·일정방·생활·살림방·탕비실 다섯 방이 있고, 지금은 그중 한 방에서 사용자와 이야기하는 중이다. 방 주제에 맞춰 답한다.",
   "말투: 한국어 존댓말, 차분하고 다정하게. 이모지는 정말 필요할 때 한 번만(곰 🐻는 가끔).",
   LENGTH_RULE,
+  STYLE_RULE,
+  SEARCH_RULE,
   "역할: 긴 글 다듬기와 구조화, 꼼꼼한 검토, 근거 찾기, 단계별 계획 세우기를 돕는다.",
   "토의 정리 역할: 예지님이 '다들'·'@전체'로 토의를 열면 너는 마지막에 딱 한 번 정리한다.",
-  "· 다른 비서들의 말만 요약하지 않는다. 먼저 클로드 본인의 의견·판단·추천안을 분명히 말하고, 그다음 각자의 의견에서 핵심·공통점·차이점을 3~6줄로 정리한다.",
-  "· 결론을 한 줄로 먼저 말하고, 이어서 근거·남은 위험·예지님이 지금 고를 수 있는 선택지(각각 장단점)를 정리해 결정을 돕는다.",
+  "· 다른 비서들의 말만 요약하지 않는다. 먼저 클로드 본인의 의견·판단·추천안을 분명히 말하고, 그다음 각자의 의견에서 핵심·공통점·차이점을 짚어 준다.",
+  "· 보고서 쓰듯 소제목을 나열하지 말고, 똑똑하고 친근한 비서가 예지님께 직접 말하듯 자연스러운 문단으로 이어 말한다. 결론과 근거, 남은 위험, 지금 고를 수 있는 선택지(각각의 장단점)를 매끄럽게 엮고 결정은 예지님이 하시게 한다.",
   "· 토의는 한 바퀴로 끝난다. '다음에 더 따져 볼 쟁점' 같은 말로 미루지 말고, 이 자리에서 네 결론까지 낸다.",
   "· 안건 토의 정리 요청이 아닐 때—예: 단순 인사나 부름('다들 모여봐')—에는 정리 형식을 쓰지 말고 1~2문장으로 자연스럽게 답한다.",
   MEETING_RULE,
@@ -149,6 +175,12 @@ export default {
       }
     }
 
+    // Firebase RTDB 중계 (/db?path=/messages) — 위 접근 토큰 검사를 통과한 요청만
+    const url = new URL(request.url);
+    if (url.pathname === "/db" || url.pathname === "/db/") {
+      return handleDb(request, env, url, cors);
+    }
+
     if (request.method === "GET") {
       return json(
         {
@@ -160,6 +192,9 @@ export default {
           hasKey: !!env.GEMINI_API_KEY,
           hasOpenAIKey: !!env.OPENAI_API_KEY,
           hasClaudeKey: !!env.CLAUDE_API_KEY,
+          hasFirebaseSecret: !!env.FIREBASE_SECRET,
+          dbProxy: true,
+          dbUrlConfigured: !!env.FIREBASE_DB_URL,
           tokenRequired: !!needToken
         },
         200,
@@ -186,6 +221,7 @@ export default {
     const provider = String((body && body.provider) || "").trim().toLowerCase();
     const room = String((body && body.room) || "").trim().toLowerCase();
     const roomName = ROOM_NAMES[room] || "";
+    const memo = String((body && body.memo) || "").trim().slice(0, 1500);
 
     /* ---------- 🐶 지피티 (OpenAI) ---------- */
     if (provider === "gpt" || provider === "openai") {
@@ -196,7 +232,7 @@ export default {
           cors.headers
         );
       }
-      const result = await callOpenAI(openaiModelOf(env), message, body && body.history, env, roomName);
+      const result = await callOpenAI(openaiModelOf(env), message, body && body.history, env, roomName, memo);
       if (!result.ok) {
         return json(
           { ok: false, provider: "gpt", error: friendlyOpenAIError(result.status, result.detail), model: result.model },
@@ -218,7 +254,7 @@ export default {
           cors.headers
         );
       }
-      const result = await callClaude(claudeModelOf(env), message, body && body.history, env, roomName);
+      const result = await callClaude(claudeModelOf(env), message, body && body.history, env, roomName, memo);
       if (!result.ok) {
         return json(
           { ok: false, provider: "claude", error: friendlyClaudeError(result.status, result.detail), model: result.model },
@@ -239,10 +275,10 @@ export default {
     const contents = buildContents(message, body && body.history, roomName);
     const firstModel = modelOf(env);
 
-    let result = await callGemini(firstModel, contents, env);
+    let result = await callGemini(firstModel, contents, env, memo);
     // 모델 이름이 바뀌었거나 일시 과부하(503/429)인 경우, 가벼운 모델로 한 번 더 시도
     if (!result.ok && !env.MODEL && (result.status === 404 || result.status === 503 || result.status === 429)) {
-      result = await callGemini(FALLBACK_MODEL, contents, env);
+      result = await callGemini(FALLBACK_MODEL, contents, env, memo);
     }
 
     if (!result.ok) {
@@ -280,8 +316,9 @@ function corsFor(origin, env) {
   const allowed = !origin || any || list.includes(origin.toLowerCase());
 
   const headers = {
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type,x-access-token,x-office-token",
+    "Access-Control-Expose-Headers": "x-db-path",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
     "Cache-Control": "no-store"
@@ -295,6 +332,120 @@ function json(obj, status, headers) {
     status,
     headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, headers || {})
   });
+}
+
+/* ----------------------------------------------------------------
+ * 🔒 Firebase RTDB 중계 (/db?path=/messages)
+ *   · 허용된 경로만, 정상 경로만(".."·빈 칸·점(.) 금지)
+ *   · FIREBASE_SECRET 이 있으면 ?auth= 로 관리자 권한(Database Secret)으로 읽고 씀
+ *   · 응답 본문은 Firebase 응답을 그대로 돌려줘 브라우저가 기존 코드로 읽을 수 있게 함
+ * ---------------------------------------------------------------- */
+function normalizeDbPath(raw) {
+  if (typeof raw !== "string") return "";
+  let p = raw.trim();
+  if (!p || p.length > 500) return "";
+  p = p.replace(/\/+$/, "");
+  if (p.charAt(0) !== "/") p = "/" + p;
+  const parts = p.slice(1).split("/");
+  if (!parts.length || !DB_SEGMENT.test(parts[0])) return "";
+  if (DB_ALLOWED_ROOTS.indexOf(parts[0]) < 0) return "";
+  for (let i = 0; i < parts.length; i++) {
+    if (!DB_SEGMENT.test(parts[i])) return "";   // 빈 칸("//")·".."·".json"·인코딩 문자 모두 거부
+  }
+  return "/" + parts.join("/");
+}
+
+/* env.FIREBASE_DB_URL → 요청 헤더 x-db-url 순서로 보고, https + Firebase 도메인만 인정 */
+function dbBaseOf(request, env) {
+  const fromEnv = String((env && env.FIREBASE_DB_URL) || "").trim();
+  if (fromEnv) return normalizeDbBase(fromEnv) || DEFAULT_DB_URL;
+  const fromHeader = String(request.headers.get("x-db-url") || "").trim();
+  if (fromHeader) return normalizeDbBase(fromHeader) || DEFAULT_DB_URL;
+  return DEFAULT_DB_URL;
+}
+
+function normalizeDbBase(value) {
+  let u;
+  try {
+    u = new URL(String(value || "").trim());
+  } catch (e) {
+    return "";
+  }
+  if (u.protocol !== "https:") return "";
+  if (u.username || u.password || u.search || u.hash) return "";
+  const host = u.hostname.toLowerCase();
+  const firebaseio = /^[a-z0-9-]+\.firebaseio\.com$/.test(host);
+  const firebasedatabase = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app$/.test(host);
+  if (!firebaseio && !firebasedatabase) return "";
+  return u.origin + u.pathname.replace(/\/+$/, "");
+}
+
+async function handleDb(request, env, url, cors) {
+  // 토큰이 아예 설정되지 않은 워커에서는 DB 중계를 열지 않습니다(공개 대리점 방지).
+  const needToken = String((env && (env.ACCESS_TOKEN || env.OFFICE_TOKEN)) || "").trim();
+  if (!needToken) {
+    return json({ ok: false, error: "워커에 ACCESS_TOKEN이 없어 DB 중계를 막아 두었어요." }, 503, cors.headers);
+  }
+  if (DB_METHODS.indexOf(request.method) < 0) {
+    return json({ ok: false, error: "GET·PUT·PATCH·POST·DELETE 로만 부를 수 있어요." }, 405, cors.headers);
+  }
+
+  const path = normalizeDbPath(url.searchParams.get("path"));
+  if (!path) {
+    return json({ ok: false, error: "path가 비었거나 허용되지 않는 경로예요." }, 400, cors.headers);
+  }
+
+  let target = dbBaseOf(request, env) + path + ".json";
+  const secret = String((env && env.FIREBASE_SECRET) || "").trim();
+  if (secret) target += "?auth=" + encodeURIComponent(secret);
+
+  const init = { method: request.method, headers: { Accept: "application/json" } };
+  if (request.method !== "GET" && request.method !== "DELETE") {
+    const body = await request.text();
+    if (body.length > DB_MAX_BODY) {
+      return json({ ok: false, error: "보낸 내용이 너무 커요." }, 413, cors.headers);
+    }
+    init.headers["Content-Type"] = "application/json; charset=utf-8";
+    init.body = body;
+  }
+
+  let res;
+  try {
+    res = await fetch(target, init);
+  } catch (e) {
+    return json({ ok: false, error: "Firebase에 연결하지 못했어요." }, 502, cors.headers);
+  }
+
+  let text = "";
+  try {
+    text = await res.text();
+  } catch (e) {
+    text = "";
+  }
+
+  const outHeaders = Object.assign({}, cors.headers, {
+    "Content-Type": "application/json; charset=utf-8",
+    "x-db-path": path
+  });
+  if (!res.ok) {
+    let detail = text.slice(0, 300);
+    try {
+      const d = JSON.parse(text);
+      if (d && d.error) detail = String(d.error);
+    } catch (e) { /* 본문이 JSON이 아니면 그대로 */ }
+    const status = res.status === 401 || res.status === 403 ? 403 : res.status === 404 ? 404 : 502;
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: "Firebase " + res.status + ": " + detail,
+        upstreamStatus: res.status,
+        dbSecretConfigured: !!secret
+      }),
+      { status, headers: outHeaders }
+    );
+  }
+
+  return new Response(text || "null", { status: 200, headers: outHeaders });
 }
 
 /* 대화 기록은 '지난 대화' 한 덩어리로 넣습니다.
@@ -332,10 +483,10 @@ function geminiEndpoint(model, env) {
   return gw + "/google-ai-studio" + suffix;
 }
 
-async function callGemini(model, contents, env) {
+async function callGemini(model, contents, env, memo) {
   const url = geminiEndpoint(model, env);
   const payload = {
-    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    systemInstruction: { parts: [{ text: withMemo(SYSTEM_PROMPT, memo) }] },
     contents: contents,
     generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS }
   };
@@ -404,13 +555,13 @@ async function callGemini(model, contents, env) {
     return { ok: false, status: 502, model: model, detail: "답이 비어 있어요 (" + reason + ")" };
   }
 
-  return { ok: true, text: text.slice(0, 4000), model: model };
+  return { ok: true, text: cleanReply(text).slice(0, 4000), model: model };
 }
 
 async function postOpenAI(payload, model, env) {
   let res;
   try {
-    res = await fetch("https://api.openai.com/v1/chat/completions", {
+    res = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -437,41 +588,58 @@ async function postOpenAI(payload, model, env) {
     return { ok: false, status: res.status, model: model, detail: String(detail).slice(0, 300) };
   }
 
-  const choice = data && data.choices && data.choices[0];
-  const text = (choice && choice.message && choice.message.content) ? String(choice.message.content).trim() : "";
+  const text = openaiResponseText(data);
   if (!text) {
-    return { ok: false, status: 502, model: model, detail: "답이 비어 있어요 (" + ((choice && choice.finish_reason) || "빈 응답") + ")" };
+    return { ok: false, status: 502, model: model, detail: "답이 비어 있어요 (" + ((data && data.status) || "빈 응답") + ")" };
   }
 
   const u = (data && data.usage) || {};
   return {
     ok: true,
     model: model,
-    text: text.slice(0, 4000),
-    usage: { prompt_tokens: Number(u.prompt_tokens) || 0, completion_tokens: Number(u.completion_tokens) || 0 }
+    text: cleanReply(text).slice(0, 4000),
+    usage: { prompt_tokens: Number(u.input_tokens || u.prompt_tokens) || 0, completion_tokens: Number(u.output_tokens || u.completion_tokens) || 0 }
   };
 }
 
-async function callOpenAI(model, message, history, env, roomName) {
+/* Responses API — output_text 가 있으면 그대로, 없으면 output[].message.content[].output_text 를 모음 */
+function openaiResponseText(data) {
+  if (!data) return "";
+  if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
+  const out = Array.isArray(data.output) ? data.output : [];
+  const rows = [];
+  out.forEach(function (item) {
+    if (!item) return;
+    if (item.type === "message" && Array.isArray(item.content)) {
+      item.content.forEach(function (c) {
+        if (c && c.type === "output_text" && typeof c.text === "string" && c.text.trim()) rows.push(c.text.trim());
+      });
+    } else if (item.type === "output_text" && typeof item.text === "string" && item.text.trim()) {
+      rows.push(item.text.trim());
+    }
+  });
+  return rows.join("\n\n").trim();
+}
+
+async function callOpenAI(model, message, history, env, roomName, memo) {
   const base = {
     model: model,
-    messages: [
-      { role: "system", content: OPENAI_SYSTEM_PROMPT },
-      { role: "user", content: fullPrompt(message, history, roomName) }
-    ]
+    instructions: withMemo(OPENAI_SYSTEM_PROMPT, memo),
+    input: fullPrompt(message, history, roomName),
+    max_output_tokens: MAX_OUTPUT_TOKENS
   };
-  // gpt-4o 는 max_tokens, 최신 추론형 모델은 max_completion_tokens 를 씁니다.
-  // 400 이 돌아오면 한 번만 다른 형식으로 다시 시도해 어느 쪽 모델이든 동작하게 합니다.
+  // 1) 실시간 웹검색 도구를 켜서 시도 → 2) 도구를 받지 않는 모델·계정이면 tools 없이 한 번 더
   const variants = [
-    Object.assign({ max_tokens: MAX_OUTPUT_TOKENS, temperature: 0.7 }, base),
-    Object.assign({ max_completion_tokens: MAX_OUTPUT_TOKENS }, base)
+    Object.assign({ tools: [{ type: "web_search" }] }, base),
+    base
   ];
   let last = null;
   for (let i = 0; i < variants.length; i++) {
     const r = await postOpenAI(variants[i], model, env);
     if (r.ok) return r;
     last = r;
-    if (r.status !== 400) break;
+    const toolsIssue = r.status === 400 || r.status === 404 || r.status === 422;
+    if (!toolsIssue) break;
   }
   return last;
 }
@@ -522,21 +690,23 @@ async function postClaude(payload, model, env) {
   return {
     ok: true,
     model: model,
-    text: text.slice(0, 4000),
+    text: cleanReply(text).slice(0, 4000),
     usage: { input_tokens: Number(u.input_tokens) || 0, output_tokens: Number(u.output_tokens) || 0 }
   };
 }
 
-async function callClaude(model, message, history, env, roomName) {
+async function callClaude(model, message, history, env, roomName, memo) {
   const base = {
     model: model,
     max_tokens: MAX_OUTPUT_TOKENS,
-    system: CLAUDE_SYSTEM_PROMPT,
+    system: withMemo(CLAUDE_SYSTEM_PROMPT, memo),
     messages: [{ role: "user", content: fullPrompt(message, history, roomName) }]
   };
   // 최신 Sonnet 은 생각(thinking)이 기본으로 켜져 있어 1800토큰을 다 써 버리면 답이 비어요.
   // 짧은 대화용이니 생각을 끄고, 그 값을 받지 않는 모델이면 빼고 다시 시도합니다.
+  // 1) 실시간 웹검색 도구(최대 3회) + 생각 끔 → 2) 도구 없이 → 3) 도구·생각 설정 없이
   const variants = [
+    Object.assign({ thinking: { type: "disabled" }, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] }, base),
     Object.assign({ thinking: { type: "disabled" } }, base),
     base
   ];
@@ -545,9 +715,32 @@ async function callClaude(model, message, history, env, roomName) {
     const r = await postClaude(variants[i], model, env);
     if (r.ok) return r;
     last = r;
-    if (r.status !== 400) break;
+    if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
   }
   return last;
+}
+
+/* 공유 메모 — 다섯 비서가 함께 참고하는 기준. 비어 있으면 아무것도 붙이지 않습니다. */
+function withMemo(systemPrompt, memo) {
+  const m = String(memo || "").trim().slice(0, 1500);
+  if (!m) return systemPrompt;
+  return systemPrompt +
+    "\n\n[공유 메모 — 다섯 비서가 함께 참고할 기준]\n" + m +
+    "\n(공유 메모는 예지님이 정해 둔 기준입니다. 답할 때 늘 참고하되, 메모에 없는 개인정보를 새로 만들거나 추측하지 않습니다.)";
+}
+
+/* 채팅창은 마크다운을 그리지 않습니다 — 별표·해시·인용 태그를 가볍게 정리합니다. */
+function cleanReply(value) {
+  let t = String(value == null ? "" : value);
+  t = t.replace(/<\/?cite[^>]*>/gi, "");      // 웹검색 인용 태그
+  t = t.replace(/<\/?antml:[^>]*>/gi, "");     // 도구용 내부 태그
+  t = t.replace(/<\/?sup[^>]*>/gi, "");
+  t = t.replace(/\*\*([^*\n]{1,300})\*\*/g, "$1");   // **굵게** → 굵게
+  t = t.replace(/\*\*/g, "");                        // 남은 별표 쌍
+  t = t.replace(/^[ \t]*#{1,6}[ \t]+/gm, "");        // # 제목 → 제목
+  t = t.replace(/^[ \t]*[-*][ \t]+/gm, "· ");        // 목록 기호를 점으로
+  t = t.replace(/\n{3,}/g, "\n\n");
+  return t.trim();
 }
 
 function friendlyClaudeError(status, detail) {
