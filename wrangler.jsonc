@@ -1,0 +1,9 @@
+{
+  "name": "lucky-dream-85e6",
+  "main": "worker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "placement": {
+    "region": "gcp:us-central1"
+  }
+}
