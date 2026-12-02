@@ -649,6 +649,8 @@ body:not(.clay) .composer .send{border-radius:10px}
 }
 @media (min-width:1024px){
   .app{max-width:1340px}
+  .tabs{grid-template-columns:repeat(5,1fr)}
+  .tab[data-tab="office"]{display:none}
   .workspace{grid-template-columns:minmax(380px,42%) minmax(0,1fr);gap:16px}
   .workspace .pane{display:block}
   .chat-card{height:clamp(430px, calc(100dvh - 235px), 820px)}
