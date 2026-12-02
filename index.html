@@ -11,7 +11,7 @@
 <meta property="og:description" content="예지님과 AI 비서 바다·하루·제미나이(토끼)가 다섯 방에서 함께 일하는 클레이 미니 오피스">
 <meta property="og:image" content="assets/office-map.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%AF%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --cream:#FFF6EC;
@@ -70,11 +70,12 @@ img{max-width:100%;display:block}
 }
 body.clay .topbar{background:linear-gradient(180deg,#FFFDFA 0%,#FFF3E4 100%)}
 .logo{
-  width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+  width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;
   display:grid;place-items:center;font-size:23px;
   background:radial-gradient(circle at 32% 28%,#FFE7C6,#F3CBA0 70%,#E8B581);
   box-shadow:inset 0 -2px 5px rgba(150,90,40,.18), inset 0 2px 4px rgba(255,255,255,.9), 0 3px 8px rgba(170,120,70,.2);
 }
+.logo img{width:100%;height:100%;object-fit:contain;transform:scale(1.22)}
 .brand{flex:1;min-width:0}
 .brand h1{font-size:19px;letter-spacing:-.4px;font-weight:800;color:#3E2A1D}
 .brand p{font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -692,7 +693,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
 <div class="app">
   <header class="topbar">
-    <div class="logo">🐧</div>
+    <div class="logo"><img src="assets/boss.png" alt="예지님"></div>
     <div class="brand">
       <h1>예지의 비서실</h1>
       <p id="brandSub">🐧 바다 · 🐿️ 하루 · 🐰 제미나이 · 🐶 지피티 · 🐻 클로드 — 다섯 비서와 함께하는 다섯 방 미니 오피스</p>
@@ -728,7 +729,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
         <div class="map-card">
           <div class="map-wrap" id="mapWrap">
-            <img class="map-img" src="assets/office-map.jpg?v=20261203a" srcset="assets/office-map-small.jpg?v=20261203a 900w, assets/office-map.jpg?v=20261203a 1402w" sizes="(max-width: 720px) 92vw, 560px" alt="비서실 오피스 맵 (회의실·부업방·여행·일정방·생활·살림방·탕비실)" fetchpriority="high">
+            <img class="map-img" src="assets/office-map.jpg?v=20261203b" srcset="assets/office-map-small.jpg?v=20261203b 900w, assets/office-map.jpg?v=20261203b 1401w" sizes="(max-width: 720px) 92vw, 560px" alt="비서실 오피스 맵 (회의실·부업방·여행·일정방·생활·살림방·탕비실)" fetchpriority="high">
 
             <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
               <span class="actor-inner">
@@ -823,8 +824,8 @@ body:not(.clay) .composer .send{border-radius:10px}
           <div class="chat-log" id="chatLog" aria-live="polite"></div>
 
           <div class="mentions" id="mentionBar">
-            <button data-insert="@바다 ">@바다</button>
-            <button data-insert="@하루 ">@하루</button>
+            <button data-insert="@바다 ">🐧 @바다</button>
+            <button data-insert="@하루 ">🐿️ @하루</button>
             <button class="gem" data-insert="@제미나이 ">🐰 @제미나이</button>
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
@@ -1211,16 +1212,16 @@ body:not(.clay) .composer .send{border-radius:10px}
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
     // 좌표는 assets/office-map.jpg(1402×1122)의 실제 가구 위치 기준 (%)
-    meeting:{name:"회의실",      emoji:"🗓️", pin:{x:44,y:9.5},  desc:"전체 안건 · 동시 회의",
-      spots:[{x:21.2,y:24.2},{x:30.8,y:23.5},{x:40.5,y:25.5},{x:19.5,y:33.0},{x:42.6,y:33.8},{x:29.6,y:36.0}]},
-    blog:   {name:"부업방",      emoji:"💻", pin:{x:87,y:12.5}, desc:"부업 아이디어 · 블로그 · 콘텐츠",
-      spots:[{x:70.2,y:25.6},{x:60.5,y:32.5},{x:83.5,y:34.0},{x:74.5,y:34.5}]},
-    travel: {name:"여행·일정방", emoji:"🧳", pin:{x:26,y:41.5},desc:"여행 계획 · 가족 일정",
-      spots:[{x:16.8,y:63.6},{x:35.6,y:62.2},{x:11.0,y:68.8},{x:26.0,y:68.0}]},
-    life:   {name:"생활·살림방", emoji:"🧺", pin:{x:60,y:41.5}, desc:"육아 · 식단 · 살림 · 소비",
-      spots:[{x:64.0,y:63.4},{x:76.8,y:63.9},{x:89.0,y:64.6},{x:86.0,y:70.5}]},
-    lounge: {name:"탕비실",      emoji:"☕", pin:{x:46,y:62.6}, desc:"커피 · 수다 · 휴식",
-      spots:[{x:38.5,y:84.0},{x:57.5,y:84.5},{x:65.0,y:86.5},{x:34.5,y:89.0}]}
+    meeting:{name:"회의실",      emoji:"🗓️", pin:{x:16.5,y:7.5},  desc:"전체 안건 · 동시 회의",
+      spots:[{x:20.2,y:25.3},{x:41.0,y:23.5},{x:24.6,y:21.8},{x:30.6,y:18.6},{x:39.6,y:32.0},{x:28.7,y:32.2}]},
+    blog:   {name:"부업방",      emoji:"💻", pin:{x:90,y:7.5}, desc:"부업 아이디어 · 블로그 · 콘텐츠",
+      spots:[{x:68.4,y:22.5},{x:60.5,y:32.0},{x:76.0,y:32.0},{x:81.0,y:30.0}]},
+    travel: {name:"여행·일정방", emoji:"🧳", pin:{x:24,y:38.5},desc:"여행 계획 · 가족 일정",
+      spots:[{x:16.5,y:58.5},{x:33.5,y:57.0},{x:13.0,y:64.0},{x:24.0,y:64.0}]},
+    life:   {name:"생활·살림방", emoji:"🧺", pin:{x:65,y:36.6}, desc:"육아 · 식단 · 살림 · 소비",
+      spots:[{x:62.0,y:58.5},{x:71.7,y:59.0},{x:89.0,y:59.5},{x:85.0,y:68.0}]},
+    lounge: {name:"탕비실",      emoji:"☕", pin:{x:48,y:92}, desc:"커피 · 수다 · 휴식",
+      spots:[{x:37.0,y:79.0},{x:51.0,y:79.0},{x:59.5,y:82.0},{x:32.0,y:86.0}]}
   };
   var ROOM_ORDER = ["meeting", "blog", "travel", "life", "lounge"];
   // 예전 방 이름(저장본 · 예약 작업)도 같은 방으로 이어 줘요
@@ -1771,8 +1772,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!bar) return;
     var ais = activeAIs();
     var lead = ais[0] ? ais[0].name : "제미나이";
-    var html = '<button data-insert="@바다 ">@바다</button>'
-      + '<button data-insert="@하루 ">@하루</button>';
+    var html = '<button data-insert="@바다 ">🐧 @바다</button>'
+      + '<button data-insert="@하루 ">🐿️ @하루</button>';
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
@@ -1938,13 +1939,13 @@ body:not(.clay) .composer .send{border-radius:10px}
 
   /* ================= 라운지 산책 (서버 없이 화면에서만 하는 연출) ================= */
   var LOUNGE_POINTS = [
-    {x:38.5, y:84.0, opts:[{e:"☕", t:"소파 앞에서 커피"}]},
-    {x:57.5, y:84.5, opts:[{e:"🛋️", t:"쉬는 중"}]},
-    {x:65.0, y:86.5, opts:[{e:"☕", t:"커피 내리는 중"}, {e:"🍪", t:"간식 고르는 중"}]},
-    {x:34.5, y:89.0, opts:[{e:"🪴", t:"기지개 켜는 중"}]}
+    {x:37.0, y:79.0, opts:[{e:"☕", t:"소파 앞에서 커피"}]},
+    {x:51.0, y:79.0, opts:[{e:"🛋️", t:"쉬는 중"}]},
+    {x:59.5, y:82.0, opts:[{e:"☕", t:"커피 내리는 중"}, {e:"🍪", t:"간식 고르는 중"}]},
+    {x:32.0, y:86.0, opts:[{e:"🪴", t:"기지개 켜는 중"}]}
   ];
   var PANTRY_IDX = 2;
-  var LOUNGE_LANE = {x:50, y:90.5};
+  var LOUNGE_LANE = {x:47, y:91};
   var ROAM_GAP_MIN = 18000, ROAM_GAP_MAX = 28000;
   var ROAM_LEG_MS = 2300;
   var roam = {};
