@@ -1810,17 +1810,21 @@ body:not(.clay) .composer .send{border-radius:10px}
       .catch(function(){ pushPerson(who); });
   }
   /* 예지님(🐯)은 지금 보고 있는 방·글을 보낸 방으로 함께 옮겨요.
-     방(room) 칸만 콕 집어 고치고, 상태(state)·메모(note)는 그대로 둬요. */
+     방(room) 칸만 콕 집어 고치고, 상태(state)와 사용자가 직접 두는 메모(note)는 그대로 둬요.
+     다만 메모가 '다른 방'을 가리키는 식사된 문구(회의 중·쉬는 중 같은)면 이 방 기준으로만 맞춰요. */
+  var ROOM_NOTE_WORDS = ["회의 중", "작업실에서 작업 중", "일정 정리 중", "살림 정리 중", "쉬는 중"];
   function bossGoTo(room){
     room = roomIdOf(room);
     var b = state.status.boss;
     if(!b || b.room === room) return false;
     b.room = room;
     b.updatedAt = Date.now();
+    var roomNote = noteFor("boss", room);
+    if(b.note && ROOM_NOTE_WORDS.indexOf(b.note) >= 0 && b.note !== roomNote) b.note = roomNote;
     if(!isLive()){
       saveLocal();
     } else {
-      dbPatch(DB_PATHS.status + "/boss", {room: room, updatedAt: b.updatedAt})
+      dbPatch(DB_PATHS.status + "/boss", {room: room, note: b.note, updatedAt: b.updatedAt})
         .catch(function(){ pushPerson("boss"); });
     }
     renderMap(); syncRoam(); renderRooms(); renderStatusCards(); renderChips();
