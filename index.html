@@ -1752,6 +1752,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     }
     if(data.memos && typeof data.memos === "object"){
       var mm = data.memos;
+      // 지금 메모를 쓰는 중이면 화면을 건드리지 않아요(입력 중 덮어쓰기 방지).
+      if(document.activeElement === $("#memoBox")) return;
       if(mm.enc && mm.iv && mm.ct){
         if(state.memo.ct !== mm.ct && roomKey){
           decryptText(mm.iv, mm.ct).then(function(t){
