@@ -39,6 +39,25 @@ const SYSTEM_PROMPT = [
   "지금은 비서실 채팅방에서 사용자와 대화하는 중이다. 짧게, 바로 쓸 수 있는 답을 준다."
 ].join("\n");
 
+export class UsExit {
+  constructor(state, env) {
+    this.env = env;
+  }
+
+  async fetch(request) {
+    const model = request.headers.get("x-gemini-model") || DEFAULT_MODEL;
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+    return fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": this.env.GEMINI_API_KEY
+      },
+      body: await request.text()
+    });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -194,11 +213,26 @@ async function callGemini(model, contents, env) {
 
   let res;
   try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify(payload)
-    });
+    if (env && env.US_EXIT) {
+      const stub = env.US_EXIT.get(
+        env.US_EXIT.idFromName("us-wnam-1"),
+        { locationHint: "wnam" }
+      );
+      res = await stub.fetch("https://us-exit/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-gemini-model": model
+        },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(url, {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(payload)
+      });
+    }
   } catch (e) {
     return { ok: false, status: 0, model: model, detail: "네트워크 오류: " + (e && e.message ? e.message : e) };
   }

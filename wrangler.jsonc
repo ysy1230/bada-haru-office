@@ -3,7 +3,18 @@
   "main": "worker/worker.js",
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
-  "placement": {
-    "region": "gcp:us-central1"
-  }
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "US_EXIT",
+        "class_name": "UsExit"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UsExit"]
+    }
+  ]
 }
