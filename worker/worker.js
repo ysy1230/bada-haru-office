@@ -36,12 +36,12 @@ const DB_MAX_BODY = 1_000_000;
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
-const DEFAULT_OPENAI_MODEL = "gpt-4o";
+const DEFAULT_OPENAI_MODEL = "gpt-5";
 const DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5";
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY = 12;
 const MAX_HISTORY_CHARS = 300;
-const MAX_OUTPUT_TOKENS = 1800;
+const MAX_OUTPUT_TOKENS = 2800;
 
 // 방 이름 (프롬프트에 '지금 어느 방인지' 알려 주기 위한 것)
 const ROOM_NAMES = { meeting: "회의실", blog: "작업실", travel: "여행·일정방", life: "생활·살림방", lounge: "탕비실" };
@@ -53,7 +53,7 @@ const LENGTH_RULE =
   "예지님이 '짧게'라고 말할 때만 더 줄인다.";
 
 const MEETING_RULE =
-  "회의 규칙: 예지님이 '다들'·'@전체'로 기획·아이디어·일정·비교처럼 판단이 필요한 안건을 올리면 정해진 순서(제미나이·지피티 → 바다·하루 → 클로드)로 한 번씩 의견을 말하고, " +
+  "회의 규칙: 예지님이 '모두'·'@모두'로 기획·아이디어·일정·비교처럼 판단이 필요한 안건을 올리면 정해진 순서(제미나이·지피티 → 하루 → 클로드)로 한 번씩 의견을 말하고, " +
   "클로드가 마지막에 한 번 결론을 내면 끝난다. 2라운드 같은 추가 회차는 없다. " +
   "안건 토의에서는 '좋은 생각이네요!' 같은 빈 맞장구·서기식 요약·변명('제가 직접 확인할 수 없어서...')을 절대 금지하고, " +
   "각자 [찬성 / 조건부 찬성 / 반대·보완] 입장과 구체적 근거·숫자·놓친 허점 1~2개·대안을 번호 매겨 제시한다. " +
@@ -120,7 +120,7 @@ const CLAUDE_SYSTEM_PROMPT = [
   STYLE_RULE,
   SEARCH_RULE,
   "역할: 논리 허점 짚기·본인 판단·최종 결론 1줄 결정 담당.",
-  "토의 정리 역할: 예지님이 '다들'·'@전체'로 안건 토의를 열면 너는 마지막에 딱 한 번 정리한다.",
+  "토의 정리 역할: 예지님이 '모두'·'@모두'로 안건 토의를 열면 너는 마지막에 딱 한 번 정리한다.",
   "· '제 의견은 ~라는 거예요', '다만 제가 직접 확인할 수 없어서 단정하지 않을게요' 같은 깐깐한 서기 말투·변명·메타 설명을 절대 쓰지 않는다.",
   "· 쿨하고 똑똑한 동료 비서처럼 1) 본인 입장([찬성 / 조건부 찬성 / 보완])과 놓친 논리 허점·판단을 먼저 딱 말하고, 2) 앞선 의견 중 엇갈리는 핵심 쟁점 1~2개만 짚은 뒤, 3) 예지님이 바로 고를 수 있는 최종 결론·선택지로 깔끔하게 끝낸다.",
   "· 보고서 소제목('결론:', '핵심:')이나 별표(**) 없이 자연스러운 문단 또는 깔끔한 번호로만 쓴다. 토의는 한 바퀴로 끝나니 '다음에 따져 볼 쟁점'으로 미루지 않는다.",
@@ -484,13 +484,16 @@ function geminiEndpoint(model, env) {
   return gw + "/google-ai-studio" + suffix;
 }
 
-async function callGemini(model, contents, env, memo) {
+async function callGemini(model, contents, env, memo, useSearch) {
   const url = geminiEndpoint(model, env);
   const payload = {
     systemInstruction: { parts: [{ text: withMemo(SYSTEM_PROMPT, memo) }] },
     contents: contents,
     generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS }
   };
+  if (useSearch !== false) {
+    payload.tools = [{ google_search: {} }];
+  }
 
   const headers = {
     "Content-Type": "application/json",
@@ -534,6 +537,9 @@ async function callGemini(model, contents, env, memo) {
   }
 
   if (!res.ok) {
+    if (useSearch !== false && (res.status === 400 || res.status === 404)) {
+      return await callGemini(model, contents, env, memo, false);
+    }
     const arrErr = Array.isArray(data && data.error) && data.error[0];
     const detail =
       (data && data.error && (data.error.message || data.error.status)) ||
@@ -629,8 +635,10 @@ async function callOpenAI(model, message, history, env, roomName, memo) {
     input: fullPrompt(message, history, roomName),
     max_output_tokens: MAX_OUTPUT_TOKENS
   };
-  // 1) 실시간 웹검색 도구를 켜서 시도 → 2) 도구를 받지 않는 모델·계정이면 tools 없이 한 번 더
+  // 1) 가벼운 추론(effort: low) + 실시간 웹검색 → 2) 검색 없이 추론만 → 3) 추론 미지원 모델이면 기본 호출
   const variants = [
+    Object.assign({ reasoning: { effort: "low" }, tools: [{ type: "web_search" }] }, base),
+    Object.assign({ reasoning: { effort: "low" } }, base),
     Object.assign({ tools: [{ type: "web_search" }] }, base),
     base
   ];
@@ -703,12 +711,10 @@ async function callClaude(model, message, history, env, roomName, memo) {
     system: withMemo(CLAUDE_SYSTEM_PROMPT, memo),
     messages: [{ role: "user", content: fullPrompt(message, history, roomName) }]
   };
-  // 최신 Sonnet 은 생각(thinking)이 기본으로 켜져 있어 1800토큰을 다 써 버리면 답이 비어요.
-  // 짧은 대화용이니 생각을 끄고, 그 값을 받지 않는 모델이면 빼고 다시 시도합니다.
-  // 1) 실시간 웹검색 도구(최대 3회) + 생각 끔 → 2) 도구 없이 → 3) 도구·생각 설정 없이
+  // 가벼운 추론(adaptive + effort: low) + 실시간 웹검색(최대 3회)
   const variants = [
-    Object.assign({ thinking: { type: "disabled" }, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] }, base),
-    Object.assign({ thinking: { type: "disabled" } }, base),
+    Object.assign({ thinking: { type: "adaptive" }, output_config: { effort: "low" }, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] }, base),
+    Object.assign({ thinking: { type: "adaptive" }, output_config: { effort: "low" } }, base),
     base
   ];
   let last = null;
