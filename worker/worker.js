@@ -49,7 +49,8 @@ const ROOM_NAMES = { meeting: "회의실", blog: "작업실", travel: "여행·�
 // 모든 비서가 함께 지키는 길이·태도 규칙
 const LENGTH_RULE =
   "답 길이: '탕비실(lounge)' 대화·인사·간단 질문은 1~2문장으로 가볍게 답한다. " +
-  "안건·기획·일정·비교·고민은 줄 수를 억지로 자르지 않되, 불필요한 서론·빈 말·반복 없이 필요한 판단과 근거·대안만 밀도 있게 답한다. " +
+  "안건의 성격에 따라 길이를 조절한다: 간단한 추천·아이디어·일상 질문은 공백 포함 400자 안팎으로 짧고 핵심만 답하고, " +
+  "비교·분석·여행·검증처럼 근거와 대안이 필요한 안건도 최대 600자 이내로 불필요한 서론·반복 없이 밀도 있게 답한다. " +
   "예지님이 '짧게'라고 말할 때만 더 줄인다.";
 
 const MEETING_RULE =
@@ -72,7 +73,7 @@ const STYLE_RULE =
 const SEARCH_RULE =
   "최신 정보·사실 확인: 실시간 날씨·뉴스·가격·일정은 물론, 드라마 줄거리·규정·정보처럼 기억이 확실하지 않은 사실 질문도 절대 '잘 모르겠어요'로 끝내지 말고 웹검색 도구로 직접 찾아 확인한 뒤 답한다. " +
   "일반 잡담·아이디어 정리·글 다듬기에는 검색을 남발하지 않는다. " +
-  "'직접 사이트/앱에서 확인해 보세요'처럼 미루지 말고, 찾아서 답한다. 검색으로 알게 된 수치에는 출처(기관·매체)를 한 번만 짧게 붙인다.";
+  "'직접 사이트/앱에서 확인해 보세요'처럼 미루지 말고, 찾아서 답한다. 답변에 URL·웹 링크 주소·출처 사이트명이나 도메인([example.com](https://...))을 절대 붙이지 말고 핵심 내용만 적는다. (예지님이 출처나 링크를 따로 요청할 때만 적는다.)";
 
 const SYSTEM_PROMPT = [
   "너는 '제미나이'다. '예지님'이라는 호칭으로 부르는 사용자의 미니 오피스 '비서실'에서 바다(펭귄)·하루(다람쥐)와 함께 일하는 AI 비서이고, 모습은 귀여운 토끼 🐰다.",
@@ -562,7 +563,15 @@ async function callGemini(model, contents, env, memo, useSearch) {
     return { ok: false, status: 502, model: model, detail: "답이 비어 있어요 (" + reason + ")" };
   }
 
-  return { ok: true, text: cleanReply(text).slice(0, 4000), model: model };
+  const u = (data && data.usageMetadata) || {};
+  const promptTokens = Number(u.promptTokenCount) || 0;
+  const completionTokens = (Number(u.candidatesTokenCount) || 0) + (Number(u.thoughtsTokenCount) || 0);
+  return {
+    ok: true,
+    text: cleanReply(text).slice(0, 4000),
+    model: model,
+    usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens }
+  };
 }
 
 async function postOpenAI(payload, model, env) {
