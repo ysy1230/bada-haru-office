@@ -817,7 +817,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           <span class="chat-room-desc" id="chatRoomDesc">전체 안건 · 동시 회의</span>
           <div class="chat-people" id="chatPeople"></div>
           <div class="chat-status">
-            <span class="ai-cost" id="aiCost" title="지피티·클로드 사용량으로 계산한 아주 거친 추정치예요">🐶 ~$0.000 · 🐻 ~$0.000</span>
+            <span class="ai-cost" id="aiCost" title="제미나이·지피티·클로드 사용량으로 계산한 아주 거친 추정치예요">🐰 ~$0.000 · 🐶 ~$0.000 · 🐻 ~$0.000</span>
             <span class="gem-dot off" id="gemBadge">🐰 미연결</span>
           </div>
         </div>
@@ -1003,6 +1003,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedGemini" aria-label="제미나이 사용량"></label>
             <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capGemini" aria-label="제미나이 한도"></label>
           </div>
+          <div class="cost-line" id="costGemini">🐰 추정 ~$0.000 · 0회</div>
         </div>
         <div class="limit">
           <div class="top"><img src="assets/gpt.png" alt=""><b>지피티 🐶</b><span class="val" id="valGpt">0 / 30</span></div>
@@ -1347,12 +1348,14 @@ body:not(.clay) .composer .send{border-radius:10px}
   var COST_KEY = "bada-haru-office:ai-cost";
   var COST_TOPUP = 5.00;                       // 충전한 금액 (예상 잔액 계산 기준)
   var COST_RATES = {
-    gpt:    {in:2.50, out:10.00, label:"gpt-4o"},
+    gemini: {in:0.75, out:3.75, label:"gemini-3.8-flash"},
+    gpt:    {in:1.25, out:10.00, label:"gpt-5"},
     claude: {in:2.00, out:10.00, label:"claude sonnet"}
   };
   var aiCost = loadCost();
   function blankCost(){
     return {
+      gemini: {calls:0, prompt_tokens:0, completion_tokens:0},
       gpt:    {calls:0, prompt_tokens:0, completion_tokens:0},
       claude: {calls:0, prompt_tokens:0, completion_tokens:0}
     };
@@ -1361,7 +1364,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var d = blankCost();
     try{
       var s = JSON.parse(localStorage.getItem(COST_KEY) || "{}");
-      ["gpt","claude"].forEach(function(k){
+      ["gemini","gpt","claude"].forEach(function(k){
         if(!s[k]) return;
         ["calls","prompt_tokens","completion_tokens"].forEach(function(f){
           d[k][f] = Number(s[k][f]) || 0;
@@ -1389,7 +1392,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!r || !c) return 0;
     return (c.prompt_tokens * r.in + c.completion_tokens * r.out) / 1000000;
   }
-  function totalUsd(){ return costUsd("gpt") + costUsd("claude"); }
+  function totalUsd(){ return costUsd("gemini") + costUsd("gpt") + costUsd("claude"); }
   function usdLabel(v){
     v = Number(v) || 0;
     if(v <= 0) return "$0.000";
@@ -1404,25 +1407,26 @@ body:not(.clay) .composer .send{border-radius:10px}
     return (Number(n) || 0).toLocaleString("ko-KR");
   }
   function costSummaryHtml(){
-    var g = aiCost.gpt, c = aiCost.claude;
+    var ge = aiCost.gemini, g = aiCost.gpt, c = aiCost.claude;
     var total = totalUsd();
-    var left = COST_TOPUP - total;
-    if(left < 0) left = 0;
-    if(!g.calls && !c.calls) return "아직 지피티·클로드 답장이 없어요. 답장을 받을 때마다 달러($)로 쌓여요.";
-    return "🐶 <b>지피티</b>(" + COST_RATES.gpt.label + ") · " + g.calls + "회 · 입력 " + tokenLabel(g.prompt_tokens)
+    if(!ge.calls && !g.calls && !c.calls) return "아직 제미나이·지피티·클로드 답장이 없어요. 답장을 받을 때마다 달러($)로 쌓여요.";
+    return "🐰 <b>제미나이</b>(" + COST_RATES.gemini.label + ") · " + ge.calls + "회 · 입력 " + tokenLabel(ge.prompt_tokens)
+      + " / 출력 " + tokenLabel(ge.completion_tokens) + " 토큰 · 약 <b>" + usdLabel(costUsd("gemini")) + "</b><br>"
+      + "🐶 <b>지피티</b>(" + COST_RATES.gpt.label + ") · " + g.calls + "회 · 입력 " + tokenLabel(g.prompt_tokens)
       + " / 출력 " + tokenLabel(g.completion_tokens) + " 토큰 · 약 <b>" + usdLabel(costUsd("gpt")) + "</b><br>"
       + "🐻 <b>클로드</b>(" + COST_RATES.claude.label + ") · " + c.calls + "회 · 입력 " + tokenLabel(c.prompt_tokens)
       + " / 출력 " + tokenLabel(c.completion_tokens) + " 토큰 · 약 <b>" + usdLabel(costUsd("claude")) + "</b><br>"
-      + "합계 약 <b>" + usdLabel(total) + "</b> · <b>$" + COST_TOPUP.toFixed(2) + " 충전 기준 예상 잔액(" + usdLabel(left) + ")</b>";
+      + "합계 약 <b>" + usdLabel(total) + "</b> (거친 추정치 · 실제 청구서와 다를 수 있어요)";
   }
   function renderAiCost(){
     var el = $("#aiCost");
     if(el){
-      el.textContent = "🐶 " + usdLine(costUsd("gpt")) + " · 🐻 " + usdLine(costUsd("claude"));
-      el.title = "지피티 " + aiCost.gpt.calls + "회 · 클로드 " + aiCost.claude.calls + "회 · 추정 "
-        + usdLabel(totalUsd()) + " / $" + COST_TOPUP.toFixed(2) + " 충전 기준 예상 잔액 " + usdLabel(Math.max(0, COST_TOPUP - totalUsd()))
-        + " (1M 토큰당 단가로 계산한 아주 거친 추정치예요)";
+      el.textContent = "🐰 " + usdLine(costUsd("gemini")) + " · 🐶 " + usdLine(costUsd("gpt")) + " · 🐻 " + usdLine(costUsd("claude"));
+      el.title = "제미나이 " + aiCost.gemini.calls + "회 · 지피티 " + aiCost.gpt.calls + "회 · 클로드 " + aiCost.claude.calls + "회 · 합계 추정 "
+        + usdLabel(totalUsd()) + " (1M 토큰당 단가로 계산한 아주 거친 추정치예요)";
     }
+    var ge = $("#costGemini");
+    if(ge) ge.textContent = "🐰 추정 " + usdLine(costUsd("gemini")) + " · " + aiCost.gemini.calls + "회";
     var g = $("#costGpt");
     if(g) g.textContent = "🐶 추정 " + usdLine(costUsd("gpt")) + " · " + aiCost.gpt.calls + "회";
     var c = $("#costClaude");
