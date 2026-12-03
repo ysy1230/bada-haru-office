@@ -751,6 +751,10 @@ function cleanReply(value) {
   t = t.replace(/<\/?cite[^>]*>/gi, "");      // 웹검색 인용 태그
   t = t.replace(/<\/?antml:[^>]*>/gi, "");     // 도구용 내부 태그
   t = t.replace(/<\/?sup[^>]*>/gi, "");
+  t = t.replace(/[ \t]*\(\s*\[[^\]]+\]\(https?:\/\/[^)]+\)\s*\)/g, ""); // ([cdc.gov](https://...)) 제거
+  t = t.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1");              // [텍스트](https://...) → 텍스트
+  t = t.replace(/https?:\/\/\S+/g, "");                                  // 남은 생 URL 제거
+  t = t.replace(/[ \t]+([.,!?])/g, "$1");                                // 구두점 앞 여분 공백 정리
   t = t.replace(/\*\*([^*\n]{1,300})\*\*/g, "$1");   // **굵게** → 굵게
   t = t.replace(/\*\*/g, "");                        // 남은 별표 쌍
   t = t.replace(/^[ \t]*#{1,6}[ \t]+/gm, "");        // # 제목 → 제목
