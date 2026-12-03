@@ -456,6 +456,8 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
 .mentions button:active{background:#FCEEDD}
 .mentions button.gem{border-color:#E9D5BC;color:#8A5A31;background:#FFFBF4}
 .mentions button.relay{border-style:dashed;color:#A9751A}
+.mentions button.pin-all{border-color:#D8B48A;color:#8A5A31;background:#FFF7EB}
+.mentions button.pin-all.on{background:#C26D27;border-color:#C26D27;color:#fff}
 .mentions .sep{flex:0 0 auto;width:1px;background:#EEDFC9;margin:4px 2px}
 .composer{display:flex;gap:7px;padding:9px 12px 11px;background:#FFF9F1;align-items:flex-end}
 .composer textarea{
@@ -832,10 +834,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
             <button data-insert="모두 ">모두</button>
-            <span class="sep"></span>
-            <button class="relay" data-insert="바다 → 하루 → 제미나이 ">바다 → 하루 → 제미나이</button>
-            <button class="relay" data-insert="하루 → 제미나이 ">하루 → 제미나이</button>
-            <button class="relay" data-insert="→ 제미나이 ">→ 제미나이</button>
+            <button type="button" class="pin-all" id="btnPinAll">📌 모두 고정 OFF</button>
           </div>
 
           <form class="composer" id="chatForm">
@@ -1310,7 +1309,8 @@ body:not(.clay) .composer .send{border-radius:10px}
   /* ================= 상태 ================= */
   var state = defaults();
   var settings = loadSettings();
-  var ui = {tab:"chat", selected:null, style:"clay", motion:true, room:"meeting"};
+  var ui = {tab:"chat", selected:null, style:"clay", motion:true, room:"meeting", pinAll:false};
+  try{ ui.pinAll = localStorage.getItem("bada_pin_all") === "1"; }catch(e){}
   var conn = {mode:"demo", url:"", lastOk:0, timer:null, busy:false, workerDb:false};
   var chatSig = "";
   var lastMsgTs = 0;
@@ -1893,10 +1893,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
-    html += '<button data-insert="모두 ">모두</button><span class="sep"></span>'
-      + '<button class="relay" data-insert="바다 → 하루 → ' + esc(lead) + ' ">바다 → 하루 → ' + esc(lead) + '</button>'
-      + '<button class="relay" data-insert="하루 → ' + esc(lead) + ' ">하루 → ' + esc(lead) + '</button>'
-      + '<button class="relay" data-insert="→ ' + esc(lead) + ' ">→ ' + esc(lead) + '</button>';
+    html += '<button data-insert="모두 ">모두</button>'
+      + '<button type="button" class="pin-all' + (ui.pinAll ? ' on' : '') + '" id="btnPinAll">📌 모두 고정 ' + (ui.pinAll ? 'ON' : 'OFF') + '</button>';
     bar.innerHTML = html;
   }
 
@@ -2885,6 +2883,9 @@ body:not(.clay) .composer .send{border-radius:10px}
     var room = ui.room;
     var mine = addMessage("you", text, room);
     var info = parseSpeech(text);
+    if(ui.pinAll && !info.targets.length){
+      info = parseSpeech("모두 " + text);
+    }
     if(!isLive()) demoReply(info, room);
     var aiTargets = info.targets.filter(function(w){ return !!aiMember(w); });
     if(!aiTargets.length) return;
@@ -3092,7 +3093,28 @@ body:not(.clay) .composer .send{border-radius:10px}
     sendMessage(text);
     chatInput.focus();
   };
+  function syncPinAllUI(){
+    var btn = $("#btnPinAll");
+    if(btn){
+      btn.classList.toggle("on", !!ui.pinAll);
+      btn.textContent = "📌 모두 고정 " + (ui.pinAll ? "ON" : "OFF");
+    }
+    if(chatInput){
+      chatInput.placeholder = ui.pinAll
+        ? "📌 모두 고정 켜짐 · 그냥 쓰면 모두 답해요 (@이름 쓰면 그 비서만)"
+        : "비서들에게 말 걸기";
+    }
+  }
+  syncPinAllUI();
   $("#mentionBar").addEventListener("click", function(e){
+    var pin = e.target.closest("#btnPinAll");
+    if(pin){
+      ui.pinAll = !ui.pinAll;
+      try{ localStorage.setItem("bada_pin_all", ui.pinAll ? "1" : "0"); }catch(err){}
+      syncPinAllUI();
+      chatInput.focus();
+      return;
+    }
     var b = e.target.closest("button[data-insert]");
     if(!b) return;
     var insert = b.getAttribute("data-insert");
