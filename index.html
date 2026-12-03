@@ -831,7 +831,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="gem" data-insert="@제미나이 ">🐰 @제미나이</button>
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
-            <button data-insert="다들 ">다들</button>
+            <button data-insert="모두 ">모두</button>
             <span class="sep"></span>
             <button class="relay" data-insert="바다 → 하루 → 제미나이 ">바다 → 하루 → 제미나이</button>
             <button class="relay" data-insert="하루 → 제미나이 ">하루 → 제미나이</button>
@@ -844,7 +844,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="send" type="submit" id="chatSend">전송</button>
           </form>
           <div class="hint-line">
-            <b>@이름</b> 부르기 · <b>다들</b> = 다섯 다 · <b>다들</b>+안건이면 클로드가 마지막에 한 번 정리 · 위의 <b>방 탭</b>으로 방을 옮겨요
+            <b>@이름</b> 부르기 · <b>모두</b> = 전체 부르기 · <b>모두</b>+안건이면 클로드가 마지막에 한 번 정리 · 위의 <b>방 탭</b>으로 방을 옮겨요
             <span id="chatMode">데모 모드 · 이 브라우저에만 저장</span>
           </div>
         </div>
@@ -1075,7 +1075,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       <label for="workerUrl">🐰🐶🐻 AI 중계 서버(Worker) 주소</label>
       <input id="workerUrl" type="url" placeholder="https://bada-haru-gemini.내이름.workers.dev" autocomplete="off" spellcheck="false">
       <div class="hint">
-        주소를 넣으면 채팅방에서 <b>@제미나이</b> · <b>@지피티</b> · <b>@클로드</b> · <b>다들</b> 로 말을 걸 때 각 AI가 자동으로 답해요.<br>
+        주소를 넣으면 채팅방에서 <b>@제미나이</b> · <b>@지피티</b> · <b>@클로드</b> · <b>모두</b> 로 말을 걸 때 각 AI가 자동으로 답해요.<br>
         워커 만드는 방법은 저장소의 <b>worker/README.md</b>를 보고 그대로 따라 하면 돼요. (구글·OpenAI·Anthropic 키는 워커 안에만 넣어요)
       </div>
       <div class="row" style="margin-top:8px">
@@ -1893,7 +1893,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
-    html += '<button data-insert="다들 ">다들</button><span class="sep"></span>'
+    html += '<button data-insert="모두 ">모두</button><span class="sep"></span>'
       + '<button class="relay" data-insert="바다 → 하루 → ' + esc(lead) + ' ">바다 → 하루 → ' + esc(lead) + '</button>'
       + '<button class="relay" data-insert="하루 → ' + esc(lead) + ' ">하루 → ' + esc(lead) + '</button>'
       + '<button class="relay" data-insert="→ ' + esc(lead) + ' ">→ ' + esc(lead) + '</button>';
@@ -2566,7 +2566,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var team = teamIds();
     var hasSpecificMention = /@\s*(바다|하루|제미나이|지피티|클로드|bada|haru|gemini|gpt|claude)/i.test(t);
     var explicitAll = /@\s*(전체|모두)/.test(t);
-    var all = explicitAll || (!hasSpecificMention && /다들|모두\s*(불러|에게|한테)|셋\s*다|다\s*같이/.test(t));
+    var all = explicitAll || (!hasSpecificMention && /(^|\s)모두(\s|$|[,.!?])|모두\s*(불러|에게|한테)|셋\s*다|다\s*같이/.test(t));
     var order = [];
     if(/→|->|›|»|=>/.test(t)){
       t.split(/→|->|›|»|=>/).forEach(function(seg){
