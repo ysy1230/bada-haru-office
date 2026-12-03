@@ -2758,10 +2758,12 @@ body:not(.clay) .composer .send{border-radius:10px}
     // 탕비실(lounge)은 명시적 검증·평가·토의 요청이 아니면 가벼운 대화로 처리
     var forceDiscuss = /검증|평가|토의|장단점|허점|비교/.test(t);
     if(roomIdOf(room) === "lounge" && !forceDiscuss) return true;
-    // 실제 안건·질문
-    var d = /어때|어떻게|볼까|할까|괜찮|추천|계획|기획|의견|정리|비교|골라|정해|생각|아이디어|도와|알려|분석|고민|방향|방법|왜|무엇|뭐가|어느|장단점|할지|검증|평가|허점|\?/;
-    // 짧고 안건 낱말이 없으면(인사·부름·단순 지시) 토의를 열지 않고 가볍게 답해요
-    return t.length <= 50 && !d.test(t);
+    // 그 외 방에서는 출석·인사·짧은 리액션만 가벼운 대화로 처리하고, 작업·질문 지시는 클로드가 마지막에 답해요
+    var core = t.replace(/@\s*(바다|하루|제미나이|지피티|클로드|전체|전부|bada|haru|gemini|gpt|claude)/gi, "")
+                .replace(/^(전부|다들)\s+/, "")
+                .trim();
+    if(!core) return true;
+    return /^(안녕|안녕하세요|하이|ㅎㅇ|출석|출석체크|출석해|출석해봐|출근|퇴근|굿모닝|굿나잇|잘자|수고|수고했어|고마워|감사|감사해요|오키|ㅇㅋ|좋아|좋아요|네|응|테스트|test|인사)[!.~ㅋㅎㅠ?\s]*$/i.test(core);
   }
   function flowPut(f){
     flowState[f.room] = f;
