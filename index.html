@@ -833,8 +833,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="gem" data-insert="@제미나이 ">🐰 @제미나이</button>
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
-            <button data-insert="모두 ">모두</button>
-            <button type="button" class="pin-all" id="btnPinAll">📌 모두 고정 OFF</button>
+            <button type="button" class="pin-all" id="btnPinAll">📌 전부 고정 OFF</button>
           </div>
 
           <form class="composer" id="chatForm">
@@ -843,7 +842,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="send" type="submit" id="chatSend">전송</button>
           </form>
           <div class="hint-line">
-            <b>@이름</b> 부르기 · <b>모두</b> = 전체 부르기 · <b>모두</b>+안건이면 클로드가 마지막에 한 번 정리 · 위의 <b>방 탭</b>으로 방을 옮겨요
+            <b>@이름</b> 부르기 · <b>전부</b> = 전체 부르기 · <b>전부</b>+안건이면 클로드가 마지막에 한 번 정리 · 위의 <b>방 탭</b>으로 방을 옮겨요
             <span id="chatMode">데모 모드 · 이 브라우저에만 저장</span>
           </div>
         </div>
@@ -1074,7 +1073,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       <label for="workerUrl">🐰🐶🐻 AI 중계 서버(Worker) 주소</label>
       <input id="workerUrl" type="url" placeholder="https://bada-haru-gemini.내이름.workers.dev" autocomplete="off" spellcheck="false">
       <div class="hint">
-        주소를 넣으면 채팅방에서 <b>@제미나이</b> · <b>@지피티</b> · <b>@클로드</b> · <b>모두</b> 로 말을 걸 때 각 AI가 자동으로 답해요.<br>
+        주소를 넣으면 채팅방에서 <b>@제미나이</b> · <b>@지피티</b> · <b>@클로드</b> · <b>전부</b> 로 말을 걸 때 각 AI가 자동으로 답해요.<br>
         워커 만드는 방법은 저장소의 <b>worker/README.md</b>를 보고 그대로 따라 하면 돼요. (구글·OpenAI·Anthropic 키는 워커 안에만 넣어요)
       </div>
       <div class="row" style="margin-top:8px">
@@ -1893,8 +1892,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
-    html += '<button data-insert="모두 ">모두</button>'
-      + '<button type="button" class="pin-all' + (ui.pinAll ? ' on' : '') + '" id="btnPinAll">📌 모두 고정 ' + (ui.pinAll ? 'ON' : 'OFF') + '</button>';
+    html += '<button type="button" class="pin-all' + (ui.pinAll ? ' on' : '') + '" id="btnPinAll">📌 전부 고정 ' + (ui.pinAll ? 'ON' : 'OFF') + '</button>';
     bar.innerHTML = html;
   }
 
@@ -2413,7 +2411,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   /* ================= 채팅 ================= */
   function bubbleText(text){
     var t = esc(text).replace(/\n/g, "<br>");
-    return t.replace(/@(바다|하루|제미나이|지피티|클로드|전체|다들|모두)/g, '<b class="mention">@$1</b>');
+    return t.replace(/@(바다|하루|제미나이|지피티|클로드|전체|전부)/g, '<b class="mention">@$1</b>');
   }
 
   function bubbleHtml(m){
@@ -2563,8 +2561,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     var t = String(text||"");
     var team = teamIds();
     var hasSpecificMention = /@\s*(바다|하루|제미나이|지피티|클로드|bada|haru|gemini|gpt|claude)/i.test(t);
-    var explicitAll = /@\s*(전체|모두)/.test(t);
-    var all = explicitAll || (!hasSpecificMention && /(^|\s)모두(\s|$|[,.!?])|모두\s*(불러|에게|한테)|셋\s*다|다\s*같이/.test(t));
+    var explicitAll = /@\s*(전체|전부)/.test(t);
+    var all = explicitAll || (!hasSpecificMention && /(^|\s)전부(\s|$|[,.!?])|전부\s*(불러|에게|한테)/.test(t));
     var order = [];
     if(/→|->|›|»|=>/.test(t)){
       t.split(/→|->|›|»|=>/).forEach(function(seg){
@@ -2884,7 +2882,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var mine = addMessage("you", text, room);
     var info = parseSpeech(text);
     if(ui.pinAll && !info.targets.length){
-      info = parseSpeech("모두 " + text);
+      info = parseSpeech("전부 " + text);
     }
     if(!isLive()) demoReply(info, room);
     var aiTargets = info.targets.filter(function(w){ return !!aiMember(w); });
@@ -3097,11 +3095,11 @@ body:not(.clay) .composer .send{border-radius:10px}
     var btn = $("#btnPinAll");
     if(btn){
       btn.classList.toggle("on", !!ui.pinAll);
-      btn.textContent = "📌 모두 고정 " + (ui.pinAll ? "ON" : "OFF");
+      btn.textContent = "📌 전부 고정 " + (ui.pinAll ? "ON" : "OFF");
     }
     if(chatInput){
       chatInput.placeholder = ui.pinAll
-        ? "📌 모두 고정 켜짐 · 그냥 쓰면 모두 답해요 (@이름 쓰면 그 비서만)"
+        ? "📌 전부 고정 켜짐 · 그냥 쓰면 전부 답해요 (@이름 쓰면 그 비서만)"
         : "비서들에게 말 걸기";
     }
   }
