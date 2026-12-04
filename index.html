@@ -2656,8 +2656,8 @@ body:not(.clay) .composer .send{border-radius:10px}
         if(roomIdOf(m.room) !== room) return false;
         if(opts.excludeId && m.id === opts.excludeId) return false;
         return true;
-      }).slice(-8).map(function(m){
-        return {who: m.who, name: personOf(m.who).name, text: String(textOf(m)).slice(0,300)};
+      }).slice(-25).map(function(m){
+        return {who: m.who, name: personOf(m.who).name, text: String(textOf(m)).slice(0,600)};
       }).filter(function(h){ return h.text; });
     }
     var headers = {"Content-Type":"application/json"};
