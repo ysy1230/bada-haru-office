@@ -733,7 +733,7 @@ body:not(.clay) .composer .send{border-radius:10px}
 
         <div class="map-card">
           <div class="map-wrap" id="mapWrap">
-            <img class="map-img" src="assets/office-map.jpg?v=20261203b" srcset="assets/office-map-small.jpg?v=20261203b 900w, assets/office-map.jpg?v=20261203b 1401w" sizes="(max-width: 720px) 92vw, 560px" alt="비서실 오피스 맵 (회의실·작업실·여행·일정방·생활·살림방·탕비실)" fetchpriority="high">
+            <img class="map-img" src="assets/office-map.jpg?v=20261204a" srcset="assets/office-map-small.jpg?v=20261204a 900w, assets/office-map.jpg?v=20261204a 1401w" sizes="(max-width: 720px) 92vw, 560px" alt="비서실 오피스 맵 (투자재무실·기획제작실·여가생활방·가족살림방·휴게실)" fetchpriority="high">
 
             <button class="actor" id="actorBoss" data-who="boss" style="left:49%;top:34%" aria-label="예지님">
               <span class="actor-inner">
@@ -813,8 +813,8 @@ body:not(.clay) .composer .send{border-radius:10px}
       <!-- ---------- 오른쪽: 카톡형 채팅방 ---------- -->
       <section class="pane pane-chat show" id="paneChat" aria-label="채팅방">
         <div class="chat-head">
-          <h3 id="chatRoomTitle">💬 회의실</h3>
-          <span class="chat-room-desc" id="chatRoomDesc">전체 안건 · 동시 회의</span>
+          <h3 id="chatRoomTitle">📈 투자재무실</h3>
+          <span class="chat-room-desc" id="chatRoomDesc">주식 · 공모주 · 예산 · 카드</span>
           <div class="chat-people" id="chatPeople"></div>
           <div class="chat-status">
             <span class="ai-cost" id="aiCost" title="제미나이·지피티·클로드 사용량으로 계산한 아주 거친 추정치예요">🐰 ~$0.000 · 🐶 ~$0.000 · 🐻 ~$0.000</span>
@@ -860,7 +860,7 @@ body:not(.clay) .composer .send{border-radius:10px}
             <div class="role">지휘·최종 결정 담당</div>
           </div>
         </div>
-        <div class="line">📍 위치 <b id="locBoss">회의실</b></div>
+        <div class="line">📍 위치 <b id="locBoss">투자재무실</b></div>
         <div class="line">🗂️ 하는 일 <b id="noteBoss">전체를 살피는 중</b></div>
         <select data-status-who="boss" aria-label="예지님 상태">
           <option value="대기 중">대기 중</option>
@@ -879,7 +879,7 @@ body:not(.clay) .composer .send{border-radius:10px}
               <div class="role">일정·조사·실행 담당</div>
             </div>
           </div>
-          <div class="line">📍 위치 <b id="locBada">여행·일정방</b></div>
+          <div class="line">📍 위치 <b id="locBada">여가생활방</b></div>
           <div class="line">🗂️ 하는 일 <b id="noteBada">대기 중</b></div>
           <select data-status-who="bada" aria-label="바다 상태">
             <option value="대기 중">대기 중</option>
@@ -897,7 +897,7 @@ body:not(.clay) .composer .send{border-radius:10px}
               <div class="role">글쓰기·요약·아이디어 담당</div>
             </div>
           </div>
-          <div class="line">📍 위치 <b id="locHaru">작업실</b></div>
+          <div class="line">📍 위치 <b id="locHaru">기획제작실</b></div>
           <div class="line">🗂️ 하는 일 <b id="noteHaru">초안 정리</b></div>
           <select data-status-who="haru" aria-label="하루 상태">
             <option value="대기 중">대기 중</option>
@@ -915,7 +915,7 @@ body:not(.clay) .composer .send{border-radius:10px}
               <div class="role">토끼 비서 · 아이디어·번역·요약 (제미나이 API)</div>
             </div>
           </div>
-          <div class="line">📍 위치 <b id="locGemini">작업실</b></div>
+          <div class="line">📍 위치 <b id="locGemini">기획제작실</b></div>
           <div class="line">🗂️ 하는 일 <b id="noteGemini">번역·아이디어 준비 중</b></div>
           <select data-status-who="gemini" aria-label="제미나이 상태">
             <option value="대기 중">대기 중</option>
@@ -933,7 +933,7 @@ body:not(.clay) .composer .send{border-radius:10px}
               <div class="role">강아지 비서 · 아이디어·초안 (OpenAI)</div>
             </div>
           </div>
-          <div class="line">📍 위치 <b id="locGpt">회의실</b></div>
+          <div class="line">📍 위치 <b id="locGpt">투자재무실</b></div>
           <div class="line">🗂️ 하는 일 <b id="noteGpt">아이디어 준비 중</b></div>
           <select data-status-who="gpt" aria-label="지피티 상태">
             <option value="대기 중">대기 중</option>
@@ -951,7 +951,7 @@ body:not(.clay) .composer .send{border-radius:10px}
               <div class="role">곰 비서 · 긴 글·꼼꼼한 검토 (Anthropic)</div>
             </div>
           </div>
-          <div class="line">📍 위치 <b id="locClaude">탕비실</b></div>
+          <div class="line">📍 위치 <b id="locClaude">휴게실</b></div>
           <div class="line">🗂️ 하는 일 <b id="noteClaude">커피 한 잔 하는 중</b></div>
           <select data-status-who="claude" aria-label="클로드 상태">
             <option value="대기 중">대기 중</option>
@@ -1198,7 +1198,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     <b id="sheetName">바다</b>
     <span id="sheetState">대기 중</span>
   </div>
-  <p id="sheetDesc">회의실에서 대기 중이에요.</p>
+  <p id="sheetDesc">투자재무실에서 대기 중이에요.</p>
   <div class="rooms" id="sheetRooms"></div>
 </div>
 
@@ -1213,15 +1213,15 @@ body:not(.clay) .composer .send{border-radius:10px}
   var SETTINGS_KEY = "bada-haru-office:settings";
   var ROOMS = {
     // 좌표는 assets/office-map.jpg(1402×1122)의 실제 가구 위치 기준 (%)
-    meeting:{name:"회의실",      emoji:"🗓️", pin:{x:10,y:7},  desc:"전체 안건 · 동시 회의",
+    meeting:{name:"투자재무실", emoji:"📈", pin:{x:10,y:7},  desc:"주식 · 공모주 · 예산 · 카드",
       spots:[{x:20.2,y:25.3},{x:41.0,y:23.5},{x:24.6,y:21.8},{x:30.6,y:18.6},{x:39.6,y:32.0},{x:28.7,y:32.2}]},
-    blog:   {name:"작업실",      emoji:"💻", pin:{x:90,y:7}, desc:"부업 · 블로그 · 콘텐츠 아이디어",
+    blog:   {name:"기획제작실", emoji:"🎬", pin:{x:90,y:7},  desc:"블로그 · 릴스 · 속기 · 일본어",
       spots:[{x:68.4,y:22.5},{x:60.5,y:32.0},{x:76.0,y:32.0},{x:81.0,y:30.0}]},
-    travel: {name:"여행·일정방", emoji:"🧳", pin:{x:11,y:80},desc:"여행 계획 · 가족 일정",
+    travel: {name:"여가생활방", emoji:"🧳", pin:{x:11,y:80}, desc:"여행 계획 · 가족 일정 · 여가",
       spots:[{x:16.5,y:58.5},{x:33.5,y:57.0},{x:13.0,y:64.0},{x:24.0,y:64.0}]},
-    life:   {name:"생활·살림방", emoji:"🧺", pin:{x:89,y:80}, desc:"육아 · 식단 · 살림 · 소비",
+    life:   {name:"가족살림방", emoji:"🏡", pin:{x:89,y:80}, desc:"아이들 학습 · 건강 · 살림",
       spots:[{x:62.0,y:58.5},{x:71.7,y:59.0},{x:89.0,y:59.5},{x:85.0,y:68.0}]},
-    lounge: {name:"탕비실",      emoji:"☕", pin:{x:50,y:95.5}, desc:"커피 · 수다 · 휴식",
+    lounge: {name:"휴게실",     emoji:"☕", pin:{x:50,y:95.5}, desc:"커피 · 수다 · 단발성 질문",
       spots:[{x:37.0,y:79.0},{x:51.0,y:79.0},{x:59.5,y:82.0},{x:32.0,y:86.0}]}
   };
   var ROOM_ORDER = ["meeting", "blog", "travel", "life", "lounge"];
@@ -1273,13 +1273,13 @@ body:not(.clay) .composer .send{border-radius:10px}
     var now = Date.now();
     return {
       messages:[
-        {id:"m1", who:"bada", room:"meeting", text:"회의실 준비 끝났어요. 오늘 안건은 여기서 같이 볼게요.", ts:now-5400000},
-        {id:"m2", who:"haru", room:"blog", text:"작업실에서 초안 잡고 있을게요! 급한 건 @하루 로 불러 주세요.", ts:now-5220000},
-        {id:"m3", who:"gemini", room:"blog", text:"🐰 저는 작업실 책상에서 기다릴게요. 긴 자료 요약이나 번역은 @제미나이 로 불러 주세요.", ts:now-5100000},
-        {id:"m4", who:"bada", room:"travel", text:"여행·일정방에 다음 여행 후보를 정리해 둘게요.", ts:now-4980000},
-        {id:"m5", who:"haru", room:"life", text:"생활·살림방에 장보기 목록 올려 둘게요.", ts:now-4860000},
-        {id:"m6", who:"gpt", room:"meeting", text:"🐶 지피티도 왔어요. 회의실에서 같이 안건 볼게요!", ts:now-4740000},
-        {id:"m7", who:"claude", room:"lounge", text:"🐻 저는 탕비실에서 커피 한 잔 하고 있을게요. 긴 글 검토는 @클로드 로 불러 주세요.", ts:now-4620000}
+        {id:"m1", who:"bada", room:"meeting", text:"투자재무실 준비 끝났어요. 주식·공모주·예산은 여기서 같이 볼게요.", ts:now-5400000},
+        {id:"m2", who:"haru", room:"blog", text:"기획제작실에서 초안 잡고 있을게요! 급한 건 @하루 로 불러 주세요.", ts:now-5220000},
+        {id:"m3", who:"gemini", room:"blog", text:"🐰 저는 기획제작실 책상에서 기다릴게요. 긴 자료 요약이나 번역은 @제미나이 로 불러 주세요.", ts:now-5100000},
+        {id:"m4", who:"bada", room:"travel", text:"여가생활방에 다음 여행 후보를 정리해 둘게요.", ts:now-4980000},
+        {id:"m5", who:"haru", room:"life", text:"가족살림방에 학습·건강·살림 목록 올려 둘게요.", ts:now-4860000},
+        {id:"m6", who:"gpt", room:"meeting", text:"🐶 지피티도 왔어요. 투자재무실에서 같이 볼게요!", ts:now-4740000},
+        {id:"m7", who:"claude", room:"lounge", text:"🐻 저는 휴게실에서 커피 한 잔 하고 있을게요. 긴 글 검토는 @클로드 로 불러 주세요.", ts:now-4620000}
       ],
       tasks:[
         {id:"t1", text:"이번 주 일정 한눈에 정리하기", who:"bada", done:false},
@@ -2291,7 +2291,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     $("#sheetName").textContent = PEOPLE[who].name;
     $("#sheetState").textContent = s.state;
     var doing = (s.room === "lounge" && roam[who] && roam[who].mood) ? roam[who].mood : (s.note || s.state);
-    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "회의실") + " · " + doing;
+    $("#sheetDesc").textContent = PEOPLE[who].role + " · " + (ROOMS[s.room] ? ROOMS[s.room].name : "투자재무실") + " · " + doing;
     var box = $("#sheetRooms");
     box.innerHTML = "";
     Object.keys(ROOMS).forEach(function(r){
@@ -2317,7 +2317,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   function noteFor(who, room){
     if(room === "lounge") return "쉬는 중";
     if(room === "meeting") return "회의 중";
-    if(room === "blog") return "작업실에서 작업 중";
+    if(room === "blog") return "기획제작실에서 작업 중";
     if(room === "travel") return "일정 정리 중";
     if(room === "life") return "살림 정리 중";
     return who === "boss" ? "전체를 살피는 중" : "다음 지시 기다리는 중";
@@ -2341,7 +2341,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       if(!pill) return;
       pill.textContent = s.state;
       pill.className = "pill" + (s.state === "작업 중" || s.state === "회의 중" || s.state === "대화 중" ? " busy" : s.state === "자리 비움" ? " away" : "");
-      $("#loc" + key).textContent = ROOMS[s.room] ? ROOMS[s.room].name : "회의실";
+      $("#loc" + key).textContent = ROOMS[s.room] ? ROOMS[s.room].name : "투자재무실";
       $("#note" + key).textContent = s.note || "—";
       var sel = $('[data-status-who="' + w + '"]');
       if(sel && sel.value !== s.state) sel.value = s.state;
@@ -2601,17 +2601,17 @@ body:not(.clay) .composer .send{border-radius:10px}
       gemini:[
         "🐰 (데모) 지금은 흉내만 내고 있어요. 설정에서 중계 서버 주소를 넣으면 진짜로 답할게요.",
         "🐰 (데모) 긴 글 요약이나 번역은 중계 서버를 연결하면 바로 도와드릴 수 있어요.",
-        "🐰 (데모) 저는 작업실 책상에서 대기 중이에요. 워커만 연결해 주세요!"
+        "🐰 (데모) 저는 기획제작실 책상에서 대기 중이에요. 워커만 연결해 주세요!"
       ],
       gpt:[
         "🐶 (데모) 지피티예요! 워커에 OPENAI_API_KEY를 넣으면 진짜로 답할게요.",
         "🐶 (데모) 아이디어·초안은 제가 맡을게요. 지금은 연습 중이에요.",
-        "🐶 (데모) 회의실에서 기다리고 있어요. 워커만 연결해 주세요!"
+        "🐶 (데모) 투자재무실에서 기다리고 있어요. 워커만 연결해 주세요!"
       ],
       claude:[
         "🐻 (데모) 클로드예요. 워커에 CLAUDE_API_KEY를 넣으면 진짜로 답할게요.",
         "🐻 (데모) 긴 글 검토와 정리는 제가 꼼꼼히 볼게요. 지금은 연습 중이에요.",
-        "🐻 (데모) 탕비실에서 커피 한 잔 하고 있어요. 워커만 연결해 주세요!"
+        "🐻 (데모) 휴게실에서 커피 한 잔 하고 있어요. 워커만 연결해 주세요!"
       ]
     };
     var picks = info.order.length ? info.order : info.targets;
