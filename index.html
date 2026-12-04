@@ -2652,11 +2652,12 @@ body:not(.clay) .composer .send{border-radius:10px}
 
     var history = [];
     if(settings.sendHistory !== false){
+      var histLimit = (room === "lounge") ? 16 : 28;
       history = state.messages.filter(function(m){
         if(roomIdOf(m.room) !== room) return false;
         if(opts.excludeId && m.id === opts.excludeId) return false;
         return true;
-      }).slice(-25).map(function(m){
+      }).slice(-histLimit).map(function(m){
         return {who: m.who, name: personOf(m.who).name, text: String(textOf(m)).slice(0,600)};
       }).filter(function(h){ return h.text; });
     }
