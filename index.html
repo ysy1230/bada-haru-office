@@ -1405,9 +1405,13 @@ body:not(.clay) .composer .send{border-radius:10px}
         return '<div class="limit">'
           + '<div class="top"><img src="' + m.img + '" alt=""><b>' + m.name + ' ' + m.emoji + '</b>'
           + '<span class="val">' + usdLine(costUsd(m.id)) + ' · ' + c.calls + '회</span></div>'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">'
-          + '<div class="cost-line" style="margin:0">모델 ' + r.label + ' · 입력 ' + tokenLabel(c.prompt_tokens) + ' / 출력 ' + tokenLabel(c.completion_tokens) + ' 토큰</div>'
-          + '<button type="button" class="btn ghost" data-reset-cost="' + m.id + '" style="padding:4px 9px;font-size:11px;flex-shrink:0">초기화</button>'
+          + '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px">'
+          + '<div class="cost-line" style="margin:0;line-height:1.55">'
+          + '<div>모델 · <b>' + r.label + '</b></div>'
+          + '<div>입력 · <b>' + tokenLabel(c.prompt_tokens) + '</b> 토큰</div>'
+          + '<div>출력 · <b>' + tokenLabel(c.completion_tokens) + '</b> 토큰</div>'
+          + '</div>'
+          + '<button type="button" class="btn ghost" data-reset-cost="' + m.id + '" style="padding:5px 10px;font-size:11px;flex-shrink:0">초기화</button>'
           + '</div>'
           + '</div>';
       }).join("");
