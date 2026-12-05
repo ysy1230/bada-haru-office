@@ -713,7 +713,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     <button class="tab active" role="tab" data-tab="chat" aria-selected="true"><span>💬</span>채팅방</button>
     <button class="tab" role="tab" data-tab="office" aria-selected="false"><span>🏢</span>오피스 맵</button>
     <button class="tab" role="tab" data-tab="status" aria-selected="false"><span>📊</span>비서현황</button>
-    <button class="tab" role="tab" data-tab="limit" aria-selected="false"><span>⚡</span>AI한도</button>
+    <button class="tab" role="tab" data-tab="limit" aria-selected="false"><span>⚡</span>사용량</button>
     <button class="tab" role="tab" data-tab="memo" aria-selected="false"><span>📝</span>메모</button>
   </nav>
 
@@ -976,62 +976,19 @@ body:not(.clay) .composer .send{border-radius:10px}
       </div>
     </section>
 
-    <!-- ============ AI한도 ============ -->
+    <!-- ============ AI 사용량 ============ -->
     <section class="panel" id="panel-limit" role="tabpanel">
-      <div class="pane-head"><h3>⚡ AI한도</h3><span class="side">매일 오전 4시 초기화</span></div>
+      <div class="pane-head"><h3>⚡ AI 사용량 · 추정 금액</h3><span class="side" id="totalCostBadge">합계 ~$0.000</span></div>
       <div class="card">
-        <div class="limit">
-          <div class="top"><img src="assets/bada.png" alt=""><b>바다</b><span class="val" id="valBada">0 / 50</span></div>
-          <div class="bar" id="barBada"><i style="width:0%"></i></div>
-          <div class="nums">
-            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedBada" aria-label="바다 사용량"></label>
-            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capBada" aria-label="바다 한도"></label>
-          </div>
-        </div>
-        <div class="limit">
-          <div class="top"><img src="assets/haru.png" alt=""><b>하루</b><span class="val" id="valHaru">0 / 50</span></div>
-          <div class="bar" id="barHaru"><i style="width:0%"></i></div>
-          <div class="nums">
-            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedHaru" aria-label="하루 사용량"></label>
-            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capHaru" aria-label="하루 한도"></label>
-          </div>
-        </div>
-        <div class="limit">
-          <div class="top"><img src="assets/gemini.png" alt=""><b>제미나이 🐰</b><span class="val" id="valGemini">0 / 30</span></div>
-          <div class="bar" id="barGemini"><i style="width:0%"></i></div>
-          <div class="nums">
-            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedGemini" aria-label="제미나이 사용량"></label>
-            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capGemini" aria-label="제미나이 한도"></label>
-          </div>
-          <div class="cost-line" id="costGemini">🐰 추정 ~$0.000 · 0회</div>
-        </div>
-        <div class="limit">
-          <div class="top"><img src="assets/gpt.png" alt=""><b>지피티 🐶</b><span class="val" id="valGpt">0 / 30</span></div>
-          <div class="bar" id="barGpt"><i style="width:0%"></i></div>
-          <div class="nums">
-            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedGpt" aria-label="지피티 사용량"></label>
-            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capGpt" aria-label="지피티 한도"></label>
-          </div>
-          <div class="cost-line" id="costGpt">🐶 추정 ~$0.000 · 0회</div>
-        </div>
-        <div class="limit">
-          <div class="top"><img src="assets/claude.png" alt=""><b>클로드 🐻</b><span class="val" id="valClaude">0 / 30</span></div>
-          <div class="bar" id="barClaude"><i style="width:0%"></i></div>
-          <div class="nums">
-            <label class="num"><span>사용</span><input type="number" min="0" step="1" id="usedClaude" aria-label="클로드 사용량"></label>
-            <label class="num"><span>한도</span><input type="number" min="1" step="1" id="capClaude" aria-label="클로드 한도"></label>
-          </div>
-          <div class="cost-line" id="costClaude">🐻 추정 ~$0.000 · 0회</div>
-        </div>
-        <div class="cost-box" id="limitCost" style="margin-top:10px">아직 지피티·클로드 답장이 없어요.</div>
-        <div class="row" style="margin-top:6px">
-          <button class="btn ghost" id="btnResetLimits" type="button">오늘 사용량 초기화</button>
+        <div id="usageCards"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="btnResetCostPanel" type="button">🔄 토큰 · 금액 초기화</button>
         </div>
         <div class="field" style="margin-top:14px">
-          <label for="limitMemo">한도 메모</label>
+          <label for="limitMemo">AI 메모</label>
           <textarea class="memo" id="limitMemo" style="min-height:88px" placeholder="예) 긴 요약·번역은 제미나이, 계획·초안은 지피티, 검토는 클로드에게"></textarea>
         </div>
-        <div class="note">⏰ 한도와 사용량은 <b>매일 오전 4시</b>에 새로 시작하는 기준이에요. 제미나이·지피티·클로드 사용량은 중계 서버로 답장을 받을 때마다 1씩 자동으로 올라가고, 지피티(<b>gpt-4o</b>)·클로드(<b>claude sonnet</b>)는 달러(<b>$</b>) 추정 금액도 함께 쌓여요. 금액은 실제 청구서와 조금 다를 수 있어요.</div>
+        <div class="note">💡 제미나이·지피티·클로드가 답장할 때마다 입력·출력 토큰과 추정 금액($)이 누적돼요. 실제 청구서와 조금 다를 수 있고, 새로 충전했을 때는 위 초기화 버튼으로 0부터 다시 셀 수 있어요.</div>
       </div>
     </section>
 
@@ -1433,8 +1390,25 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(c) c.textContent = "🐻 추정 " + usdLine(costUsd("claude")) + " · " + aiCost.claude.calls + "회";
     var box = $("#costSummary");
     if(box) box.innerHTML = costSummaryHtml();
-    var lbox = $("#limitCost");
-    if(lbox) lbox.innerHTML = costSummaryHtml();
+    var badge = $("#totalCostBadge");
+    if(badge) badge.textContent = "합계 " + usdLine(totalUsd());
+    var cards = $("#usageCards");
+    if(cards){
+      var list = [
+        {id:"gemini", name:"제미나이", emoji:"🐰", img:"assets/gemini.png"},
+        {id:"gpt",    name:"지피티",   emoji:"🐶", img:"assets/gpt.png"},
+        {id:"claude", name:"클로드",   emoji:"🐻", img:"assets/claude.png"}
+      ];
+      cards.innerHTML = list.map(function(m){
+        var c = aiCost[m.id] || {calls:0, prompt_tokens:0, completion_tokens:0};
+        var r = COST_RATES[m.id];
+        return '<div class="limit">'
+          + '<div class="top"><img src="' + m.img + '" alt=""><b>' + m.name + ' ' + m.emoji + '</b>'
+          + '<span class="val">' + usdLine(costUsd(m.id)) + ' · ' + c.calls + '회</span></div>'
+          + '<div class="cost-line">모델 ' + r.label + ' · 입력 ' + tokenLabel(c.prompt_tokens) + ' / 출력 ' + tokenLabel(c.completion_tokens) + ' 토큰</div>'
+          + '</div>';
+      }).join("");
+    }
   }
 
   /* ================= 🔐 비밀방 (AES-256-GCM) =================
@@ -3174,11 +3148,21 @@ body:not(.clay) .composer .send{border-radius:10px}
     };
     u.onchange = commit; c.onchange = commit;
   });
-  $("#btnResetLimits").onclick = function(){
-    SECRETARIES.forEach(function(w){ state.limits[w].used = 0; });
-    persist(); pushStatus(); renderLimits();
-    toast("오늘 사용량을 0으로 되돌렸어요");
-  };
+  if($("#btnResetLimits")){
+    $("#btnResetLimits").onclick = function(){
+      SECRETARIES.forEach(function(w){ state.limits[w].used = 0; });
+      persist(); pushStatus(); renderLimits();
+      toast("오늘 사용량을 0으로 되돌렸어요");
+    };
+  }
+  if($("#btnResetCostPanel")){
+    $("#btnResetCostPanel").onclick = function(){
+      aiCost = blankCost();
+      saveCost();
+      renderAiCost();
+      toast("토큰과 추정 금액을 0으로 초기화했어요");
+    };
+  }
   var limitMemoTimer = null;
   $("#limitMemo").oninput = function(){
     state.limits.memo = this.value;
