@@ -291,7 +291,9 @@ export default {
       );
     }
 
-    return json({ ok: true, provider: "gemini", text: result.text, model: result.model }, 200, cors.headers);
+    const payload = { ok: true, provider: "gemini", text: result.text, model: result.model };
+    if (result.usage) payload.usage = result.usage;
+    return json(payload, 200, cors.headers);
   }
 };
 
