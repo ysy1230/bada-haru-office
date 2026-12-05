@@ -982,7 +982,7 @@ body:not(.clay) .composer .send{border-radius:10px}
       <div class="card">
         <div id="usageCards"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn ghost" id="btnResetCostPanel" type="button">🔄 토큰 · 금액 초기화</button>
+          <button class="btn ghost" id="btnResetCostPanel" type="button">🔄 전체 토큰 · 금액 초기화</button>
         </div>
         <div class="field" style="margin-top:14px">
           <label for="limitMemo">AI 메모</label>
@@ -1405,7 +1405,10 @@ body:not(.clay) .composer .send{border-radius:10px}
         return '<div class="limit">'
           + '<div class="top"><img src="' + m.img + '" alt=""><b>' + m.name + ' ' + m.emoji + '</b>'
           + '<span class="val">' + usdLine(costUsd(m.id)) + ' · ' + c.calls + '회</span></div>'
-          + '<div class="cost-line">모델 ' + r.label + ' · 입력 ' + tokenLabel(c.prompt_tokens) + ' / 출력 ' + tokenLabel(c.completion_tokens) + ' 토큰</div>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">'
+          + '<div class="cost-line" style="margin:0">모델 ' + r.label + ' · 입력 ' + tokenLabel(c.prompt_tokens) + ' / 출력 ' + tokenLabel(c.completion_tokens) + ' 토큰</div>'
+          + '<button type="button" class="btn ghost" data-reset-cost="' + m.id + '" style="padding:4px 9px;font-size:11px;flex-shrink:0">초기화</button>'
+          + '</div>'
           + '</div>';
       }).join("");
     }
@@ -3153,6 +3156,19 @@ body:not(.clay) .composer .send{border-radius:10px}
       SECRETARIES.forEach(function(w){ state.limits[w].used = 0; });
       persist(); pushStatus(); renderLimits();
       toast("오늘 사용량을 0으로 되돌렸어요");
+    };
+  }
+  if($("#usageCards")){
+    $("#usageCards").onclick = function(e){
+      var btn = e.target.closest("[data-reset-cost]");
+      if(!btn) return;
+      var id = btn.getAttribute("data-reset-cost");
+      if(!aiCost[id]) return;
+      aiCost[id] = {calls:0, prompt_tokens:0, completion_tokens:0};
+      saveCost();
+      renderAiCost();
+      var nm = (PEOPLE[id] && PEOPLE[id].name) || id;
+      toast(nm + " 토큰·금액을 0으로 초기화했어요");
     };
   }
   if($("#btnResetCostPanel")){
