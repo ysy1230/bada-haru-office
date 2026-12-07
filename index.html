@@ -2325,7 +2325,8 @@ body:not(.clay) .composer .send{border-radius:10px}
       if(st){
         st.title = s.state;
         st.setAttribute("aria-label", s.state);
-        st.style.background = s.state === "작업 중" ? "#D07C3B"
+        st.style.background = (w === "namu" && !namuOn()) ? "#A2938A"
+          : s.state === "작업 중" ? "#D07C3B"
           : s.state === "회의 중" ? "#5B7FC7"
           : s.state === "대화 중" ? "#8A6FBF"
           : s.state === "자리 비움" ? "#A2938A"
