@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF6EC">
-<meta name="description" content="예지님의 비서실 — 바다·하루·제미나이(토끼)가 다섯 방에서 함께 일하는 3D 클레이 미니 오피스와 방별 채팅방">
+<meta name="description" content="예지님의 비서실 — 바다·하루·제미나이(토끼)·나무(코알라)가 다섯 방에서 함께 일하는 3D 클레이 미니 오피스와 방별 채팅방">
 <title>🐯 예지의 비서실</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="🐯 예지의 비서실">
-<meta property="og:description" content="예지님과 AI 비서 바다·하루·제미나이(토끼)가 다섯 방에서 함께 일하는 클레이 미니 오피스">
+<meta property="og:description" content="예지님과 AI 비서 바다·하루·나무(코알라)·제미나이(토끼)가 다섯 방에서 함께 일하는 클레이 미니 오피스">
 <meta property="og:image" content="assets/office-map.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%AF%3C/text%3E%3C/svg%3E">
@@ -250,6 +250,11 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .actor[data-who="gpt"] .who{background:#F3F8EC;color:#4F6B38;box-shadow:0 0 0 1.5px #D9E7C9,0 2px 5px rgba(80,45,15,.2)}
 .actor[data-who="claude"]{width:13.5%;min-width:46px;max-width:94px}
 .actor[data-who="claude"] .who{background:#FFF0E6;color:#9A4B2C;box-shadow:0 0 0 1.5px #F2D2BF,0 2px 5px rgba(80,45,15,.2)}
+.actor[data-who="namu"]{width:13.5%;min-width:46px;max-width:94px}
+.actor[data-who="namu"] .who{background:#F2F6F8;color:#546974;box-shadow:0 0 0 1.5px #D9E4EA,0 2px 5px rgba(45,60,70,.2)}
+/* 나무 OFF — 자는 동안은 캐릭터를 흐리게 */
+.actor.namu-off .actor-inner{filter:grayscale(.8) opacity(.5) drop-shadow(0 4px 5px rgba(80,45,15,.22))}
+.actor.namu-off .who:after{content:" 💤"}
 .actor.sel .actor-inner{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 6px 8px rgba(80,45,15,.45))}
 .actor.sel .who{background:#FFF0DC;color:#8F4F1F;box-shadow:0 0 0 2px #E8A75E,0 2px 5px rgba(80,45,15,.2)}
 .actor.press{transform:translate(-50%,-92%) scale(.94)}
@@ -317,6 +322,7 @@ body.clay .map-card{background:linear-gradient(180deg,#FBEEDF,#F3DEC7);box-shado
 .motion-on .actor[data-room="life"][data-who="gemini"] .actor-inner{animation-duration:1.22s;animation-delay:-.9s}
 .motion-on .actor[data-who="gpt"] .actor-inner{animation-delay:-1.9s;animation-duration:3.5s}
 .motion-on .actor[data-who="claude"] .actor-inner{animation-delay:-2.6s;animation-duration:3.9s}
+.motion-on .actor[data-who="namu"] .actor-inner{animation-delay:-1.2s;animation-duration:3.7s}
 .motion-on .actor[data-room="meeting"] .actor-inner{animation:nod 2.8s ease-in-out infinite;transform-origin:50% 90%}
 .motion-on .actor[data-room="meeting"][data-who="bada"] .actor-inner{animation-delay:-.9s;animation-duration:3.2s}
 .motion-on .actor[data-room="meeting"][data-who="haru"] .actor-inner{animation-delay:-1.7s;animation-duration:2.6s}
@@ -422,6 +428,7 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
 .msg[data-who="gemini"] .bubble{background:#FFF3EE;border-color:#F7DCD0}
 .msg[data-who="gpt"] .bubble{background:#F2F8EA;border-color:#DCEBC9}
 .msg[data-who="claude"] .bubble{background:#FFF1E7;border-color:#F3D6C3}
+.msg[data-who="namu"] .bubble{background:#F3F7F9;border-color:#DDE7EC}
 .msg.mine .bubble{background:#FFE9A9;border-color:#F6D97F;color:#4A3416}
 .msg .tools{display:flex;gap:6px;margin-top:4px;opacity:0;transition:opacity .15s}
 .msg:hover .tools,.msg:focus-within .tools{opacity:1}
@@ -458,6 +465,8 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
 .mentions button.relay{border-style:dashed;color:#A9751A}
 .mentions button.pin-all{border-color:#D8B48A;color:#8A5A31;background:#FFF7EB}
 .mentions button.pin-all.on{background:#C26D27;border-color:#C26D27;color:#fff}
+.mentions button.namu-toggle{border-color:#C9DCE4;color:#4B6572;background:#F3F9FB}
+.mentions button.namu-toggle.on{background:#3F8F6A;border-color:#3F8F6A;color:#fff}
 .mentions .sep{flex:0 0 auto;width:1px;background:#EEDFC9;margin:4px 2px}
 .composer{display:flex;gap:7px;padding:9px 12px 11px;background:#FFF9F1;align-items:flex-end}
 .composer textarea{
@@ -700,7 +709,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     <div class="logo"><img src="assets/boss.png" alt="예지님"></div>
     <div class="brand">
       <h1>예지의 비서실</h1>
-      <p id="brandSub">🐧 바다 · 🐿️ 하루 · 🐰 제미나이 · 🐶 지피티 · 🐻 클로드 — 다섯 비서와 함께하는 다섯 방 미니 오피스</p>
+      <p id="brandSub">🐧 바다 · 🐿️ 하루 · 🐨 나무 · 🐰 제미나이 · 🐶 지피티 · 🐻 클로드 — 여섯 비서와 함께하는 다섯 방 미니 오피스</p>
     </div>
     <div class="top-actions">
       <span class="badge demo" id="connBadge"><span class="dot"></span>데모 모드</span>
@@ -794,6 +803,16 @@ body:not(.clay) .composer .send{border-radius:10px}
                 <span class="say" data-role="say" aria-hidden="true"></span>
               </span>
             </button>
+
+            <button class="actor" id="actorNamu" data-who="namu" style="left:60%;top:70%" aria-label="나무">
+              <span class="actor-inner">
+                <img src="assets/namu.png" alt="나무">
+                <span class="state" data-role="state" title="대기 중" aria-label="대기 중"></span>
+                <span class="who">나무</span>
+                <span class="mood" data-role="mood" aria-hidden="true"></span>
+                <span class="say" data-role="say" aria-hidden="true"></span>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -828,8 +847,11 @@ body:not(.clay) .composer .send{border-radius:10px}
           <div class="chat-log" id="chatLog" aria-live="polite"></div>
 
           <div class="mentions" id="mentionBar">
+            <button type="button" class="namu-toggle" id="btnNamuToggle" aria-pressed="false" title="나무 5분 감지를 켜고 꺼요">🐨 나무 OFF</button>
+            <span class="sep" aria-hidden="true"></span>
             <button data-insert="@바다 ">🐧 @바다</button>
             <button data-insert="@하루 ">🐿️ @하루</button>
+            <button data-insert="@나무 ">🐨 @나무</button>
             <button class="gem" data-insert="@제미나이 ">🐰 @제미나이</button>
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
@@ -961,9 +983,27 @@ body:not(.clay) .composer .send{border-radius:10px}
             <option value="자리 비움">자리 비움</option>
           </select>
         </div>
+        <div class="who-card">
+          <div class="top">
+            <img src="assets/namu.png" alt="나무">
+            <div>
+              <h4>나무 <span class="pill" id="pillNamu">대기 중</span></h4>
+              <div class="role">코알라 비서 · 살림·기록 정리</div>
+            </div>
+          </div>
+          <div class="line">📍 위치 <b id="locNamu">가족살림방</b></div>
+          <div class="line">🗂️ 하는 일 <b id="noteNamu">느긋하게 대기 중</b></div>
+          <select data-status-who="namu" aria-label="나무 상태">
+            <option value="대기 중">대기 중</option>
+            <option value="작업 중">작업 중</option>
+            <option value="회의 중">회의 중</option>
+            <option value="대화 중">대화 중</option>
+            <option value="자리 비움">자리 비움</option>
+          </select>
+        </div>
       </div>
       <div class="card" style="margin-top:12px">
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 여섯이 나눠 맡는 일</div>
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">🤝 일곱이 나눠 맡는 일</div>
         <div style="font-size:12px;color:#7A5B41;line-height:1.8">
           · <b>예지님</b> — 방향 지시, 최종 결정, 큰일 날 때 부르기<br>
           · <b>바다</b> — 일정 정리, 자료 조사, 예약·주문 실행<br>
@@ -971,6 +1011,7 @@ body:not(.clay) .composer .send{border-radius:10px}
           · <b>제미나이 🐰</b> — 긴 자료 요약, 번역, 새로운 관점의 아이디어<br>
           · <b>지피티 🐶</b> — 아이디어 발산, 초안 쓰기, 계획 세우기<br>
           · <b>클로드 🐻</b> — 긴 글 다듬기, 꼼꼼한 검토, 근거 찾기<br>
+          · <b>나무 🐨</b> — 살림·기록 정리, 느긋하게 꼼꼼한 마무리 (🐨 나무 ON 일 때 답해요)<br>
           · <b>함께</b> — 채팅방에서 같은 안건을 <b>바다 → 하루 → 제미나이 → 지피티 → 클로드</b> 순서로 검토
         </div>
       </div>
@@ -1196,7 +1237,8 @@ body:not(.clay) .composer .send{border-radius:10px}
     haru:  {name:"하루",     emoji:"🐿️", img:"assets/haru.png",   sit:"assets/haru-sit.png",   coffee:"assets/haru-coffee.png",   role:"글쓰기·요약·아이디어 담당"},
     gemini:{name:"제미나이", emoji:"🐰", img:"assets/gemini.png", sit:"assets/gemini-sit.png", coffee:"assets/gemini-coffee.png", role:"토끼 비서 · 아이디어·번역·요약"},
     gpt:   {name:"지피티",   emoji:"🐶", img:"assets/gpt.png",    sit:"assets/gpt-sit.png",    coffee:"assets/gpt-coffee.png",    role:"강아지 비서 · 아이디어·초안"},
-    claude:{name:"클로드",   emoji:"🐻", img:"assets/claude.png", sit:"assets/claude-sit.png", coffee:"assets/claude-coffee.png", role:"곰 비서 · 긴 글·꼼꼼한 검토"}
+    claude:{name:"클로드",   emoji:"🐻", img:"assets/claude.png", sit:"assets/claude-sit.png", coffee:"assets/claude-coffee.png", role:"곰 비서 · 긴 글·꼼꼼한 검토"},
+    namu:  {name:"나무",     emoji:"🐨", img:"assets/namu.png",   sit:"assets/namu-sit.png",   coffee:"assets/namu-coffee.png",   role:"코알라 비서 · 살림·기록 정리"}
   };
   // 답 옮기기·멘션에 바로 나오는 다른 AI들 (이미지 없이 이모지 아바타)
   var EXTRA = {
@@ -1219,11 +1261,19 @@ body:not(.clay) .composer .send{border-radius:10px}
   var GREETING_SUFFIX = "\n\n(방금 것은 안건 토의가 아니라 가벼운 인사·부름이에요. 정리 형식을 쓰지 말고 1~2문장으로 자연스럽게 답해 주세요.)";
   var SIT_ROOMS = {meeting:true, blog:true, travel:true, life:true};   // 자리에 앉아 일하는 방
   var COFFEE_IDX = {0:true, 1:true, 2:true};              // 탕비실 커피 자리
-  var ALL_PEOPLE = ["boss", "bada", "haru", "gemini", "gpt", "claude"];
+  var ALL_PEOPLE = ["boss", "bada", "haru", "namu", "gemini", "gpt", "claude"];
   var SECRETARIES = ["bada", "haru", "gemini", "gpt", "claude"];
-  var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru", gemini:"#actorGemini", gpt:"#actorGpt", claude:"#actorClaude"};
-  var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru", gemini:"Gemini", gpt:"Gpt", claude:"Claude"};
+  // 채팅 머리·할 일 순환에 쓰는 순서 (나무는 5분 감지가 답하는 비서예요)
+  var CHAT_PEOPLE = ["bada", "haru", "namu", "gemini", "gpt", "claude"];
+  // 브라우저가 아니라 5분 감지 스크립트가 답하는 비서들 (멘션·호출 해석에만 씀)
+  var PICKLE_PEOPLE = ["bada", "haru", "namu"];
+  var ACTOR_ID = {boss:"#actorBoss", bada:"#actorBada", haru:"#actorHaru", namu:"#actorNamu", gemini:"#actorGemini", gpt:"#actorGpt", claude:"#actorClaude"};
+  var CARD_KEY = {boss:"Boss", bada:"Bada", haru:"Haru", namu:"Namu", gemini:"Gemini", gpt:"Gpt", claude:"Claude"};
   var DB_PATHS = {messages:"/messages", status:"/status", tasks:"/tasks", memos:"/memos", flow:"/meeting_flow"};
+  /* 🐨 나무 ON/OFF — 브라우저 localStorage 와 공유 DB(/status/namu_active) 에 함께 남겨,
+     나무의 5분 감지 check.sh 가 그대로 읽을 수 있게 해요. 개인정보는 넣지 않습니다. */
+  var NAMU_KEY = "bada-haru-office:namu";
+  var NAMU_PATH = "/status/namu_active";
 
   /* ================= 기본 상태 ================= */
   function defaults(){
@@ -1249,8 +1299,10 @@ body:not(.clay) .composer .send{border-radius:10px}
         haru:{state:"작업 중", room:"blog", note:"초안 정리 중"},
         gemini:{state:"대기 중", room:"blog", note:"번역·아이디어 준비 중"},
         gpt:{state:"대기 중", room:"meeting", note:"아이디어 준비 중"},
-        claude:{state:"대기 중", room:"lounge", note:"커피 한 잔 하는 중"}
+        claude:{state:"대기 중", room:"lounge", note:"커피 한 잔 하는 중"},
+        namu:{state:"대기 중", room:"life", note:"느긋하게 대기 중"}
       },
+      namu:{active:false, updatedAt:0},
       limits:{
         bada:{used:0, cap:50},
         haru:{used:0, cap:50},
@@ -1728,6 +1780,18 @@ body:not(.clay) .composer .send{border-radius:10px}
         });
         if(typeof L.memo === "string") state.limits.memo = L.memo.slice(0,600);
       }
+      // 🐨 /status/namu_active — 다른 기기에서 켜고 껐어도 같이 맞춰요
+      var na = data.status.namu_active;
+      if(na && typeof na === "object"){
+        var naAt = Number(na.updatedAt) || 0;
+        if(naAt >= (Number(state.namu && state.namu.updatedAt) || 0)){
+          var naOn = (na.active === true || na.active === "true");
+          if(!state.namu || state.namu.active !== naOn || state.namu.updatedAt !== naAt){
+            state.namu = {active: naOn, updatedAt: naAt};
+            saveNamuLocal();
+          }
+        }
+      }
     }
     if(Array.isArray(data.tasks)){
       state.tasks = data.tasks.filter(function(t){ return t && t.text; }).map(function(t){
@@ -1830,7 +1894,50 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!isLive()) return;
     var payload = {limits: state.limits};
     ALL_PEOPLE.forEach(function(w){ payload[w] = state.status[w]; });
+    // 전체를 PUT 하므로, 나무 ON/OFF 도 같이 실어 지워지지 않게 해요
+    payload.namu_active = {active: namuOn(), updatedAt: Number(state.namu && state.namu.updatedAt) || 0};
     dbPut(DB_PATHS.status, payload).catch(function(){ toast("상태를 DB에 저장하지 못했어요"); });
+  }
+  /* ================= 🐨 나무 ON/OFF ================= */
+  function namuOn(){ return !!(state.namu && state.namu.active); }
+  function saveNamuLocal(){
+    try{ localStorage.setItem(NAMU_KEY, JSON.stringify({active: namuOn(), updatedAt: Number(state.namu && state.namu.updatedAt) || 0})); }catch(e){}
+  }
+  function loadNamuLocal(){
+    try{
+      var v = JSON.parse(localStorage.getItem(NAMU_KEY) || "null");
+      if(!v || typeof v !== "object") return null;
+      return {active: v.active === true, updatedAt: Number(v.updatedAt) || 0};
+    }catch(e){ return null; }
+  }
+  function renderNamuToggle(){
+    var on = namuOn();
+    var btn = $("#btnNamuToggle");
+    if(btn){
+      btn.classList.toggle("on", on);
+      btn.textContent = "🐨 나무 " + (on ? "ON" : "OFF");
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.title = on ? "나무가 5분마다 새 글을 확인해요 — 누르면 OFF" : "나무가 쉬고 있어요 — 누르면 ON";
+    }
+    var actor = $("#actorNamu");
+    if(actor) actor.classList.toggle("namu-off", !on);
+    var pill = $("#pillNamu");
+    if(pill) pill.textContent = on ? ((state.status.namu && state.status.namu.state) || "대기 중") : "OFF · 쉬는 중";
+  }
+  function setNamuActive(on, opts){
+    opts = opts || {};
+    var prev = namuOn();
+    state.namu = {active: !!on, updatedAt: Date.now()};
+    saveNamuLocal();
+    if(isLive()){
+      dbPut(NAMU_PATH, {active: !!on, updatedAt: state.namu.updatedAt}).catch(function(){
+        toast("나무 ON/OFF를 DB에 저장하지 못했어요");
+      });
+    }
+    renderAll();
+    if(!opts.silent && prev !== !!on){
+      toast(on ? "🐨 나무 ON — 이제 5분마다 새 글을 확인해요" : "🐨 나무 OFF — 나무가 쉬어요");
+    }
   }
   function pushPerson(who){
     if(!isLive()) return;
@@ -1872,8 +1979,12 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!bar) return;
     var ais = activeAIs();
     var lead = ais[0] ? ais[0].name : "제미나이";
-    var html = '<button data-insert="@바다 ">🐧 @바다</button>'
-      + '<button data-insert="@하루 ">🐿️ @하루</button>';
+    var namu = namuOn();
+    var html = '<button type="button" class="namu-toggle' + (namu ? ' on' : '') + '" id="btnNamuToggle" aria-pressed="' + (namu ? 'true' : 'false') + '">🐨 나무 ' + (namu ? 'ON' : 'OFF') + '</button>'
+      + '<span class="sep" aria-hidden="true"></span>'
+      + '<button data-insert="@바다 ">🐧 @바다</button>'
+      + '<button data-insert="@하루 ">🐿️ @하루</button>'
+      + '<button data-insert="@나무 ">🐨 @나무</button>';
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
@@ -1912,13 +2023,17 @@ body:not(.clay) .composer .send{border-radius:10px}
     renderMemo();
     renderChips();
     renderGemBadge();
+    renderNamuToggle();
   }
 
   function renderChips(){
     var rooms = {};
     ALL_PEOPLE.forEach(function(w){ rooms[state.status[w].room] = true; });
     var roomCount = Object.keys(rooms).length;
-    var on = ALL_PEOPLE.filter(function(w){ return state.status[w].state !== "자리 비움"; }).length;
+    var on = ALL_PEOPLE.filter(function(w){
+      if(w === "namu" && !namuOn()) return false;   // 🐨 OFF 면 자리 비움처럼 세지 않아요
+      return state.status[w].state !== "자리 비움";
+    }).length;
     $("#roomChip").textContent = "🟢 " + roomCount + "/" + ROOM_ORDER.length + "개 방 사용 중";
     $("#onChip").textContent = "👥 ON " + on + "명";
   }
@@ -1986,7 +2101,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   function renderChatPeople(){
     var box = $("#chatPeople");
     if(!box) return;
-    box.innerHTML = SECRETARIES.map(function(w){
+    box.innerHTML = CHAT_PEOPLE.map(function(w){
       var p = PEOPLE[w];
       return '<img class="cp" src="' + p.img + '" alt="' + esc(p.name) + '" title="' + esc(p.name) + '">';
     }).join("");
@@ -2396,7 +2511,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   /* ================= 채팅 ================= */
   function bubbleText(text){
     var t = esc(text).replace(/\n/g, "<br>");
-    return t.replace(/@(바다|하루|제미나이|지피티|클로드|전체|전부)/g, '<b class="mention">@$1</b>');
+    return t.replace(/@(바다|하루|나무|제미나이|지피티|클로드|전체|전부)/g, '<b class="mention">@$1</b>');
   }
 
   function bubbleHtml(m){
@@ -2532,20 +2647,24 @@ body:not(.clay) .composer .send{border-radius:10px}
     }
     if(/바다|bada/i.test(s)) return "bada";
     if(/하루|haru/i.test(s)) return "haru";
+    if(/나무|namu/i.test(s)) return "namu";
     return "";
   }
   function teamIds(){
-    return ["bada","haru"].concat(activeAIs().map(function(m){ return m.id; }));
+    return PICKLE_PEOPLE.concat(activeAIs().map(function(m){ return m.id; }));
   }
   function memberMatch(id){
     var m = aiMember(id);
     if(m) return m.match;
-    return id === "bada" ? /바다|bada/i : id === "haru" ? /하루|haru/i : null;
+    if(id === "bada") return /바다|bada/i;
+    if(id === "haru") return /하루|haru/i;
+    if(id === "namu") return /나무|namu/i;
+    return null;
   }
   function parseSpeech(text){
     var t = String(text||"");
     var team = teamIds();
-    var hasSpecificMention = /@\s*(바다|하루|제미나이|지피티|클로드|bada|haru|gemini|gpt|claude)/i.test(t);
+    var hasSpecificMention = /@\s*(바다|하루|나무|제미나이|지피티|클로드|bada|haru|namu|gemini|gpt|claude)/i.test(t);
     var explicitAll = /@\s*(전체|전부)/.test(t);
     var all = explicitAll || (!hasSpecificMention && /(^|\s)전부(\s|$|[,.!?])|전부\s*(불러|에게|한테)/.test(t));
     var order = [];
@@ -2579,6 +2698,11 @@ body:not(.clay) .composer .send{border-radius:10px}
         "아이디어 두 개 떠올랐어요. 곧 이 방에 적어 둘게요.",
         "좋아요, 목록에 올려 둘게요."
       ],
+      namu:[
+        "🐨 (데모) 나무예요. 살림·기록은 제가 천천히 정리해 둘게요.",
+        "🐨 (데모) 지금은 흉내만 내는 연습 중이에요. 나무 ON 이면 5분마다 새 글을 확인해요.",
+        "🐨 (데모) 급하지 않은 건 맡겨 주세요. 꼼꼼히 적어 둘게요."
+      ],
       gemini:[
         "🐰 (데모) 지금은 흉내만 내고 있어요. 설정에서 중계 서버 주소를 넣으면 진짜로 답할게요.",
         "🐰 (데모) 긴 글 요약이나 번역은 중계 서버를 연결하면 바로 도와드릴 수 있어요.",
@@ -2598,6 +2722,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var picks = info.order.length ? info.order : info.targets;
     picks.forEach(function(w, i){
       if(!lines[w]) return;
+      if(w === "namu" && !namuOn()) return;   // 🐨 OFF 면 데모에서도 잠잠해요
       if(aiMember(w) && normUrl(settings.workerUrl)) return;   // 진짜 AI가 답할 차례
       var text = lines[w][Math.floor(Math.random()*lines[w].length)];
       setTimeout(function(){ addMessage(w, text, room); }, 700 + i*800 + Math.random()*400);
@@ -2741,7 +2866,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     var forceDiscuss = /검증|평가|토의|장단점|허점|비교/.test(t);
     if(roomIdOf(room) === "lounge" && !forceDiscuss) return true;
     // 그 외 방에서는 출석·인사·짧은 리액션만 가벼운 대화로 처리하고, 작업·질문 지시는 클로드가 마지막에 답해요
-    var core = t.replace(/@\s*(바다|하루|제미나이|지피티|클로드|전체|전부|bada|haru|gemini|gpt|claude)/gi, "")
+    var core = t.replace(/@\s*(바다|하루|나무|제미나이|지피티|클로드|전체|전부|bada|haru|namu|gemini|gpt|claude)/gi, "")
                 .replace(/^(전부|다들)\s+/, "")
                 .trim();
     if(!core) return true;
@@ -2871,6 +2996,9 @@ body:not(.clay) .composer .send{border-radius:10px}
     var info = parseSpeech(text);
     if(ui.pinAll && !info.targets.length){
       info = parseSpeech("전부 " + text);
+    }
+    if((info.targets.indexOf("namu") >= 0 || /@\s*(나무|namu)/i.test(text)) && !namuOn()){
+      addNotice("🐨 나무가 OFF 상태예요. 위의 🐨 나무 ON 을 누르면 5분 감지가 이어서 답해요.");
     }
     if(!isLive()) demoReply(info, room);
     var aiTargets = info.targets.filter(function(w){ return !!aiMember(w); });
@@ -3093,6 +3221,12 @@ body:not(.clay) .composer .send{border-radius:10px}
   }
   syncPinAllUI();
   $("#mentionBar").addEventListener("click", function(e){
+    var nt = e.target.closest("#btnNamuToggle");
+    if(nt){
+      setNamuActive(!namuOn());
+      chatInput.focus();
+      return;
+    }
     var pin = e.target.closest("#btnPinAll");
     if(pin){
       ui.pinAll = !ui.pinAll;
@@ -3651,8 +3785,15 @@ body:not(.clay) .composer .send{border-radius:10px}
     if(!state.status.gemini) state.status.gemini = defaults().status.gemini;
     if(!state.status.gpt) state.status.gpt = defaults().status.gpt;
     if(!state.status.claude) state.status.claude = defaults().status.claude;
+    if(!state.status.namu) state.status.namu = defaults().status.namu;
     if(!state.limits.gpt) state.limits.gpt = {used:0, cap:30};
     if(!state.limits.claude) state.limits.claude = {used:0, cap:30};
+    // 🐨 나무 ON/OFF — 이 브라우저에 저장된 값(없으면 OFF 부터)
+    if(!state.namu || typeof state.namu !== "object") state.namu = {active:false, updatedAt:0};
+    var namuLocal = loadNamuLocal();
+    if(namuLocal && Number(namuLocal.updatedAt) >= (Number(state.namu.updatedAt)||0)){
+      state.namu = {active: !!namuLocal.active, updatedAt: Number(namuLocal.updatedAt)||0};
+    }
     conn.url = normUrl(settings.dbUrl);
     conn.workerDb = !!(settings.useWorkerDb && workerDbReady());
     conn.mode = (conn.url || conn.workerDb) ? "live" : "demo";
