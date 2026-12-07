@@ -430,14 +430,6 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
 .msg[data-who="claude"] .bubble{background:#FFF1E7;border-color:#F3D6C3}
 .msg[data-who="namu"] .bubble{background:#F3F7F9;border-color:#DDE7EC}
 .msg.mine .bubble{background:#FFE9A9;border-color:#F6D97F;color:#4A3416}
-.msg .tools{display:flex;gap:6px;margin-top:4px;opacity:0;transition:opacity .15s}
-.msg:hover .tools,.msg:focus-within .tools{opacity:1}
-.msg .tools button{
-  border:1px solid #EEDFC9;background:#fff;border-radius:9px;font-size:10.5px;font-weight:800;
-  color:#9A7B5F;padding:3px 8px;
-}
-.msg .tools button:active{background:#FBEEDD}
-@media (hover:none){ .msg .tools{opacity:.9} }
 .chat-empty{text-align:center;color:#B39C87;font-size:12px;padding:40px 10px;line-height:1.9}
 .notice{
   align-self:center;max-width:92%;text-align:center;margin:8px 0;
@@ -463,8 +455,6 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
 .mentions button:active{background:#FCEEDD}
 .mentions button.gem{border-color:#E9D5BC;color:#8A5A31;background:#FFFBF4}
 .mentions button.relay{border-style:dashed;color:#A9751A}
-.mentions button.pin-all{border-color:#D8B48A;color:#8A5A31;background:#FFF7EB}
-.mentions button.pin-all.on{background:#C26D27;border-color:#C26D27;color:#fff}
 .mentions button.namu-toggle{border-color:#C9DCE4;color:#4B6572;background:#F3F9FB}
 .mentions button.namu-toggle.on{background:#3F8F6A;border-color:#3F8F6A;color:#fff}
 .mentions .sep{flex:0 0 auto;width:1px;background:#EEDFC9;margin:4px 2px}
@@ -478,6 +468,13 @@ body.clay .chat-card{box-shadow:var(--shadow), inset 0 1px 0 #fff;border-color:#
   flex:0 0 auto;width:40px;height:40px;border-radius:13px;border:1px solid #EDD8BE;background:#fff;
   font-size:15px;color:#8A5A31;
 }
+.composer .pin-toggle{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:40px;
+  padding:0 11px;border-radius:13px;border:1px solid #D8B48A;background:#FFF7EB;
+  font-size:11.5px;font-weight:800;color:#8A5A31;white-space:nowrap;line-height:1;
+}
+.composer .pin-toggle.on{background:#C26D27;border-color:#C26D27;color:#fff}
+.composer .pin-toggle:active{background:#FCEEDD}
 .composer .send{
   flex:0 0 auto;border:0;border-radius:13px;padding:0 16px;height:40px;font-weight:800;font-size:13px;color:#fff;
   background:linear-gradient(180deg,#B0713F,#8F5528);box-shadow:0 3px 9px rgba(140,85,40,.28);
@@ -593,12 +590,6 @@ textarea.memo:focus{border-color:#D6A76F;box-shadow:0 0 0 3px rgba(214,167,111,.
 .test-out.ok{display:block;background:#E8F6EC;color:#2F8B55}
 .test-out.bad{display:block;background:#FDEDEA;color:#B0473B}
 .divider{height:1px;background:#F2E5D5;margin:18px 0 0}
-.who-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.who-pick button{
-  border:1px solid #EDD8BE;background:#fff;border-radius:999px;padding:7px 12px;
-  font-size:11.5px;font-weight:800;color:#8A5A31;
-}
-.who-pick button.on{background:#8F5528;border-color:#8F5528;color:#fff}
 
 /* ---------- lock ---------- */
 .lock{position:fixed;inset:0;z-index:140;display:none;background:
@@ -649,6 +640,7 @@ body:not(.clay) .msg .bubble{border-radius:10px}
 body:not(.clay) .room-row{border-radius:10px;box-shadow:none}
 body:not(.clay) .composer textarea{border-radius:10px}
 body:not(.clay) .composer .send{border-radius:10px}
+body:not(.clay) .composer .pin-toggle{border-radius:10px}
 
 @media (min-width:720px){
   .app{max-width:1180px;padding:16px 22px 50px}
@@ -699,6 +691,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   .tab span{font-size:13px}
   .brand h1{font-size:16px}
   .mentions button{font-size:11px;padding:5px 9px}
+  .composer .pin-toggle{font-size:10.5px;padding:0 8px}
 }
 </style>
 </head>
@@ -855,11 +848,10 @@ body:not(.clay) .composer .send{border-radius:10px}
             <button class="gem" data-insert="@제미나이 ">🐰 @제미나이</button>
             <button class="gem" data-insert="@지피티 ">🐶 @지피티</button>
             <button class="gem" data-insert="@클로드 ">🐻 @클로드</button>
-            <button type="button" class="pin-all" id="btnPinAll">📌 전부 고정 OFF</button>
           </div>
 
           <form class="composer" id="chatForm">
-            <button type="button" class="tool-btn" id="btnCopyOpen" title="답 옮기기" aria-label="답 옮기기">📋</button>
+            <button type="button" class="pin-toggle" id="btnPinAll" aria-pressed="false" title="전부 부르기 고정">📌 전부 OFF</button>
             <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기" enterkeyhint="send" autocomplete="off"></textarea>
             <button class="send" type="submit" id="chatSend">전송</button>
           </form>
@@ -1127,33 +1119,6 @@ body:not(.clay) .composer .send{border-radius:10px}
   </div>
 </div>
 
-<!-- 답 옮기기 모달 -->
-<div class="modal" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
-  <div class="sheet">
-    <h3 id="copyTitle">📋 답 옮기기</h3>
-    <p class="sub">다른 AI(GPT·클로드 등)가 써 준 답을 그대로 붙여 넣고, 채팅방에 올릴 이름을 골라요.</p>
-    <div class="field">
-      <label>누구의 답으로 올릴까요?</label>
-      <div class="who-pick" id="copyWho">
-        <button type="button" data-who="bada" class="on">🐧 바다</button>
-        <button type="button" data-who="haru">🐿️ 하루</button>
-        <button type="button" data-who="gemini">🐰 제미나이</button>
-        <button type="button" data-who="gpt">🤖 GPT</button>
-        <button type="button" data-who="claude">📙 클로드</button>
-      </div>
-      <input id="copyCustom" placeholder="다른 이름으로 올리려면 여기에 (예: 코파일럿)" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="copyText">답 내용</label>
-      <textarea class="memo" id="copyText" style="min-height:150px" placeholder="복사해 온 답을 그대로 붙여 넣으세요"></textarea>
-    </div>
-    <div class="actions">
-      <button class="btn ghost" id="copyCancel" type="button">취소</button>
-      <button class="btn" id="copySend" type="button">올리기</button>
-    </div>
-  </div>
-</div>
-
 <!-- 비밀방 잠금 화면 -->
 <div class="lock" id="roomLock">
   <div class="box">
@@ -1240,7 +1205,7 @@ body:not(.clay) .composer .send{border-radius:10px}
     claude:{name:"클로드",   emoji:"🐻", img:"assets/claude.png", sit:"assets/claude-sit.png", coffee:"assets/claude-coffee.png", role:"곰 비서 · 긴 글·꼼꼼한 검토"},
     namu:  {name:"나무",     emoji:"🐨", img:"assets/namu.png",   sit:"assets/namu-sit.png",   coffee:"assets/namu-coffee.png",   role:"코알라 비서 · 살림·기록 정리"}
   };
-  // 답 옮기기·멘션에 바로 나오는 다른 AI들 (이미지 없이 이모지 아바타)
+  // 멘션에 바로 나오는 다른 AI들 (이미지 없이 이모지 아바타)
   var EXTRA = {
     you:   {name:"예지님", emoji:"🐯", img:"assets/boss.png"}
   };
@@ -1988,7 +1953,6 @@ body:not(.clay) .composer .send{border-radius:10px}
     ais.forEach(function(m){
       html += '<button class="gem" data-insert="@' + esc(m.name) + ' ">' + m.emoji + ' @' + esc(m.name) + '</button>';
     });
-    html += '<button type="button" class="pin-all' + (ui.pinAll ? ' on' : '') + '" id="btnPinAll">📌 전부 고정 ' + (ui.pinAll ? 'ON' : 'OFF') + '</button>';
     bar.innerHTML = html;
   }
 
@@ -2550,12 +2514,10 @@ body:not(.clay) .composer .send{border-radius:10px}
       var p = personOf(m.who);
       var ava = mine ? "" : (compact ? '<span class="ava ghost"></span>' : avatarHtml(m.who, "ava"));
       var name = (mine || compact) ? "" : '<div class="name">' + esc(p.name) + '</div>';
-      var tools = mine ? "" : '<div class="tools"><button type="button" data-copy="' + esc(m.id) + '">📋 답 옮기기</button></div>';
       html += '<div class="msg' + (mine ? " mine" : "") + (compact ? " compact" : "") + '" data-who="' + esc(m.who) + '" data-id="' + esc(m.id) + '">'
         + ava
         + '<div class="stack">' + name
         + '<div class="line"><div class="bubble">' + bubbleHtml(m) + '</div><span class="time">' + timeOf(m.ts) + '</span></div>'
-        + tools
         + '</div></div>';
       lastWho = m.who;
     });
@@ -3054,39 +3016,6 @@ body:not(.clay) .composer .send{border-radius:10px}
     });
   }
 
-  /* ---------- 답 옮기기 ---------- */
-  var copyWho = "bada";
-  function openCopy(text, who){
-    copyWho = who || copyWho || "bada";
-    $("#copyText").value = text || "";
-    $("#copyCustom").value = "";
-    $$("#copyWho button").forEach(function(b){
-      b.classList.toggle("on", b.getAttribute("data-who") === copyWho);
-    });
-    $("#copyModal").classList.add("open");
-    setTimeout(function(){ $("#copyText").focus(); }, 120);
-  }
-  function closeCopy(){ $("#copyModal").classList.remove("open"); }
-  $$("#copyWho button").forEach(function(b){
-    b.onclick = function(){
-      copyWho = b.getAttribute("data-who");
-      $("#copyCustom").value = "";
-      $$("#copyWho button").forEach(function(x){ x.classList.toggle("on", x === b); });
-    };
-  });
-  $("#copyCancel").onclick = closeCopy;
-  $("#copyModal").onclick = function(e){ if(e.target === this) closeCopy(); };
-  $("#copySend").onclick = function(){
-    var text = $("#copyText").value.trim();
-    var custom = $("#copyCustom").value.trim();
-    if(!text){ toast("옮길 답 내용을 먼저 붙여 넣어 주세요"); return; }
-    var who = custom ? custom : copyWho;
-    addMessage(who, text);
-    closeCopy();
-    toast(personOf(normWho(who)).name + "의 답으로 올렸어요");
-  };
-  $("#btnCopyOpen").onclick = function(){ openCopy("", "bada"); };
-
   /* ================= 탭 ================= */
   var WORKSPACE_TABS = {chat:true, office:true};
   var PANEL_TABS = {status:true, limit:true, memo:true};   // 할 일 탭은 뺐습니다
@@ -3212,11 +3141,12 @@ body:not(.clay) .composer .send{border-radius:10px}
     var btn = $("#btnPinAll");
     if(btn){
       btn.classList.toggle("on", !!ui.pinAll);
-      btn.textContent = "📌 전부 고정 " + (ui.pinAll ? "ON" : "OFF");
+      btn.setAttribute("aria-pressed", ui.pinAll ? "true" : "false");
+      btn.textContent = "📌 전부 " + (ui.pinAll ? "ON" : "OFF");
     }
     if(chatInput){
       chatInput.placeholder = ui.pinAll
-        ? "📌 전부 고정 켜짐 · 그냥 쓰면 전부 답해요 (@이름 쓰면 그 비서만)"
+        ? "전부에게 말 걸기"
         : "비서들에게 말 걸기";
     }
   }
@@ -3228,14 +3158,6 @@ body:not(.clay) .composer .send{border-radius:10px}
       chatInput.focus();
       return;
     }
-    var pin = e.target.closest("#btnPinAll");
-    if(pin){
-      ui.pinAll = !ui.pinAll;
-      try{ localStorage.setItem("bada_pin_all", ui.pinAll ? "1" : "0"); }catch(err){}
-      syncPinAllUI();
-      chatInput.focus();
-      return;
-    }
     var b = e.target.closest("button[data-insert]");
     if(!b) return;
     var insert = b.getAttribute("data-insert");
@@ -3244,14 +3166,12 @@ body:not(.clay) .composer .send{border-radius:10px}
     chatInput.focus();
     autoGrow();
   });
-  $("#chatLog").addEventListener("click", function(e){
-    var b = e.target.closest("[data-copy]");
-    if(!b) return;
-    var id = b.getAttribute("data-copy");
-    var m = null;
-    state.messages.forEach(function(x){ if(x.id === id) m = x; });
-    openCopy(m ? textOf(m) : "", "bada");
-  });
+  $("#btnPinAll").onclick = function(){
+    ui.pinAll = !ui.pinAll;
+    try{ localStorage.setItem("bada_pin_all", ui.pinAll ? "1" : "0"); }catch(err){}
+    syncPinAllUI();
+    chatInput.focus();
+  };
 
   // 작업 (할 일 탭을 뺐으므로 폼이 있을 때만 연결합니다)
   var taskForm = $("#taskForm");
@@ -3359,7 +3279,7 @@ body:not(.clay) .composer .send{border-radius:10px}
   $("#btnCloseSettings").onclick = function(){ modal.classList.remove("open"); };
   modal.onclick = function(e){ if(e.target === modal) modal.classList.remove("open"); };
   document.body.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ modal.classList.remove("open"); $("#copyModal").classList.remove("open"); closeSheet(); }
+    if(e.key === "Escape"){ modal.classList.remove("open"); closeSheet(); }
   });
 
   $("#btnResetCost").onclick = function(){
