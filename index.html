@@ -852,7 +852,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
 
           <form class="composer" id="chatForm">
             <button type="button" class="pin-toggle" id="btnPinAll" aria-pressed="false" title="전부 부르기 고정">📌 전부 OFF</button>
-            <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기" enterkeyhint="send" autocomplete="off"></textarea>
+            <textarea id="chatInput" rows="1" placeholder="비서들에게 말 걸기" enterkeyhint="enter" autocomplete="off"></textarea>
             <button class="send" type="submit" id="chatSend">전송</button>
           </form>
           <div class="hint-line">
@@ -3122,8 +3122,11 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     chatInput.style.height = Math.min(chatInput.scrollHeight, 132) + "px";
   }
   chatInput.addEventListener("input", autoGrow);
+  // 폰/태블릿에서는 엔터 = 줄바꿈(화면의 '전송' 버튼으로만 전송), PC에서는 엔터 = 전송(Shift+Enter = 줄바꿈)
+  var isMobileKeyboard = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.matchMedia("(hover: none)").matches);
   chatInput.addEventListener("keydown", function(e){
-    if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
+    if(!isMobileKeyboard && e.key === "Enter" && !e.shiftKey && !e.isComposing){
       e.preventDefault();
       $("#chatForm").requestSubmit ? $("#chatForm").requestSubmit() : $("#chatForm").dispatchEvent(new Event("submit"));
     }
