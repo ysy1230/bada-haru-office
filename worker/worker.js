@@ -10,7 +10,7 @@
  *   OPENAI_API_KEY   지피티를 쓸 때 (OpenAI 키)
  *   CLAUDE_API_KEY   클로드를 쓸 때 (Anthropic 키)
  *   MODEL            (선택) 제미나이 기본값 gemini-3.8-flash  ·  가벼운 모델: gemini-3.5-flash-lite
- *   OPENAI_MODEL     (선택) 지피티 기본값 gpt-4o
+ *   OPENAI_MODEL     (선택) 지피티 기본값 gpt-6.2-sol
  *   CLAUDE_MODEL     (선택) 클로드 기본값 claude-sonnet-5-5
  *   ALLOWED_ORIGINS  (선택) 쉼표로 구분한 허용 주소. 기본값 https://ysy1230.github.io
  *                           "*" 로 두면 어디서나 호출할 수 있어요(권장하지 않음).
@@ -36,7 +36,7 @@ const DB_MAX_BODY = 1_000_000;
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
-const DEFAULT_OPENAI_MODEL = "gpt-5";
+const DEFAULT_OPENAI_MODEL = "gpt-6.2-sol";
 const DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5";
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY = 28;

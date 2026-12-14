@@ -1084,7 +1084,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     <div class="field" style="margin-top:12px">
       <label>🐶🐻 AI 사용량 · 추정 금액</label>
       <div class="cost-box" id="costSummary">아직 지피티·클로드 답장이 없어요.</div>
-      <div class="hint">1M 토큰당 단가(gpt-4o 입력 $2.50·출력 $10.00 / claude sonnet 입력 $2.00·출력 $10.00)로 계산한 <b>아주 거친 추정치</b>예요. 실제 청구 금액과 다를 수 있어요.</div>
+      <div class="hint">1M 토큰당 단가(gpt-6.2-sol 입력 $2.00·출력 $10.00 / claude sonnet 입력 $2.00·출력 $10.00)로 계산한 <b>아주 거친 추정치</b>예요. 실제 청구 금액과 다를 수 있어요.</div>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnResetCost" type="button">추정치 초기화</button></div>
     </div>
 
@@ -1314,7 +1314,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
   var COST_TOPUP = 5.00;                       // 충전한 금액 (예상 잔액 계산 기준)
   var COST_RATES = {
     gemini: {in:0.75, out:3.75, label:"gemini-3.8-flash"},
-    gpt:    {in:1.25, out:10.00, label:"gpt-5"},
+    gpt:    {in:2.00, out:10.00, label:"gpt-6.2-sol"},
     claude: {in:2.00, out:10.00, label:"claude sonnet"}
   };
   var aiCost = loadCost();

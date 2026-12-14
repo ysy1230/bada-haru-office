@@ -50,7 +50,7 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 | `FIREBASE_SECRET` | Firebase Console → 프로젝트 설정 → 서비스 계정 → **데이터베이스 비밀번호** | **Secret** |
 | `FIREBASE_DB_URL` (선택) | 비서실 DB 주소(비우면 기본 DB) | Text |
 | `MODEL` (선택) | `gemini-3.8-flash` (기본) 또는 `gemini-3.5-flash-lite` | Text |
-| `OPENAI_MODEL` (선택) | `gpt-4o` (기본) | Text |
+| `OPENAI_MODEL` (선택) | `gpt-6.2-sol` (기본) | Text |
 | `CLAUDE_MODEL` (선택) | `claude-sonnet-5-5` (기본 · 최신 Sonnet) | Text |
 | `ALLOWED_ORIGINS` (선택) | `https://ysy1230.github.io` (기본값) | Text |
 
@@ -119,7 +119,7 @@ API 키를 웹페이지에 두면 누구나 볼 수 있기 때문에, 키는 이
 
 - 지피티: 응답의 `usage.prompt_tokens` · `completion_tokens` 를 그대로 내려 줍니다.
 - 클로드: `usage.input_tokens` · `output_tokens` 를 내려 줍니다.
-- 비서실은 이 값을 **gpt-4o 입력 $2.50·출력 $10.00 / 1M**, **claude sonnet 입력 $2.00·출력 $10.00 / 1M**
+- 비서실은 이 값을 **gpt-6.2-sol 입력 $2.00·출력 $10.00 / 1M**, **claude sonnet 입력 $2.00·출력 $10.00 / 1M**
   단가로 계산해 **달러($)** 로 보여 줍니다. 채팅 헤더 `🐶 ~$0.007 · 🐻 ~$0.002`, ⚡ AI한도 탭과 ⚙️ 설정에는
   누적 금액과 **`$5.00` 충전 기준 예상 잔액**까지 함께 나옵니다.
 - 아주 거친 참고치예요. ⚙️ 설정에서 **추정치 초기화**를 누르면 0으로 돌아갑니다.
