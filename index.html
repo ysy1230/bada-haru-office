@@ -1703,7 +1703,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
         if(!m || typeof m !== "object") return;
         var id = String(m.id||k), who = normWho(m.who), ts = Number(m.ts)||0, room = roomIdOf(m.room);
         if(typeof m.text === "string" && m.text){
-          arr.push({id:id, who:who, room:room, text:String(m.text).slice(0,800), ts:ts});      // 옛 평문 메시지
+          arr.push({id:id, who:who, room:room, text:String(m.text).slice(0,4000), ts:ts});      // 옛 평문 메시지
         } else if(m.enc && m.iv && m.ct){
           arr.push({id:id, who:who, room:room, enc:true, iv:String(m.iv), ct:String(m.ct), ts:ts});
         }
@@ -2561,7 +2561,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
       toast("먼저 방 비밀번호로 잠금을 풀어 주세요");
       return null;
     }
-    var clean = String(text||"").slice(0,800);
+    var clean = String(text||"").slice(0,4000);
     var m = {id:uid(), who:normWho(who), room:roomIdOf(room || ui.room), enc:true, iv:"", ct:"", ts:Date.now()};
     encryptText(clean).then(function(enc){
       m.iv = enc.iv; m.ct = enc.ct;
@@ -2735,7 +2735,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
         hideTyping();
         aiBusy[id] = false;
         if(res.ok && res.data && res.data.text){
-          addMessage(id, String(res.data.text).slice(0,800), room);
+          addMessage(id, String(res.data.text).slice(0,4000), room);
           if(!state.limits[id]) state.limits[id] = {used:0, cap:30};
           state.limits[id].used = (Number(state.limits[id].used)||0) + 1;
           if(res.data.usage && COST_RATES[id]) recordUsage(id, res.data.usage);
@@ -2751,7 +2751,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
           pushPerson(id);
         }
         renderMap(); renderStatusCards();
-        return (res.ok && res.data && res.data.text) ? {id: id, name: member.name, text: String(res.data.text).slice(0,800)} : null;
+        return (res.ok && res.data && res.data.text) ? {id: id, name: member.name, text: String(res.data.text).slice(0,4000)} : null;
       })
       .catch(function(err){
         hideTyping();
