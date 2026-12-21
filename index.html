@@ -2941,8 +2941,12 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     var room = ui.room;
     var mine = addMessage("you", text, room);
     var info = parseSpeech(text);
-    if(ui.pinAll && !info.targets.length){
+    // 📌 전부 ON: 명시적 @이름 멘션이 없으면 일반 단어(하루·바다·나무 등)에 낚이지 않고 항상 전체를 불러요.
+    var hasAtMention = /@\s*(바다|하루|나무|제미나이|지피티|클로드|bada|haru|namu|gemini|gpt|claude)/i.test(text);
+    if(ui.pinAll && !hasAtMention && !info.all){
       info = parseSpeech("전부 " + text);
+      info.all = true;
+      teamIds().forEach(function(w){ if(info.targets.indexOf(w) < 0) info.targets.push(w); });
     }
     if((info.targets.indexOf("namu") >= 0 || /@\s*(나무|namu)/i.test(text)) && !namuOn()){
       addNotice("🐨 나무가 OFF 상태예요. 위의 🐨 나무 ON 을 누르면 5분 감지가 이어서 답해요.");
