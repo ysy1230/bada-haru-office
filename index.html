@@ -2872,7 +2872,8 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     var needsBada = /@\s*(바다|bada)/i.test(topic);
     var badaOk = !needsBada || !!flowFrom(room, "bada", mark);
     var haruOk = !!flowFrom(room, "haru", mark);
-    return (badaOk && haruOk) || (Date.now() - mark > FLOW_WAIT_MS);
+    var namuOk = !!flowFrom(room, "namu", mark);
+    return (badaOk && (haruOk || namuOk)) || (Date.now() - mark > FLOW_WAIT_MS);
   }
   function flowCallAI(id, prompt, room){
     return askAI(id, prompt, {room: room}).then(function(res){
@@ -2934,7 +2935,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     if(!flowActive(f)) return "";
     var needsBada = /@\s*(바다|bada)/i.test(flowTopic(f) || "");
     var label = !f.stage ? "" : ({
-      r1_pickles: needsBada ? "한 바퀴 · 바다·하루 의견 기다리는 중" : "한 바퀴 · 하루 의견 기다리는 중",
+      r1_pickles: needsBada ? "한 바퀴 · 바다·하루/나무 의견 기다리는 중" : "한 바퀴 · 하루/나무 의견 기다리는 중",
       r1_claude:"마무리 · 클로드 마지막 정리 중"
     }[f.stage] || "");
     return label;
