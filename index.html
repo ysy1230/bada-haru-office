@@ -836,8 +836,6 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
           <div class="chat-log" id="chatLog" aria-live="polite"></div>
 
           <div class="mentions" id="mentionBar">
-            <button type="button" class="namu-toggle" id="btnNamuToggle" aria-pressed="false" title="나무 5분 감지를 켜고 꺼요">🐨 나무 OFF</button>
-            <span class="sep" aria-hidden="true"></span>
             <button data-insert="@바다 ">🐧 @바다</button>
             <button data-insert="@하루 ">🐿️ @하루</button>
             <button data-insert="@나무 ">🐨 @나무</button>
@@ -999,7 +997,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
           · <b>제미나이 🐰</b> — 긴 자료 요약, 번역, 새로운 관점의 아이디어<br>
           · <b>지피티 🐶</b> — 아이디어 발산, 초안 쓰기, 계획 세우기<br>
           · <b>클로드 🐻</b> — 긴 글 다듬기, 꼼꼼한 검토, 근거 찾기<br>
-          · <b>나무 🐨</b> — 살림·기록 정리, 느긋하게 꼼꼼한 마무리 (🐨 나무 ON 일 때 답해요)<br>
+          · <b>나무 🐨</b> — 살림·기록 정리, 느긋하게 꼼꼼한 마무리 (하루와 엇갈려 확인하고 먼저 답한 쪽 있으면 패스)<br>
           · <b>함께</b> — 채팅방에서 같은 안건을 <b>바다 → 하루 → 제미나이 → 지피티 → 클로드</b> 순서로 검토
         </div>
       </div>
@@ -1847,8 +1845,8 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     payload.namu_active = {active: namuOn(), updatedAt: Number(state.namu && state.namu.updatedAt) || 0};
     dbPut(DB_PATHS.status, payload).catch(function(){ toast("상태를 DB에 저장하지 못했어요"); });
   }
-  /* ================= 🐨 나무 ON/OFF ================= */
-  function namuOn(){ return !!(state.namu && state.namu.active); }
+  /* ================= 🐨 나무 (항상 ON — 버튼 삭제) ================= */
+  function namuOn(){ return true; }
   function saveNamuLocal(){
     try{ localStorage.setItem(NAMU_KEY, JSON.stringify({active: namuOn(), updatedAt: Number(state.namu && state.namu.updatedAt) || 0})); }catch(e){}
   }
@@ -1928,10 +1926,7 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
     if(!bar) return;
     var ais = activeAIs();
     var lead = ais[0] ? ais[0].name : "제미나이";
-    var namu = namuOn();
-    var html = '<button type="button" class="namu-toggle' + (namu ? ' on' : '') + '" id="btnNamuToggle" aria-pressed="' + (namu ? 'true' : 'false') + '">🐨 나무 ' + (namu ? 'ON' : 'OFF') + '</button>'
-      + '<span class="sep" aria-hidden="true"></span>'
-      + '<button data-insert="@바다 ">🐧 @바다</button>'
+    var html = '<button data-insert="@바다 ">🐧 @바다</button>'
       + '<button data-insert="@하루 ">🐿️ @하루</button>'
       + '<button data-insert="@나무 ">🐨 @나무</button>';
     ais.forEach(function(m){
@@ -3147,12 +3142,6 @@ body:not(.clay) .composer .pin-toggle{border-radius:10px}
   }
   syncPinAllUI();
   $("#mentionBar").addEventListener("click", function(e){
-    var nt = e.target.closest("#btnNamuToggle");
-    if(nt){
-      setNamuActive(!namuOn());
-      chatInput.focus();
-      return;
-    }
     var b = e.target.closest("button[data-insert]");
     if(!b) return;
     var insert = b.getAttribute("data-insert");
